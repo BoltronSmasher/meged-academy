@@ -1,0 +1,287 @@
+/* =============================================
+   ADMIN LOGIN — Mission Control
+   adminpanel/static/adminpanel/admin_login.css
+
+   WHAT: Standalone stylesheet for the admin login page.
+         Provides the dark "Mission Control" aesthetic — deep navy
+         background, radial glows, a subtle grid overlay, and an
+         animated login card.
+   HOW:  Uses local CSS variables (--bg, --surface, --primary, etc.)
+         rather than the global admin design tokens, because this page
+         is fully standalone (no layout_admin.html wrapper) and loads
+         before the rest of the admin panel.
+   WHY:  A separate, self-contained stylesheet means the login page
+         renders correctly even if the main admin CSS fails to load,
+         and it keeps the login aesthetic isolated from the dashboard.
+   ============================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=JetBrains+Mono:wght@500&family=DM+Sans:wght@400;500&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Design tokens ── */
+:root {
+  --bg:         #0a0f1e;
+  --surface:    #0f1629;
+  --surface2:   #151d35;
+  --border:     rgba(99,153,255,0.13);
+  --primary:    #1e63e9;
+  --primary-lt: #4f8bff;
+  --text:       #e2e8f0;
+  --muted:      #64748b;
+  --green:      #10b981;
+}
+
+/* ── Page scaffold ── */
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ── Background glows ──
+   WHAT: Two soft radial gradients — one blue in the top-left,
+         one purple in the bottom-right — that give the page depth.
+   HOW:  Painted on body::before with position: fixed and
+         pointer-events: none so they cover the viewport without
+         blocking interactions.
+   WHY:  Fixed positioning keeps the glows anchored to the viewport
+         even if the page ever needs to scroll, preserving the
+         full-screen aesthetic. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% -10%, rgba(30,99,233,.14) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 110%, rgba(139,92,246,.08) 0%, transparent 55%);
+  pointer-events: none;
+}
+
+/* ── Grid dot overlay ──
+   WHAT: A very faint dot grid that reinforces the technical/
+         command-centre feel of the login screen.
+   HOW:  background-image with two crossing linear-gradients at
+         40 × 40 px repeating creates the grid pattern.
+   WHY:  A repeating CSS background is far more performant than
+         an SVG or canvas grid and requires no JavaScript. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(99,153,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99,153,255,.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+/* ── Login card ──
+   WHAT: The centred card that holds the entire login form.
+   HOW:  max-width: 400px keeps it readable on large screens without
+         stretching. The cardIn keyframe animates it in from below
+         with a slight scale effect for a premium feel.
+   WHY:  Three layered box-shadows (outer ring, deep drop, primary
+         glow) give the card a floating appearance that lifts it off
+         the dark background without looking flat. */
+.card {
+  position: relative;
+  z-index: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2.8rem 2.4rem 2.4rem;
+  width: 100%;
+  max-width: 400px;
+  box-shadow:
+    0 0 0 1px rgba(99,153,255,.06),
+    0 24px 60px rgba(0,0,0,.4),
+    0 0 80px rgba(30,99,233,.08);
+  animation: cardIn .5s cubic-bezier(.4,0,.2,1) both;
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(20px) scale(.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Thin shimmer line across the top of the card */
+.card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 20%; right: 20%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--primary-lt), transparent);
+}
+
+/* ── Typography ── */
+.eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .6rem;
+  font-weight: 500;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--primary-lt);
+  opacity: .75;
+  margin-bottom: .4rem;
+}
+
+.title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  margin-bottom: .25rem;
+}
+
+/* "Control" in the title renders in the primary blue */
+.title span { color: var(--primary-lt); }
+
+.subtitle {
+  font-size: .8rem;
+  color: var(--muted);
+  margin-bottom: 2rem;
+}
+
+/* ── Status pill ──
+   WHAT: Small "System Online" badge below the subtitle.
+   HOW:  The animated .dot uses a CSS pulse keyframe to give the
+         impression of a live system heartbeat.
+   WHY:  The pill reinforces the "Mission Control" theme and provides
+         a reassuring visual cue that the admin panel is operational. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .65rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--green);
+  background: rgba(16,185,129,.1);
+  border: 1px solid rgba(16,185,129,.22);
+  padding: 4px 10px;
+  border-radius: 20px;
+  margin-bottom: 1.8rem;
+}
+
+.dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse 2s ease infinite;
+}
+
+@keyframes pulse {
+  0%,100% { opacity: 1; }
+  50%      { opacity: .4; }
+}
+
+/* ── Error banner ──
+   WHAT: Red-tinted alert shown when login fails.
+   WHY:  Displayed conditionally from the template — only rendered
+         when the view passes a non-empty error string. */
+.error {
+  background: rgba(244,63,94,.1);
+  border: 1px solid rgba(244,63,94,.25);
+  border-radius: 10px;
+  padding: .65rem 1rem;
+  font-size: .8rem;
+  color: #fda4af;
+  margin-bottom: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* ── Form fields ── */
+.field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 1rem; }
+
+.label {
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.input {
+  font-family: 'DM Sans', sans-serif;
+  font-size: .9rem;
+  padding: .65rem .9rem;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  outline: none;
+  transition: .25s ease;
+  width: 100%;
+}
+
+/* Focus ring via box-shadow — avoids clipping caused by border-radius
+   that the browser's default outline would produce */
+.input:focus {
+  border-color: var(--primary-lt);
+  background: #1a2340;
+  box-shadow: 0 0 0 3px rgba(30,99,233,.2);
+}
+
+.input::placeholder { color: var(--muted); opacity: .6; }
+
+/* ── Submit button ── */
+.btn {
+  width: 100%;
+  padding: .75rem;
+  margin-top: .5rem;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: .9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: .25s ease;
+  box-shadow: 0 4px 20px rgba(30,99,233,.35);
+}
+
+.btn:hover  { background: #174fc4; transform: translateY(-1px); box-shadow: 0 6px 28px rgba(30,99,233,.45); }
+.btn:active { transform: translateY(0); }
+
+/* ── Footer ──
+   WHAT: Monospace disclaimer line at the bottom of the card.
+   WHY:  Provides a visual deterrent to unauthorised access attempts,
+         consistent with the "Restricted Access" theme. */
+.footer {
+  margin-top: 1.6rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .6rem;
+  color: var(--muted);
+  letter-spacing: .05em;
+  text-align: center;
+}
+
+/* ── Student login link ──
+   WHAT: A small link below the form that takes an admin back to the
+         student-facing login page.
+   WHY:  Useful when an admin accidentally navigates to the wrong
+         login URL, or when the same device is shared. */
+.student-link {
+  display: block;
+  text-align: center;
+  margin-top: .8rem;
+  font-size: .75rem;
+  color: var(--muted);
+  text-decoration: none;
+  transition: .2s ease;
+}
+
+.student-link:hover { color: var(--text); }

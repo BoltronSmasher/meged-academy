@@ -1,0 +1,379 @@
+/* =============================================
+   MEGED ACADEMY — static/backend/layout.css
+   Admin ("Mission Control") chrome: sidebar, top
+   bar, buttons, messages. Shares the same sidebar
+   shape as the frontend layout, dark navy palette
+   instead of the warm student theme.
+   ============================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+/* =============================================
+   DESIGN TOKENS
+   ============================================= */
+:root {
+  --admin-primary:      #1e63e9;
+  --admin-primary-dark: #174fc4;
+  --admin-secondary:    #f4b400;
+
+  /* Sidebar — dark navy, consistent with the frontend sidebar so
+     switching between student and admin views feels like the same
+     product rather than two different apps. */
+  --sidebar-bg:         #1c2432;
+  --sidebar-bg-2:       #232d40;
+  --sidebar-hover:      rgba(255,255,255,0.07);
+  --sidebar-active:     rgba(30,99,233,0.18);
+  --sidebar-text:       #e8e4dc;
+  --sidebar-muted:      rgba(232,228,220,0.45);
+
+  --admin-bg:           #f4f6fb;
+  --admin-card-bg:      #ffffff;
+  --admin-text-dark:    #1f2937;
+  --admin-text-muted:   #6b7280;
+
+  --admin-success:      #10b981;
+  --admin-danger:       #ef4444;
+  --admin-warning:      #f59e0b;
+
+  --admin-radius:       12px;
+  --admin-shadow:       0 6px 18px rgba(0,0,0,0.06);
+}
+
+/* =============================================
+   BASE
+   ============================================= */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+  background: var(--admin-bg);
+  color: var(--admin-text-dark);
+  display: flex;
+  min-height: 100vh;
+}
+
+/* =============================================
+   SIDEBAR
+   ============================================= */
+.sidebar {
+  background: var(--sidebar-bg);
+  width: 250px;
+  height: 100vh;
+  position: fixed;
+  top: 0; left: 0;
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.15) transparent;
+}
+
+.sidebar::-webkit-scrollbar       { width: 4px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+.sidebar::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
+
+/* ── Sidebar header — pinned to the top while the rest of the
+   sidebar scrolls underneath it ── */
+.sidebar-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--sidebar-bg);
+  padding: 1.3rem 1.1rem 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--sidebar-text);
+  letter-spacing: -0.01em;
+}
+
+.sidebar-header-icon {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  background: rgba(30,99,233,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #4f8bff;
+  flex-shrink: 0;
+}
+
+/* ── Section labels ── */
+.sidebar-section {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sidebar-muted);
+  padding: 0.85rem 1rem 0.3rem;
+  list-style: none;
+}
+
+/* ── Nav links ── */
+.sidebar-links {
+  list-style: none;
+  margin: 0.4rem 0;
+  padding: 0 0.5rem;
+  flex: 1;
+}
+
+.sidebar-links li a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0.65rem 0.85rem;
+  color: var(--sidebar-text);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 9px;
+  margin-bottom: 2px;
+  transition: 0.22s ease;
+  position: relative;
+  opacity: 0.8;
+}
+
+.sidebar-links li a:hover {
+  background: var(--sidebar-hover);
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+.sidebar-links li a.active {
+  background: var(--sidebar-active);
+  color: #4f8bff;
+  opacity: 1;
+  font-weight: 600;
+}
+
+.sidebar-links li a.active::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 25%; bottom: 25%;
+  width: 3px;
+  background: var(--admin-primary);
+  border-radius: 0 3px 3px 0;
+}
+
+/* ── Sidebar footer ── */
+.sidebar-footer {
+  padding: 0.85rem 1rem;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+/* Footer user row, now wrapped in a link to the profile page —
+   keeps the avatar's hover/click affordance consistent with the
+   rest of the sidebar's nav links. */
+.sidebar-user,
+.sidebar-user-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0.5rem;
+}
+
+.sidebar-user-link {
+  border-radius: 9px;
+  padding: 0.3rem 0.4rem;
+  text-decoration: none;
+  transition: 0.22s ease;
+}
+
+.sidebar-user-link:hover {
+  background: rgba(255,255,255,0.07);
+}
+
+.sidebar-user-avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--admin-primary), #7c3aed);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.55rem;
+  color: white;
+  font-weight: 700;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+/* Profile photo — used instead of the initials avatar once a real
+   photo has been uploaded. */
+.sidebar-user-photo {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(255,255,255,0.15);
+}
+
+.sidebar-user-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--sidebar-text);
+  opacity: 0.8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.logout-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.55rem 0.85rem;
+  border-radius: 9px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #fca5a5 !important;
+  text-decoration: none;
+  transition: 0.22s ease;
+}
+
+.logout-link:hover {
+  background: rgba(239, 68, 68, 0.1) !important;
+}
+
+/* =============================================
+   HAMBURGER TOGGLE
+   ============================================= */
+.sidebar-toggle-btn {
+  display: none;
+  position: fixed;
+  top: 1rem; left: 1rem;
+  z-index: 1100;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 9px;
+  width: 42px; height: 42px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: 0.22s ease;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+}
+
+.sidebar-toggle-btn:hover { background: var(--sidebar-bg-2); }
+
+/* =============================================
+   SIDEBAR OVERLAY (mobile)
+   ============================================= */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 999;
+  backdrop-filter: blur(2px);
+}
+
+.sidebar-overlay.active { display: block; }
+
+/* =============================================
+   MAIN CONTENT AREA
+   ============================================= */
+.admin-main {
+  margin-left: 250px;
+  padding: 2rem;
+  width: calc(100% - 250px);
+  min-height: 100vh;
+  transition: margin-left 0.3s ease, width 0.3s ease;
+}
+
+/* =============================================
+   GLOBAL BUTTON SYSTEM
+   ============================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: 0.22s ease;
+  white-space: nowrap;
+}
+
+.btn-primary  { background: var(--admin-primary); color: white; }
+.btn-primary:hover  { background: var(--admin-primary-dark); transform: translateY(-1px); }
+
+.btn-secondary { background: #eef2ff; color: var(--admin-primary); }
+.btn-secondary:hover { background: #dbeafe; }
+
+.btn-danger   { background: #fee2e2; color: #dc2626; }
+.btn-danger:hover   { background: #fecaca; }
+
+.btn-success  { background: #dcfce7; color: #166534; }
+.btn-success:hover  { background: #bbf7d0; }
+
+.btn-sm { padding: 0.3rem 0.65rem; font-size: 0.75rem; }
+
+/* =============================================
+   GLOBAL MESSAGE BANNER
+   ============================================= */
+.messages { list-style: none; padding: 0; margin: 0 0 1.2rem; }
+
+.messages li {
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-bottom: 0.4rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.messages .success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+.messages .error   { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+.messages .warning { background: #fef9c3; color: #713f12; border: 1px solid #fef08a; }
+.messages .info    { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+
+/* =============================================
+   RESPONSIVE
+   ============================================= */
+@media (max-width: 992px) {
+  .sidebar-toggle-btn { display: inline-flex; }
+
+  .sidebar {
+    transform: translateX(-100%);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 4px 0 24px rgba(0,0,0,0.3);
+  }
+
+  .admin-main {
+    margin-left: 0;
+    width: 100%;
+    padding: 1.2rem 1rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-main { padding: 1rem 0.75rem; }
+  .btn        { font-size: 0.8rem; }
+  .btn-sm     { font-size: 0.7rem; }
+}

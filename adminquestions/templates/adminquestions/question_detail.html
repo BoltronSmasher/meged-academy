@@ -1,0 +1,293 @@
+{% extends 'layout_admin.html' %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminquestions/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="aq-page">
+
+  <!--
+    Breadcrumb
+    WHAT: Back link to the question list, placed above everything
+          else so it's visible before the admin starts reading.
+    WHY:  Giving the admin a clear escape route at the top of a
+          potentially long thread means they don't have to scroll
+          all the way down to find the back link at the bottom.
+  -->
+  <div style="margin-bottom:1.4rem; position:relative; z-index:1;">
+    <a href="{% url 'adminquestions:question_list' %}"
+       style="font-size:0.8rem; color:var(--admin-text-muted); text-decoration:none; display:inline-flex; align-items:center; gap:5px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      Back to Questions
+    </a>
+  </div>
+
+  <!--
+    Page Header
+    WHAT: Thread title on the left and Edit/Delete action buttons
+          on the right.
+    HOW:  The Edit button is only rendered when the logged-in admin
+          is the question's original author. The Delete button is
+          always shown so any admin can remove inappropriate content.
+    WHY:  Restricting Edit to the author prevents one admin from
+          silently rewriting another admin's question, while still
+          allowing any admin to delete content that shouldn't be there.
+  -->
+  <div class="aq-page-header">
+    <div class="aq-title-block">
+      <span class="aq-eyebrow">Question Thread</span>
+      <h1 class="aq-page-title" style="font-size:1.5rem;">{{ question.title }}</h1>
+    </div>
+    <div class="aq-header-actions" style="display:flex; gap:0.5rem; align-items:center;">
+      {% if request.user == question.author %}
+      <a href="{% url 'adminquestions:edit_question' question.pk %}" class="btn btn-secondary">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+        Edit
+      </a>
+      {% endif %}
+      <a href="{% url 'adminquestions:delete_question' question.pk %}" class="btn btn-danger">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+        </svg>
+        Delete
+      </a>
+    </div>
+  </div>
+
+  <!--
+    Question Card
+    WHAT: The full question body, author info, post date, and the
+          answered/unanswered status badge.
+    HOW:  Shows a circular profile photo if the author has one,
+          otherwise falls back to an initials avatar — the same
+          pattern used on the list page for visual consistency.
+    WHY:  Displaying the complete question text (not a truncated
+          preview) gives the admin all the context they need to
+          write an accurate answer.
+  -->
+  <div class="aq-detail-card">
+    <div class="aq-detail-content">{{ question.content }}</div>
+    <div class="aq-detail-meta">
+
+      <!--
+        Author avatar: profile photo or initials fallback.
+        HOW:  profile_image is checked before accessing .url because
+              accessing .url on an empty ImageField raises an error.
+      -->
+      {% if question.author.profile_image %}
+        <img src="{{ question.author.profile_image.url }}"
+             alt="{{ question.author.username }}"
+             class="aq-meta-photo">
+      {% else %}
+        <span class="aq-meta-avatar">{{ question.author.username|slice:":2"|upper }}</span>
+      {% endif %}
+
+      Asked by <strong>{{ question.author.username }}</strong>
+      <span class="aq-meta-dot"></span>
+      {{ question.created_at|date:"F j, Y · g:i a" }}
+      <span class="aq-meta-dot"></span>
+
+      <!--
+        Answered / Unanswered badge
+        HOW:  `answers` here is the paginated page object from views.py,
+              so a truthiness check (`{ if answers }`) is used rather
+              than `.exists()`, which is not available on a Page object.
+      -->
+      {% if answers %}
+        <span class="aq-badge aq-badge-answered">
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Answered
+        </span>
+      {% else %}
+        <span class="aq-badge aq-badge-unanswered">Unanswered</span>
+      {% endif %}
+
+    </div>
+  </div>
+
+  <!--
+    Replies section heading
+    WHAT: Labelled divider that separates the question card from
+          the list of replies below it.
+    HOW:  answers|length returns the count of items on the current
+          page — it is shown next to the heading as a quick reference.
+    NOTE: This count reflects only the current page's items, not the
+          total across all pages. For a total count, question.answers.count
+          could be used instead, but per-page is sufficient here.
+  -->
+  <div class="aq-section-heading">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+    Replies ({{ answers|length }})
+  </div>
+
+  <!--
+    Reply Cards
+    WHAT: One card per answer on the current page, ordered newest first.
+    HOW:  Each card shows the replier's avatar/photo, their username,
+          the post date, the reply text, and Edit/Delete buttons.
+          Edit is only shown when the logged-in admin wrote the reply.
+    NOTE: The { empty } block runs if the question has no replies yet —
+          it shows a prompt to use the Post a Reply form below.
+  -->
+  <div class="aq-replies">
+    {% for a in answers %}
+    <div class="aq-reply-card">
+
+      <!--
+        Reply author avatar: profile photo or initials fallback.
+        Same pattern as the question author avatar above.
+      -->
+      {% if a.user.profile_image %}
+        <img src="{{ a.user.profile_image.url }}"
+             alt="{{ a.user.username }}"
+             class="aq-reply-photo">
+      {% else %}
+        <div class="aq-reply-avatar">{{ a.user.username|slice:":2"|upper }}</div>
+      {% endif %}
+
+      <div class="aq-reply-body">
+        <div class="aq-reply-header">
+          <span class="aq-reply-author">{{ a.user.username }}</span>
+          <span class="aq-reply-date">{{ a.created_at|date:"M j, Y · H:i" }}</span>
+        </div>
+        <div class="aq-reply-content">{{ a.content }}</div>
+        <div class="aq-reply-actions">
+          <!--
+            Edit is restricted to the reply's own author.
+            Delete is available to any admin.
+          -->
+          {% if request.user == a.user %}
+            <a href="{% url 'adminquestions:edit_answer' a.pk %}" class="btn btn-secondary btn-sm">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+              </svg>
+              Edit
+            </a>
+          {% endif %}
+          <a href="{% url 'adminquestions:delete_answer' a.pk %}" class="btn btn-danger btn-sm">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            </svg>
+            Delete
+          </a>
+        </div>
+      </div>
+
+    </div>
+    {% empty %}
+    <div class="aq-empty">
+      <div class="aq-empty-icon">💬</div>
+      <p class="aq-empty-text">No replies yet — be the first to answer below.</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!--
+    Answer pagination
+    WHAT: Page-number links for the reply list, shown only when
+          there are more replies than fit on one page (8 per page,
+          set in views.py).
+    HOW:  All active filter parameters from the parent list page are
+          NOT carried here because this pagination is scoped only to
+          the replies within a single question thread.
+    NOTE: Disabled prev/next arrows are rendered as <span> elements
+          at the boundaries of the range so there is no broken link
+          for the admin to click.
+  -->
+  {% if answers.has_other_pages %}
+  <div class="aq-pagination">
+
+    {% if answers.has_previous %}
+      <a href="?page={{ answers.previous_page_number }}" class="aq-page-link">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </a>
+    {% else %}
+      <span class="aq-page-link disabled">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </span>
+    {% endif %}
+
+    {% for num in answers.paginator.page_range %}
+      {% if answers.number == num %}
+        <span class="aq-page-link active">{{ num }}</span>
+      {% else %}
+        <a href="?page={{ num }}" class="aq-page-link">{{ num }}</a>
+      {% endif %}
+    {% endfor %}
+
+    {% if answers.has_next %}
+      <a href="?page={{ answers.next_page_number }}" class="aq-page-link">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </a>
+    {% else %}
+      <span class="aq-page-link disabled">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </span>
+    {% endif %}
+
+  </div>
+  {% endif %}
+
+  <!--
+    Post a Reply form
+    WHAT: Inline form at the bottom of the thread where an admin
+          types and submits a new reply.
+    HOW:  The form POSTs to the post_answer URL, which saves the
+          reply and sends a notification to the student, then
+          redirects back to this detail page.
+    WHY:  Keeping the reply form on the same page as the thread
+          means the admin can read the full context and write an
+          answer without navigating away.
+  -->
+  <div class="aq-section-heading">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M12 20h9"/>
+      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+    </svg>
+    Post a Reply
+  </div>
+
+  <div class="aq-answer-form-card">
+    <form method="post" action="{% url 'adminquestions:post_answer' question.pk %}">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div style="margin-top:0.8rem;">
+        <button type="submit" class="btn btn-primary btn-glow">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+          Post Reply
+        </button>
+      </div>
+    </form>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'adminquestions/scripts.js' %}"></script>
+{% endblock %}

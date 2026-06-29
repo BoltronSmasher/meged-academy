@@ -1,0 +1,1103 @@
+/* =============================================
+   ADMINVIDEOS — styles.css
+   Video management pages for the admin panel.
+
+   WHAT: Layout, colour, animation, and responsive rules for every
+         admin video page — list (with accordion + bulk bar), upload
+         form, edit form, and delete confirmation.
+   HOW:  Extends the global admin design system via CSS variables
+         (--admin-primary, --admin-text-dark, etc.) defined in the
+         project's shared admin stylesheet. Module-specific tokens
+         are declared in :root below.
+   WHY:  Reusing the shared variables keeps this module visually
+         consistent with the rest of the admin panel — a single
+         brand colour change updates every component at once.
+   ============================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap');
+
+/* ─────────────────────────────────────────────────────────────
+   MODULE VARIABLES
+   WHAT: CSS custom properties scoped to the adminvideos module.
+   HOW:  Declared on :root so they cascade to every element without
+         needing a specific parent selector.
+   NOTE: --vid-accent-0 through --vid-accent-5 are the six-colour
+         palette used to give each subject accordion group a distinct
+         left-border accent via :nth-child cycling.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --vid-glow:         rgba(30, 99, 233, 0.15);
+  --vid-glow-strong:  rgba(30, 99, 233, 0.32);
+  --vid-border:       rgba(30, 99, 233, 0.13);
+  --vid-surface:      #ffffff;
+  --vid-surface-alt:  #f8faff;
+  --vid-grid-line:    rgba(30, 99, 233, 0.055);
+  --vid-font-display: 'Syne', sans-serif;
+  --vid-font-body:    'DM Sans', sans-serif;
+  --vid-radius:       14px;
+  --vid-radius-lg:    18px;
+  --vid-transition:   0.28s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Six-colour subject accent palette — cycled via :nth-child selectors */
+  --vid-accent-0: #1e63e9;
+  --vid-accent-1: #7c3aed;
+  --vid-accent-2: #0891b2;
+  --vid-accent-3: #059669;
+  --vid-accent-4: #d97706;
+  --vid-accent-5: #db2777;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   PAGE SCAFFOLD
+   WHAT: Outermost wrapper present on every admin video page.
+   HOW:  A diagonal stripe texture is painted as a pseudo-element
+         behind all content. overflow: hidden and position: absolute
+         (overridden below the fold) keep the stripe scoped to the
+         page element so it doesn't bleed outside on shorter pages
+         such as the form and delete confirmation pages.
+   WHY:  The diagonal stripe visually differentiates the video module
+         from the quiz module (which uses a cross-hatch) while sharing
+         the same overall admin design system.
+   ───────────────────────────────────────────────────────────── */
+.vid-page {
+  font-family: var(--vid-font-body);
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden; /* keeps the diagonal stripe inside the page boundary */
+}
+
+/* Diagonal stripe background — pointer-events: none ensures it never
+   blocks clicks or hover states on content above it. */
+.vid-page::before {
+  content: "";
+  position: absolute; /* overrides 'fixed' below so it tracks .vid-page, not viewport */
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 30px,
+    rgba(30, 99, 233, 0.025) 30px,
+    rgba(30, 99, 233, 0.025) 31px
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   PAGE HEADER
+   WHAT: Title block + "Upload Video" button row at the top of
+         the list page.
+   HOW:  A gradient accent line is drawn on top of the bottom
+         border via ::after — same technique used across admin apps
+         for a consistent branded divider.
+   ───────────────────────────────────────────────────────────── */
+.vid-page-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 1.8rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid var(--vid-border);
+}
+
+/* Decorative accent line overlaid on the bottom border */
+.vid-page-header::after {
+  content: "";
+  position: absolute;
+  bottom: -1px; left: 0;
+  width: 80px; height: 2px;
+  background: linear-gradient(90deg, var(--admin-primary), transparent);
+}
+
+.vid-title-block { display: flex; flex-direction: column; gap: 4px; }
+
+.vid-eyebrow {
+  font-family: var(--vid-font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--admin-primary);
+  opacity: 0.75;
+}
+
+.vid-page-title {
+  font-family: var(--vid-font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--admin-text-dark);
+  line-height: 1.1;
+  margin: 0;
+  letter-spacing: -0.03em;
+}
+
+.vid-subtitle {
+  font-size: 0.83rem;
+  color: var(--admin-text-muted);
+  margin-top: 3px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   FILTER BAR
+   WHAT: The search / filter row above the video list.
+   HOW:  flex-wrap allows filter groups to reflow into multiple
+         rows on narrower screens without JavaScript.
+   ───────────────────────────────────────────────────────────── */
+.vid-filter-bar {
+  position: relative;
+  z-index: 1;
+  background: var(--vid-surface);
+  border: 1px solid var(--vid-border);
+  border-radius: var(--vid-radius-lg);
+  padding: 1.1rem 1.4rem;
+  margin-bottom: 1.4rem;
+  box-shadow: 0 4px 24px var(--vid-glow);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.vid-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 140px;
+}
+
+.vid-filter-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+}
+
+/* Shared styling for text inputs and select dropdowns in the filter bar */
+.vid-input,
+.vid-select {
+  font-family: var(--vid-font-body);
+  font-size: 0.875rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: var(--vid-surface-alt);
+  color: var(--admin-text-dark);
+  transition: var(--vid-transition);
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.vid-input:focus,
+.vid-select:focus {
+  border-color: var(--admin-primary);
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--vid-glow);
+}
+
+.vid-filter-actions { display: flex; gap: 0.5rem; align-items: flex-end; }
+
+/* ─────────────────────────────────────────────────────────────
+   BULK ACTIONS BAR
+   WHAT: Toolbar between the filter bar and the video list that holds
+         the "Select all" master checkbox, bulk action dropdown,
+         Apply button, and the live "N selected" count badge.
+   WHY:  Keeping bulk controls in a persistent toolbar (rather than at
+         the bottom of the page) means the admin never needs to scroll
+         to reach them after selecting videos spread across the list.
+   ───────────────────────────────────────────────────────────── */
+.vid-bulk-bar {
+  position: relative;
+  z-index: 1;
+  background: var(--vid-surface);
+  border: 1px solid var(--vid-border);
+  border-radius: var(--vid-radius);
+  padding: 0.8rem 1.2rem;
+  margin-bottom: 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+}
+
+.vid-bulk-select-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--admin-text-dark);
+  cursor: pointer;
+  user-select: none; /* prevents text highlight when clicking the label */
+}
+
+.vid-bulk-select-all input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--admin-primary);
+  cursor: pointer;
+}
+
+/* Visual separator between the master checkbox and the action dropdown */
+.vid-bulk-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--vid-border);
+}
+
+.vid-bulk-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+/* Live selection count — right-aligned pill badge */
+.vid-bulk-count {
+  font-size: 0.75rem;
+  color: var(--admin-text-muted);
+  margin-left: auto;
+  background: var(--vid-surface-alt);
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--vid-border);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   SUBJECT GROUPS  (accordion)
+   WHAT: Each subject is displayed as a collapsible card. Clicking
+         the header opens the video list for that subject and closes
+         any other open group (managed by toggleVidSubject in scripts.js).
+   HOW:  .vid-subject-container is display:none by default; the .open
+         class switches it to display:block and triggers the
+         vidFadeSlide animation.
+         Left-border colour cycles through --vid-accent-0 to -5 using
+         :nth-child(6n+N) so adjacent subjects always have different colours.
+   WHY:  An accordion keeps the page manageable when there are many subjects
+         — showing all videos for all subjects simultaneously would require
+         endless scrolling.
+   ───────────────────────────────────────────────────────────── */
+.vid-subject-list {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.vid-subject-group {
+  border: 1px solid var(--vid-border);
+  border-radius: var(--vid-radius-lg);
+  background: var(--vid-surface);
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  animation: vidGroupIn 0.4s ease both;
+}
+
+/* Staggered entrance animation — groups appear one after another */
+.vid-subject-group:nth-child(1) { animation-delay: 0.05s; }
+.vid-subject-group:nth-child(2) { animation-delay: 0.1s;  }
+.vid-subject-group:nth-child(3) { animation-delay: 0.15s; }
+.vid-subject-group:nth-child(4) { animation-delay: 0.2s;  }
+.vid-subject-group:nth-child(5) { animation-delay: 0.25s; }
+
+@keyframes vidGroupIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.vid-subject-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.4rem;
+  cursor: pointer;
+  user-select: none;
+  transition: var(--vid-transition);
+  border-bottom: 1px solid transparent; /* becomes visible when open */
+  position: relative;
+}
+
+.vid-subject-header:hover { background: var(--vid-surface-alt); }
+
+/* Left-border accent cycling — one colour per subject position */
+.vid-subject-group:nth-child(6n+1) .vid-subject-header { border-left: 3px solid var(--vid-accent-0); }
+.vid-subject-group:nth-child(6n+2) .vid-subject-header { border-left: 3px solid var(--vid-accent-1); }
+.vid-subject-group:nth-child(6n+3) .vid-subject-header { border-left: 3px solid var(--vid-accent-2); }
+.vid-subject-group:nth-child(6n+4) .vid-subject-header { border-left: 3px solid var(--vid-accent-3); }
+.vid-subject-group:nth-child(6n+5) .vid-subject-header { border-left: 3px solid var(--vid-accent-4); }
+.vid-subject-group:nth-child(6n+0) .vid-subject-header { border-left: 3px solid var(--vid-accent-5); }
+
+/* Open header — reveal the bottom border and apply a tinted background */
+.vid-subject-header.open {
+  border-bottom-color: var(--vid-border);
+  background: var(--vid-surface-alt);
+}
+
+/* Chevron icon — rotates 90° when the group is open */
+.vid-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  background: var(--vid-surface-alt);
+  border: 1px solid var(--vid-border);
+  transition: var(--vid-transition);
+  flex-shrink: 0;
+  color: var(--admin-primary);
+}
+
+.vid-subject-header.open .vid-chevron {
+  transform: rotate(90deg);
+  background: var(--admin-primary);
+  color: white;
+  border-color: var(--admin-primary);
+}
+
+.vid-subject-name {
+  font-family: var(--vid-font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--admin-text-dark);
+  flex: 1;
+}
+
+/* Count pill — hidden on mobile to save space (hidden in the 768px breakpoint) */
+.vid-subject-count {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--admin-text-muted);
+  background: var(--vid-surface-alt);
+  border: 1px solid var(--vid-border);
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+
+/* Collapsible container — hidden by default, shown when .open is added by JS */
+.vid-subject-container {
+  display: none;
+  padding: 1.2rem;
+  animation: vidFadeSlide 0.22s ease;
+}
+
+.vid-subject-container.open { display: block; }
+
+/* Shared fade-and-rise animation used by containers and the date range row */
+@keyframes vidFadeSlide {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   VIDEO CARDS
+   WHAT: Each video is displayed as a three-column card:
+         checkbox | video player | info (title, description, meta, actions).
+   HOW:  CSS Grid with fixed columns for the checkbox (28px) and
+         player (280px) — the info column takes the remaining space.
+         The bottom accent line (::after) fades in on hover.
+   WHY:  Fixed column widths for the checkbox and player prevent the
+         player from shrinking or growing based on title length, keeping
+         every card consistently laid out regardless of content.
+   ───────────────────────────────────────────────────────────── */
+.vid-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.vid-card {
+  display: grid;
+  grid-template-columns: 28px 280px 1fr;
+  gap: 1.2rem;
+  align-items: start;
+  background: var(--vid-surface);
+  border: 1px solid var(--vid-border);
+  border-radius: var(--vid-radius);
+  padding: 1.1rem 1.3rem;
+  transition: var(--vid-transition);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Bottom accent line — fades in on hover as a subtle reveal */
+.vid-card::after {
+  content: "";
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--admin-primary), transparent);
+  opacity: 0;
+  transition: var(--vid-transition);
+}
+
+.vid-card:hover {
+  border-color: rgba(30,99,233,0.28);
+  box-shadow: 0 6px 28px var(--vid-glow);
+  transform: translateY(-2px);
+}
+
+.vid-card:hover::after { opacity: 1; }
+
+/* Selected state — applied by JS when the card's checkbox is checked */
+.vid-card.selected {
+  border-color: var(--admin-primary);
+  background: #f0f6ff;
+  box-shadow: 0 0 0 3px var(--vid-glow);
+}
+
+/* Checkbox column — aligns the checkbox to the top of the card */
+.vid-card-check {
+  display: flex;
+  align-items: flex-start;
+  padding-top: 4px;
+}
+
+.vid-card-check input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--admin-primary);
+  cursor: pointer;
+}
+
+/* ── Video player column ──
+   WHAT: Inline video player in the left-centre column of each card.
+   HOW:  aspect-ratio: 16/9 keeps the player at a correct widescreen
+         ratio regardless of the container width.
+         background: #0f172a provides a dark letterbox colour behind
+         videos that don't fill the full 16:9 area. */
+.vid-player-wrap {
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0f172a;
+  aspect-ratio: 16/9;
+  width: 100%;
+}
+
+.vid-player-wrap video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* Info column */
+.vid-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.vid-card-title {
+  font-family: var(--vid-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--admin-text-dark);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.vid-card-desc {
+  font-size: 0.82rem;
+  color: var(--admin-text-muted);
+  line-height: 1.55;
+}
+
+/* Meta row: avatar, name, date, file size badge */
+.vid-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.73rem;
+  color: #94a3b8;
+  padding-top: 4px;
+}
+
+/* File size badge — small pill next to the upload date */
+.vid-meta-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--vid-surface-alt);
+  border: 1px solid var(--vid-border);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+/* Initials avatar — gradient circle for users without a profile photo */
+.vid-meta-avatar {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--admin-primary), #7c3aed);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.5rem;
+  color: white;
+  font-weight: 700;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+/* Profile photo override — removes the gradient background */
+.vid-meta-avatar-img {
+  object-fit: cover;
+  background: none;
+  border: 1.5px solid var(--vid-border);
+}
+
+.vid-card-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   PAGINATION  (inside each subject group)
+   WHAT: Prev / current / next controls at the bottom of each
+         subject's video list.
+   HOW:  Right-aligned within the group container. Only rendered when
+         the subject has more than one page of videos.
+   ───────────────────────────────────────────────────────────── */
+.vid-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid #f1f5f9;
+}
+
+.vid-page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--vid-border);
+  background: var(--vid-surface);
+  color: var(--admin-text-dark);
+  font-size: 0.8rem;
+  text-decoration: none;
+  transition: var(--vid-transition);
+}
+
+.vid-page-link:hover {
+  background: var(--admin-primary);
+  color: white;
+  border-color: var(--admin-primary);
+  box-shadow: 0 4px 12px var(--vid-glow-strong);
+}
+
+/* "N / M" current-page indicator */
+.vid-page-current {
+  font-size: 0.78rem;
+  color: var(--admin-text-muted);
+  padding: 0 6px;
+  font-weight: 500;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   EMPTY STATE
+   ───────────────────────────────────────────────────────────── */
+.vid-empty {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 3.5rem 2rem;
+  border: 1px dashed var(--vid-border);
+  border-radius: var(--vid-radius-lg);
+  background: var(--vid-surface);
+}
+
+.vid-empty-icon { font-size: 2.2rem; opacity: 0.35; margin-bottom: 0.6rem; }
+.vid-empty-text { font-size: 0.875rem; color: var(--admin-text-muted); }
+
+/* ─────────────────────────────────────────────────────────────
+   FLASH MESSAGES
+   WHAT: Coloured alert banners for success, error, warning, and
+         info states — rendered above the filter bar when Django's
+         messages framework adds a message.
+   ───────────────────────────────────────────────────────────── */
+.vid-message {
+  position: relative;
+  z-index: 1;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: vidGroupIn 0.3s ease;
+}
+
+.vid-message.success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+.vid-message.error   { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+.vid-message.warning { background: #fef9c3; color: #713f12; border: 1px solid #fef08a; }
+.vid-message.info    { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+
+/* ─────────────────────────────────────────────────────────────
+   FORM PAGES  (upload / edit)
+   WHAT: Shared layout for the upload and edit video form pages —
+         a centred card with title, subtitle, section label, and
+         an actions row.
+   HOW:  max-width: 640px prevents the form from stretching too wide
+         on large screens, keeping labels and inputs easy to scan.
+   ───────────────────────────────────────────────────────────── */
+.vid-form-wrapper {
+  position: relative;
+  z-index: 1;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.vid-form-card {
+  background: var(--vid-surface);
+  border: 1px solid var(--vid-border);
+  border-radius: var(--vid-radius-lg);
+  padding: 2.4rem;
+  box-shadow: 0 8px 40px var(--vid-glow);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decorative radial glow in the top-right corner */
+.vid-form-card::after {
+  content: "";
+  position: absolute;
+  top: -50px; right: -50px;
+  width: 140px; height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(30,99,233,0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.vid-form-title {
+  font-family: var(--vid-font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--admin-text-dark);
+  margin: 0 0 0.35rem;
+  letter-spacing: -0.03em;
+}
+
+.vid-form-subtitle {
+  font-size: 0.83rem;
+  color: var(--admin-text-muted);
+  margin-bottom: 1.8rem;
+}
+
+/* Section label with horizontal rule — identical technique to adminquiz */
+.vid-section-label {
+  font-family: var(--vid-font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--admin-primary);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* flex: 1 pseudo-element creates the horizontal rule to the right of the label */
+.vid-section-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--vid-border);
+}
+
+/* ── Django form.as_p overrides ──
+   WHAT: Resets default browser form styles and applies the module's
+         design tokens to the fields rendered by Django's as_p method.
+   NOTE: input[type="file"] gets reduced padding because browsers render
+         file inputs with their own internal chrome — standard padding
+         would make them look oversized compared to other inputs. */
+.vid-form-card form p {
+  margin: 0 0 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.vid-form-card form label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+}
+
+.vid-form-card form input[type="text"],
+.vid-form-card form input[type="email"],
+.vid-form-card form input[type="date"],
+.vid-form-card form input[type="file"],
+.vid-form-card form textarea,
+.vid-form-card form select {
+  font-family: var(--vid-font-body);
+  font-size: 0.88rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: var(--vid-surface-alt);
+  color: var(--admin-text-dark);
+  transition: var(--vid-transition);
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.vid-form-card form input[type="file"] { padding: 0.45rem 0.85rem; cursor: pointer; }
+.vid-form-card form textarea { min-height: 100px; resize: vertical; }
+
+.vid-form-card form input:focus,
+.vid-form-card form textarea:focus,
+.vid-form-card form select:focus {
+  border-color: var(--admin-primary);
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--vid-glow);
+}
+
+/* Submit / cancel row */
+.vid-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.6rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--vid-border);
+}
+
+.vid-cancel-link {
+  font-size: 0.85rem;
+  color: var(--admin-text-muted);
+  text-decoration: none;
+  font-weight: 500;
+  transition: var(--vid-transition);
+}
+
+.vid-cancel-link:hover { color: var(--admin-text-dark); }
+
+/* ─────────────────────────────────────────────────────────────
+   DELETE PAGE
+   WHAT: Centred confirmation card used by confirm_delete_video.
+   HOW:  min-height: calc(100vh - 6rem) centres the card vertically
+         relative to the viewport so it doesn't hug the top on
+         short-content pages. The red-tinted border and gradient
+         accent strip reinforce the destructive nature of the action.
+   ───────────────────────────────────────────────────────────── */
+.vid-delete-wrapper {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100vh - 6rem);
+  padding: 2rem 1rem;
+}
+
+.vid-delete-card {
+  background: var(--vid-surface);
+  border: 1px solid rgba(239,68,68,0.2); /* red-tinted border signals danger */
+  border-radius: var(--vid-radius-lg);
+  padding: 2.4rem;
+  text-align: center;
+  max-width: 460px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(239,68,68,0.07);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Red gradient accent strip across the top of the delete card */
+.vid-delete-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--admin-danger), #f97316, transparent);
+}
+
+.vid-delete-icon {
+  width: 58px; height: 58px;
+  background: #fee2e2;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  margin: 0 auto 1.2rem;
+}
+
+.vid-delete-title {
+  font-family: var(--vid-font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--admin-danger);
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.02em;
+}
+
+/* ── Video preview inside the delete confirmation ──
+   WHAT: Inline player so the admin can see which video they are about
+         to delete before confirming.
+   HOW:  aspect-ratio: 16/9 keeps the player proportional; object-fit:
+         cover fills the area without letterboxing. */
+.vid-delete-preview {
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0f172a;
+  aspect-ratio: 16/9;
+  width: 100%;
+  margin: 0.8rem 0;
+}
+
+.vid-delete-preview video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* Highlighted block showing title, uploader, date, and file size */
+.vid-delete-name {
+  font-family: var(--vid-font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--admin-text-dark);
+  background: var(--vid-surface-alt);
+  border: 1px solid var(--vid-border);
+  border-radius: 10px;
+  padding: 0.7rem 1rem;
+  margin: 0.8rem 0 0.5rem;
+}
+
+/* Secondary line below the title inside .vid-delete-name */
+.vid-delete-name small {
+  display: block;
+  font-family: var(--vid-font-body);
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--admin-text-muted);
+  margin-top: 3px;
+}
+
+.vid-delete-desc {
+  font-size: 0.84rem;
+  color: var(--admin-text-muted);
+  line-height: 1.6;
+  margin-bottom: 1.6rem;
+}
+
+.vid-delete-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   BUTTON EXTENSION
+   WHAT: Adds a blue glow to primary action buttons (Upload Video,
+         Save Video, Save Changes) for visual emphasis.
+   ───────────────────────────────────────────────────────────── */
+.btn-glow       { box-shadow: 0 4px 16px var(--vid-glow-strong); }
+.btn-glow:hover { box-shadow: 0 6px 24px var(--vid-glow-strong); }
+
+/* ─────────────────────────────────────────────────────────────
+   DATE RANGE ROW  (filter bar extension)
+   WHAT: The "From / To" date inputs that appear below the filter
+         bar when the admin selects "Custom Range".
+   HOW:  Revealed by the Date Range dropdown's onchange handler.
+         vidFadeSlide provides a smooth drop-down reveal animation.
+   ───────────────────────────────────────────────────────────── */
+.vid-date-range {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--vid-border);
+  animation: vidFadeSlide 0.25s ease;
+}
+
+.vid-date-range label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--admin-text-muted);
+  white-space: nowrap;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   RESPONSIVE — SINGLE UNIFIED SOURCE OF TRUTH
+   WHAT: All breakpoint overrides in one place, ordered from
+         widest (992px) to narrowest (360px).
+   ───────────────────────────────────────────────────────────── */
+
+/* ── 992px  Tablet — sidebar collapses ── */
+@media (max-width: 992px) {
+  /* Pad header for the hamburger menu button */
+  .vid-page-header { padding-top: 0.5rem; }
+
+  /* Filter bar: 2-column grid */
+  .vid-filter-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+    padding: 1rem;
+  }
+
+  /* Search spans both columns for extra width */
+  .vid-filter-bar .vid-filter-group:first-child { grid-column: 1 / -1; }
+
+  /* Actions and date range span full width */
+  .vid-filter-actions { grid-column: 1 / -1; justify-content: flex-end; }
+  .vid-date-range     { grid-column: 1 / -1; }
+
+  /* Video card: 3-column layout with narrower player on tablet */
+  .vid-card {
+    grid-template-columns: 28px 220px 1fr;
+    gap: 1rem;
+  }
+
+  /* Bulk bar: allow wrapping */
+  .vid-bulk-bar { flex-wrap: wrap; gap: 0.65rem; }
+  .vid-bulk-count { margin-left: 0; }
+}
+
+/* ── 768px  Large phones / tablet portrait ── */
+@media (max-width: 768px) {
+  /* Page header: stack vertically */
+  .vid-page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.4rem;
+  }
+
+  /* "Upload Video" button: full width */
+  .vid-page-header > .btn { width: 100%; justify-content: center; }
+
+  .vid-page-title { font-size: 1.65rem; }
+
+  /* Filter bar: single column */
+  .vid-filter-bar {
+    grid-template-columns: 1fr;
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+  }
+  .vid-filter-bar .vid-filter-group:first-child { grid-column: 1; }
+  .vid-filter-actions {
+    grid-column: 1;
+    flex-direction: row;
+    justify-content: stretch;
+  }
+  .vid-filter-actions .btn { flex: 1; justify-content: center; }
+
+  /* Bulk bar: stack vertically */
+  .vid-bulk-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.75rem 1rem;
+    gap: 0.5rem;
+  }
+  .vid-bulk-group { flex-direction: column; gap: 0.4rem; }
+  .vid-bulk-group .vid-select  { max-width: 100% !important; }
+  .vid-bulk-group .btn { width: 100%; justify-content: center; }
+  .vid-bulk-divider { display: none; } /* no space for the vertical separator */
+
+  /* Accordion header: tighter */
+  .vid-subject-header { padding: 0.85rem 1rem; gap: 0.6rem; }
+  .vid-subject-name   { font-size: 0.88rem; }
+  .vid-subject-count  { display: none; } /* count already visible in the card list */
+
+  /* Video card: single column — checkbox above player, info below */
+  .vid-card {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    padding: 0.9rem;
+    gap: 0.75rem;
+  }
+  .vid-card-check { display: flex; align-items: center; gap: 0.4rem; }
+  .vid-player-wrap { grid-column: 1; border-radius: 10px; }
+  .vid-info        { grid-column: 1; }
+  .vid-card-actions { width: 100%; }
+  .vid-card-actions .btn { flex: 1; justify-content: center; }
+
+  /* Form pages */
+  .vid-form-wrapper { max-width: 100%; }
+  .vid-form-card    { padding: 1.5rem 1.2rem; border-radius: 14px; }
+  .vid-form-title   { font-size: 1.3rem; }
+  .vid-form-subtitle { font-size: 0.8rem; }
+  .vid-form-actions { flex-direction: column; align-items: stretch; gap: 0.6rem; }
+  .vid-form-actions .btn { width: 100%; justify-content: center; }
+  .vid-cancel-link { text-align: center; }
+
+  /* Delete page */
+  .vid-delete-card    { padding: 1.8rem 1.2rem; border-radius: 14px; }
+  .vid-delete-actions { flex-direction: column; gap: 0.5rem; }
+  .vid-delete-actions .btn { width: 100%; justify-content: center; }
+
+  /* Pagination: smaller touch targets */
+  .vid-page-link { min-width: 30px; height: 30px; font-size: 0.75rem; }
+}
+
+/* ── 480px  Small phones ── */
+@media (max-width: 480px) {
+  .vid-page-title { font-size: 1.25rem; }
+  .vid-eyebrow    { font-size: 0.6rem; }
+
+  /* Filter bar: tighter */
+  .vid-filter-bar { padding: 0.75rem; gap: 0.5rem; border-radius: 12px; }
+
+  /* Accordion */
+  .vid-subject-header { padding: 0.75rem 0.9rem; }
+  .vid-subject-name   { font-size: 0.82rem; }
+
+  /* Video card */
+  .vid-card       { padding: 0.75rem; gap: 0.6rem; }
+  .vid-card-title { font-size: 0.9rem; }
+  .vid-card-desc  { font-size: 0.78rem; }
+  .vid-card-meta  { font-size: 0.68rem; flex-wrap: wrap; }
+  .vid-card-actions .btn-sm { font-size: 0.75rem; }
+
+  /* Bulk bar */
+  .vid-bulk-bar        { padding: 0.6rem 0.75rem; }
+  .vid-bulk-select-all { font-size: 0.75rem; }
+
+  /* Form pages */
+  .vid-form-card  { padding: 1.2rem 0.9rem; }
+  .vid-form-title { font-size: 1.15rem; }
+
+  /* Delete page */
+  .vid-delete-wrapper { padding: 1rem 0.75rem; }
+  .vid-delete-card    { padding: 1.3rem 1rem; }
+  .vid-delete-title   { font-size: 1.15rem; }
+  .vid-delete-icon    { width: 48px; height: 48px; font-size: 1.1rem; }
+  .vid-delete-name    { font-size: 0.85rem; padding: 0.6rem 0.75rem; }
+
+  /* Pagination */
+  .vid-pagination { gap: 0.25rem; }
+  .vid-page-link  { min-width: 28px; height: 28px; font-size: 0.7rem; padding: 0 5px; }
+}
+
+/* ── 360px  Very small phones ── */
+@media (max-width: 360px) {
+  /* Stack card action buttons vertically on the narrowest screens */
+  .vid-card-actions { flex-direction: column; }
+  .vid-delete-title { font-size: 1rem; }
+}

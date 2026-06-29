@@ -1,0 +1,189 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}{{ quiz.title }} — Take Quiz{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'quiz/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="take-quiz-wrap">
+
+  <!--
+    Header
+    WHAT: Quiz title, question count/subject/time-limit summary,
+          live answer-progress badge, and a countdown timer.
+    HOW:  data-timelimit and data-total are read by scripts.js to
+          drive the countdown timer and the "X / Y answered" badge
+          respectively — this header element acts as the data
+          bridge between Django and JavaScript, same pattern used
+          elsewhere in the project (e.g. attendance's
+          #attendedDates element).
+  -->
+  <div class="take-quiz-header"
+       id="takeQuizHeader"
+       data-timelimit="{{ quiz.time_limit|default:0 }}"
+       data-total="{{ questions.count }}">
+    <div>
+      <div class="take-quiz-title">{{ quiz.title }}</div>
+      <div class="take-quiz-meta">
+        {{ questions.count }} question{{ questions.count|pluralize }}
+        &nbsp;·&nbsp;
+        {{ quiz.get_subject_display }}
+        {% if quiz.time_limit %}
+          &nbsp;·&nbsp;
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          {{ quiz.time_limit }} min time limit
+        {% endif %}
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;justify-content:flex-end;">
+      <!-- Answer progress badge — text content updated live by
+           scripts.js as the student answers each question -->
+      <span class="quiz-meta-chip" id="answeredCount">
+        0 / {{ questions.count }} answered
+      </span>
+
+      <!-- Countdown timer — only rendered when the quiz has a time
+           limit set; with no time_limit, this whole block (and the
+           timer logic in scripts.js) is simply skipped -->
+      {% if quiz.time_limit %}
+      <span class="quiz-timer-badge" id="quizTimerBadge">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <span id="quizTimerDisplay">{{ quiz.time_limit }}:00</span>
+      </span>
+      {% endif %}
+    </div>
+  </div>
+
+  <!--
+    Quiz form
+    WHAT: One block per question, each with its multiple-choice
+          answer options as radio buttons.
+    HOW:  Each radio's name="q{{ q.id }}" is what lets views.py
+          read request.POST.get(f'q{q.id}') for every individual
+          question when grading the submission.
+  -->
+  <form method="post" id="quizForm">
+    {% csrf_token %}
+
+    {% for q in questions %}
+    <div class="question-block" id="qblock-{{ q.id }}" data-qid="{{ q.id }}">
+
+      <div class="question-number">Question {{ forloop.counter }} of {{ questions.count }}</div>
+      <div class="question-text">{{ q.text }}</div>
+
+      <div class="choices-list">
+        {% for choice in q.choices.all %}
+        <label class="choice-label">
+          <!--
+            The radio inputs use data-qid and data-total so scripts.js
+            event delegation can call trackAnswer() on any change.
+            No inline onclick needed — the JS wires everything up.
+          -->
+          <input type="radio"
+            name="q{{ q.id }}"
+            value="{{ choice.id }}"
+            class="quiz-radio"
+            data-qid="{{ q.id }}"
+            data-total="{{ questions.count }}">
+          {{ choice.text }}
+        </label>
+        {% endfor %}
+      </div>
+
+    </div>
+    {% endfor %}
+
+    <!-- Submit bar — progress text and Submit button, both updated
+         live by scripts.js as the student answers questions -->
+    <div class="take-quiz-submit">
+      <div class="take-quiz-progress-text" id="submitProgress">
+        Answer all questions before submitting
+      </div>
+      <button type="submit" class="btn primary" id="submitBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="22" y1="2" x2="11" y2="13"/>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+        Submit Quiz
+      </button>
+    </div>
+
+  </form>
+
+</div>
+
+<!--
+  Floating calculator
+  WHAT: A toggleable, draggable scientific calculator available
+        while taking the quiz — entirely handled by scripts.js;
+        this markup is just the static structure.
+-->
+<button class="calc-toggle-btn" id="toggle-calculator" type="button">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <rect x="4" y="2" width="16" height="20" rx="2"/>
+    <line x1="8" y1="6" x2="16" y2="6"/>
+    <line x1="8" y1="10" x2="8" y2="10"/>
+    <line x1="12" y1="10" x2="12" y2="10"/>
+    <line x1="16" y1="10" x2="16" y2="10"/>
+    <line x1="8" y1="14" x2="8" y2="14"/>
+    <line x1="12" y1="14" x2="12" y2="14"/>
+    <line x1="16" y1="14" x2="16" y2="14"/>
+    <line x1="8" y1="18" x2="12" y2="18"/>
+  </svg>
+  Calculator
+</button>
+
+<div id="calculator-box" class="calculator-box">
+  <div id="calc-drag-handle" class="calc-drag-handle">
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="9" cy="9" r="1"/><circle cx="15" cy="9" r="1"/>
+      <circle cx="9" cy="15" r="1"/><circle cx="15" cy="15" r="1"/>
+    </svg>
+    Scientific Calculator — drag to move
+  </div>
+  <input type="text" id="calc-display" class="calc-display" readonly placeholder="0">
+  <!-- data-value buttons insert their text directly; data-fn
+       buttons run a calculation function (see scripts.js) -->
+  <div id="calc-buttons" class="calc-buttons">
+    <button data-fn="sin">sin</button>
+    <button data-fn="cos">cos</button>
+    <button data-fn="tan">tan</button>
+    <button data-fn="sqrt">√</button>
+    <button data-fn="log">log</button>
+    <button data-fn="pow">xʸ</button>
+    <button data-fn="pi">π</button>
+    <button data-fn="e">e</button>
+    <button data-value="7">7</button>
+    <button data-value="8">8</button>
+    <button data-value="9">9</button>
+    <button data-value="/">÷</button>
+    <button data-value="4">4</button>
+    <button data-value="5">5</button>
+    <button data-value="6">6</button>
+    <button data-value="*">×</button>
+    <button data-value="1">1</button>
+    <button data-value="2">2</button>
+    <button data-value="3">3</button>
+    <button data-value="-">−</button>
+    <button data-value="0">0</button>
+    <button data-value=".">.</button>
+    <button id="calc-equals">=</button>
+    <button data-value="+">+</button>
+    <button id="calc-clear">C</button>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'quiz/scripts.js' %}"></script>
+{% endblock %}

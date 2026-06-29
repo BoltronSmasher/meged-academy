@@ -1,0 +1,1292 @@
+/* =============================================
+   ADMINQUIZ — styles.css
+   Quiz management pages for the admin panel.
+
+   WHAT: Layout, colour, animation, and responsive rules for every
+         admin quiz page — list, detail, create/edit forms, delete
+         confirmations, and the question/choice formset UI.
+   HOW:  Extends the global admin design system via CSS variables
+         (--admin-primary, --admin-text-dark, etc.) defined in the
+         project's shared admin stylesheet, so no colours or fonts
+         are hardcoded here.
+   WHY:  Using the shared variables keeps this module visually
+         consistent with the rest of the admin panel — a global brand
+         colour change updates everything at once instead of requiring
+         edits in every file.
+   ============================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap");
+
+/* ─────────────────────────────────────────────────────────────
+   MODULE VARIABLES
+   WHAT: CSS custom properties scoped to this module.
+   HOW:  Declared on :root so they are accessible anywhere on the
+         page without needing a specific parent selector.
+   WHY:  Defining glow, border, surface, and accent values here
+         (rather than inline on each rule) makes future design
+         tweaks — e.g. changing the glow intensity — a single-line
+         edit that ripples through every component automatically.
+   NOTE: --qz-accent-0 through --qz-accent-5 are a six-colour
+         palette used to give each quiz card and subject heading
+         a distinct accent that cycles automatically via :nth-child.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --qz-glow:          rgba(30, 99, 233, 0.15);
+  --qz-glow-strong:   rgba(30, 99, 233, 0.32);
+  --qz-border:        rgba(30, 99, 233, 0.13);
+  --qz-surface:       #ffffff;
+  --qz-surface-alt:   #f8faff;
+  --qz-font-display:  "Syne", sans-serif;
+  --qz-font-body:     "DM Sans", sans-serif;
+  --qz-radius:        14px;
+  --qz-radius-lg:     18px;
+  --qz-transition:    0.28s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Six-colour subject accent palette — cycled via :nth-child selectors */
+  --qz-accent-0: #1e63e9;
+  --qz-accent-1: #7c3aed;
+  --qz-accent-2: #0891b2;
+  --qz-accent-3: #059669;
+  --qz-accent-4: #d97706;
+  --qz-accent-5: #db2777;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   PAGE SCAFFOLD
+   WHAT: The outermost wrapper present on every quiz admin page.
+   HOW:  A decorative cross-hatch grid is painted as a fixed
+         pseudo-element behind all content (z-index: 0).
+         All content elements use z-index: 1 or higher to sit
+         above it. overflow: hidden prevents the pattern from
+         bleeding outside the page boundary on short pages.
+   WHY:  The cross-hatch is a purely visual flourish that
+         distinguishes the quiz module from other admin sections
+         without affecting layout or accessibility.
+   ───────────────────────────────────────────────────────────── */
+.qz-page {
+  font-family: var(--qz-font-body);
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+/* Cross-hatch background — two overlapping grid sizes create
+   a subtle depth effect. pointer-events: none ensures it never
+   interferes with clicks or hover states on content above it. */
+.qz-page::before {
+  content: "";
+  position: absolute; /* absolute (not fixed) keeps it scoped to .qz-page */
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(30, 99, 233, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 99, 233, 0.04) 1px, transparent 1px),
+    linear-gradient(rgba(30, 99, 233, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 99, 233, 0.02) 1px, transparent 1px);
+  background-size:
+    80px 80px,
+    80px 80px,
+    20px 20px,
+    20px 20px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   PAGE HEADER
+   WHAT: The title block + action buttons row at the top of each
+         page, separated from the content below by a border.
+   HOW:  A short gradient accent line is painted with ::after
+         on top of the bottom border to give the header a branded
+         feel without adding an extra element to the HTML.
+   ───────────────────────────────────────────────────────────── */
+.qz-page-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 1.8rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid var(--qz-border);
+}
+
+/* Decorative accent line overlaid on the bottom border */
+.qz-page-header::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 80px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--admin-primary), transparent);
+}
+
+.qz-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.qz-eyebrow {
+  font-family: var(--qz-font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--admin-primary);
+  opacity: 0.75;
+}
+
+.qz-page-title {
+  font-family: var(--qz-font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--admin-text-dark);
+  line-height: 1.1;
+  margin: 0;
+  letter-spacing: -0.03em;
+}
+
+.qz-subtitle {
+  font-size: 0.83rem;
+  color: var(--admin-text-muted);
+  margin-top: 3px;
+}
+
+/* Row of action buttons on the detail page header */
+.qz-header-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   FILTER BAR
+   WHAT: The search / filter row on the quiz list page.
+   HOW:  flex-wrap allows filter groups to reflow into multiple
+         rows on narrower screens without any JavaScript.
+   ───────────────────────────────────────────────────────────── */
+.qz-filter-bar {
+  position: relative;
+  z-index: 1;
+  background: var(--qz-surface);
+  border: 1px solid var(--qz-border);
+  border-radius: var(--qz-radius-lg);
+  padding: 1.1rem 1.4rem;
+  margin-bottom: 1.8rem;
+  box-shadow: 0 4px 24px var(--qz-glow);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.qz-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 120px;
+}
+
+.qz-filter-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+}
+
+/* Shared styles for text inputs and dropdowns in the filter bar */
+.qz-input,
+.qz-select {
+  font-family: var(--qz-font-body);
+  font-size: 0.875rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: var(--qz-surface-alt);
+  color: var(--admin-text-dark);
+  transition: var(--qz-transition);
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.qz-input:focus,
+.qz-select:focus {
+  border-color: var(--admin-primary);
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--qz-glow);
+}
+
+.qz-filter-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   QUIZ GRID + CARDS  (list page)
+   WHAT: The responsive card grid that displays quiz summaries.
+   HOW:  auto-fill creates as many columns as fit, each at least
+         280px wide, so the column count adjusts automatically
+         across desktop, tablet, and mobile.
+   WHY:  A fluid grid avoids the need for separate column-count
+         breakpoints for every screen size.
+   ───────────────────────────────────────────────────────────── */
+.qz-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.1rem;
+  margin-bottom: 2rem;
+}
+
+.qz-card {
+  background: var(--qz-surface);
+  border: 1px solid var(--qz-border);
+  border-radius: var(--qz-radius);
+  padding: 1.3rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: var(--qz-transition);
+  position: relative;
+  overflow: hidden;
+  animation: qzCardIn 0.4s ease both;
+}
+
+/* Staggered entrance animation — each card appears slightly later
+   than the one before it, so they fan in rather than all popping
+   in at the same instant. */
+.qz-card:nth-child(1) { animation-delay: 0.04s; }
+.qz-card:nth-child(2) { animation-delay: 0.08s; }
+.qz-card:nth-child(3) { animation-delay: 0.12s; }
+.qz-card:nth-child(4) { animation-delay: 0.16s; }
+.qz-card:nth-child(5) { animation-delay: 0.20s; }
+.qz-card:nth-child(6) { animation-delay: 0.24s; }
+
+@keyframes qzCardIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Top accent bar ──
+   WHAT: A 3px coloured strip across the top of each card.
+   HOW:  Rendered via ::before and initially at 60% opacity; it
+         animates to full opacity on hover for a subtle reveal effect.
+         The colour cycles through the six-accent palette using
+         :nth-child(6n+N) so adjacent cards always have different colours.
+   WHY:  Cycling colours helps the admin visually distinguish cards at
+         a glance without needing to read the title. */
+.qz-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  opacity: 0.6;
+  transition: var(--qz-transition);
+}
+
+.qz-card:nth-child(6n + 1)::before { background: var(--qz-accent-0); }
+.qz-card:nth-child(6n + 2)::before { background: var(--qz-accent-1); }
+.qz-card:nth-child(6n + 3)::before { background: var(--qz-accent-2); }
+.qz-card:nth-child(6n + 4)::before { background: var(--qz-accent-3); }
+.qz-card:nth-child(6n + 5)::before { background: var(--qz-accent-4); }
+.qz-card:nth-child(6n + 0)::before { background: var(--qz-accent-5); }
+
+.qz-card:hover {
+  border-color: rgba(30, 99, 233, 0.28);
+  box-shadow: 0 8px 30px var(--qz-glow);
+  transform: translateY(-3px);
+}
+
+.qz-card:hover::before { opacity: 1; }
+
+.qz-card-title {
+  font-family: var(--qz-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--admin-text-dark);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.qz-card-meta {
+  font-size: 0.75rem;
+  color: var(--admin-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.qz-card-desc {
+  font-size: 0.82rem;
+  color: var(--admin-text-muted);
+  line-height: 1.55;
+  flex: 1;
+}
+
+/* ── Status badges (Open / Video-Locked) ──
+   WHAT: Small pill labels on cards and the detail page that show
+         whether a quiz is freely accessible or requires watching a video.
+   WHY:  Making access status visible at the card level lets the admin
+         scan prerequisites at a glance without opening each quiz. */
+.qz-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 3px 10px;
+  border-radius: 20px;
+  width: fit-content;
+}
+
+.qz-badge-open   { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+.qz-badge-locked { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+.qz-card-actions { margin-top: 0.3rem; }
+
+/* ─────────────────────────────────────────────────────────────
+   PAGINATION
+   ───────────────────────────────────────────────────────────── */
+.qz-pagination {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.qz-page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 9px;
+  border: 1px solid var(--qz-border);
+  background: var(--qz-surface);
+  color: var(--admin-text-dark);
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: var(--qz-transition);
+  font-family: var(--qz-font-body);
+}
+
+.qz-page-link:hover {
+  background: var(--admin-primary);
+  color: white;
+  border-color: var(--admin-primary);
+  box-shadow: 0 4px 12px var(--qz-glow-strong);
+}
+
+/* Active page — pointer-events: none prevents clicking the current page */
+.qz-page-link.active {
+  background: var(--admin-primary);
+  color: white;
+  border-color: var(--admin-primary);
+  box-shadow: 0 4px 12px var(--qz-glow-strong);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.qz-page-link.disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   QUIZ DETAIL PAGE
+   ───────────────────────────────────────────────────────────── */
+
+/* Info strip — description + video-lock status */
+.qz-detail-info {
+  position: relative;
+  z-index: 1;
+  background: var(--qz-surface);
+  border: 1px solid var(--qz-border);
+  border-radius: var(--qz-radius-lg);
+  padding: 1.4rem 1.6rem;
+  margin-bottom: 1.8rem;
+  box-shadow: 0 4px 20px var(--qz-glow);
+}
+
+.qz-detail-info-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+  margin-bottom: 0.4rem;
+}
+
+.qz-detail-info-text {
+  font-size: 0.9rem;
+  color: var(--admin-text-dark);
+  line-height: 1.6;
+}
+
+/* Section heading (e.g. "Questions") with a divider line extending to the right */
+.qz-section-heading {
+  position: relative;
+  z-index: 1;
+  font-family: var(--qz-font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--admin-primary);
+  margin: 0 0 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The flex: 1 pseudo-element creates the horizontal rule that fills
+   the remaining width after the heading text. */
+.qz-section-heading::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--qz-border);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   QUESTION CARDS  (detail page)
+   WHAT: Each question is shown as a card with the question text,
+         a grid of answer choices, and edit/delete action buttons.
+   HOW:  CSS counter (question-counter) auto-numbers the cards by
+         incrementing on each .qz-question-card and displaying the
+         value as a large faint watermark via ::before.
+   WHY:  Auto-numbering with CSS counters avoids maintaining question
+         sequence numbers in the database — the display order is
+         determined solely by the queryset ordering.
+   ───────────────────────────────────────────────────────────── */
+.qz-questions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  counter-reset: question-counter; /* initialise counter at zero */
+}
+
+.qz-question-card {
+  background: var(--qz-surface);
+  border: 1px solid var(--qz-border);
+  border-radius: var(--qz-radius);
+  padding: 1.3rem 1.4rem;
+  transition: var(--qz-transition);
+  animation: qzCardIn 0.35s ease both;
+  position: relative;
+  overflow: hidden;
+  counter-increment: question-counter; /* advance by 1 per card */
+}
+
+.qz-question-card:hover {
+  border-color: rgba(30, 99, 233, 0.25);
+  box-shadow: 0 5px 22px var(--qz-glow);
+}
+
+/* Question number watermark — large, faint, non-interactive */
+.qz-question-card::before {
+  content: counter(question-counter);
+  position: absolute;
+  top: 1rem;
+  right: 1.1rem;
+  font-family: var(--qz-font-display);
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--admin-primary);
+  opacity: 0.06;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.qz-question-text {
+  font-family: var(--qz-font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--admin-text-dark);
+  margin-bottom: 0.9rem;
+  line-height: 1.4;
+}
+
+/* ── Choices grid ──
+   WHAT: Answer choices displayed in a responsive mini-grid.
+   HOW:  auto-fill at 200px minimum gives 2–3 columns on desktop and
+         1 column on narrow screens, automatically. */
+.qz-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.qz-choice {
+  font-size: 0.82rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 9px;
+  border: 1px solid #e2e8f0;
+  background: var(--qz-surface-alt);
+  color: var(--admin-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: var(--qz-transition);
+}
+
+/* Correct choice — highlighted in green for instant recognition */
+.qz-choice.correct {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+  font-weight: 600;
+}
+
+/* Bullet dot — uses currentColor so it inherits the correct/incorrect colour */
+.qz-choice-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.5;
+  flex-shrink: 0;
+}
+
+.qz-choice.correct .qz-choice-dot { opacity: 1; }
+
+.qz-question-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   FORM PAGES  (create quiz, edit quiz, add question, edit question)
+   WHAT: Shared layout for all form pages — a centred card with a
+         title, subtitle, section labels, and an actions row.
+   HOW:  max-width: 680px keeps the form from stretching across wide
+         screens, which would make long labels and inputs hard to scan.
+   ───────────────────────────────────────────────────────────── */
+.qz-form-wrapper {
+  position: relative;
+  z-index: 1;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.qz-form-card {
+  background: var(--qz-surface);
+  border: 1px solid var(--qz-border);
+  border-radius: var(--qz-radius-lg);
+  padding: 2.4rem;
+  box-shadow: 0 8px 40px var(--qz-glow);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decorative radial glow in the top-right corner of form cards */
+.qz-form-card::after {
+  content: "";
+  position: absolute;
+  top: -50px; right: -50px;
+  width: 140px; height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(30, 99, 233, 0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.qz-form-title {
+  font-family: var(--qz-font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--admin-text-dark);
+  margin: 0 0 0.35rem;
+  letter-spacing: -0.03em;
+}
+
+.qz-form-subtitle {
+  font-size: 0.83rem;
+  color: var(--admin-text-muted);
+  margin-bottom: 1.8rem;
+}
+
+/* Section divider label (e.g. "Question", "Answer Choices") with
+   a horizontal rule extending to the right — same technique as
+   .qz-section-heading on the detail page. */
+.qz-form-section-label {
+  font-family: var(--qz-font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--admin-primary);
+  margin: 0 0 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qz-form-section-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--qz-border);
+}
+
+/* ── Django form.as_p overrides ──
+   WHAT: Resets the default browser styling for form fields rendered
+         by Django's as_p method, replacing them with the module's
+         design tokens.
+   WHY:  Django renders each field wrapped in a <p> tag with a <label>
+         above the input. These rules convert that structure into a clean
+         column layout matching the rest of the form card. */
+.qz-form-card form p {
+  margin: 0 0 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.qz-form-card form label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+}
+
+.qz-form-card form input[type="text"],
+.qz-form-card form input[type="email"],
+.qz-form-card form input[type="number"],
+.qz-form-card form textarea,
+.qz-form-card form select {
+  font-family: var(--qz-font-body);
+  font-size: 0.88rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: var(--qz-surface-alt);
+  color: var(--admin-text-dark);
+  transition: var(--qz-transition);
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.qz-form-card form textarea {
+  min-height: 90px;
+  resize: vertical; /* allow height adjustment but not width */
+}
+
+.qz-form-card form input:focus,
+.qz-form-card form textarea:focus,
+.qz-form-card form select:focus {
+  border-color: var(--admin-primary);
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--qz-glow);
+}
+
+/* Checkbox sizing inside the formset — visible before JS converts
+   is_correct checkboxes to pill buttons */
+.qz-form-card form input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--admin-primary);
+  cursor: pointer;
+}
+
+/* Submit / cancel row at the bottom of each form */
+.qz-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.6rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--qz-border);
+}
+
+.qz-cancel-link {
+  font-size: 0.85rem;
+  color: var(--admin-text-muted);
+  text-decoration: none;
+  font-weight: 500;
+  transition: var(--qz-transition);
+}
+
+.qz-cancel-link:hover { color: var(--admin-text-dark); }
+
+/* ─────────────────────────────────────────────────────────────
+   CHOICE FORMSET CARDS
+   WHAT: Each answer choice in the formset renders inside a
+         lightly styled card to visually separate it from the
+         question text above and from other choice rows.
+   HOW:  Transitions on opacity and max-height enable the smooth
+         collapse animation triggered by removeChoiceForm() in
+         scripts.js when an existing choice is marked for deletion.
+   ───────────────────────────────────────────────────────────── */
+.qz-choice-form {
+  position: relative;
+  background: var(--qz-surface-alt);
+  border: 1px solid var(--qz-border);
+  border-radius: 10px;
+  padding: 1rem 1.1rem 0.7rem;
+  margin-bottom: 0.6rem;
+  transition:
+    opacity 0.18s ease,
+    max-height 0.25s ease;
+}
+
+.qz-choice-form-inner form p { margin-bottom: 0.6rem; }
+
+.qz-remove-choice { margin-top: 0.3rem; }
+
+/* ─────────────────────────────────────────────────────────────
+   CORRECT-ANSWER PILL  (radio-style single-select)
+   WHAT: Replaces the raw is_correct checkbox with a styled pill
+         button that looks and behaves like a radio input —
+         selecting one deselects all others in the formset.
+   HOW:  The pill is injected by initCorrectRadios() in scripts.js.
+         The .qz-correct-pill--active modifier is toggled by JS to
+         reflect the checked state.
+   WHY:  A raw checkbox would allow marking multiple choices as
+         correct by mistake. The pill overlay enforces single-correct
+         behaviour purely in the UI, leaving the model validation
+         as a secondary backstop.
+   ───────────────────────────────────────────────────────────── */
+.qz-correct-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 20px;
+  border: 1.5px solid var(--qz-border);
+  background: var(--qz-surface);
+  color: var(--admin-text-muted);
+  font-family: var(--qz-font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--qz-transition);
+  margin-top: 0.4rem;
+  user-select: none;
+}
+
+.qz-correct-pill:hover {
+  border-color: #22c55e;
+  color: #166534;
+  background: #f0fdf4;
+}
+
+.qz-correct-pill--active {
+  border-color: #22c55e;
+  background: #dcfce7;
+  color: #166534;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
+}
+
+/* The radio-style dot inside the pill */
+.qz-correct-pill-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  flex-shrink: 0;
+  position: relative;
+  transition: var(--qz-transition);
+}
+
+/* Filled centre dot when the pill is active (mimics a selected radio) */
+.qz-correct-pill--active .qz-correct-pill-dot::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   DELETE PAGES
+   WHAT: Centred confirmation card used by both delete_quiz and
+         confirm_delete_question pages.
+   HOW:  min-height: calc(100vh - 6rem) centres the card vertically
+         relative to the viewport rather than the top of the content
+         area, keeping it visually balanced regardless of how little
+         other content is on the page.
+   ───────────────────────────────────────────────────────────── */
+.qz-delete-wrapper {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100vh - 6rem);
+  padding: 2rem 1rem;
+}
+
+.qz-delete-card {
+  background: var(--qz-surface);
+  border: 1px solid rgba(239, 68, 68, 0.2); /* red-tinted border signals danger */
+  border-radius: var(--qz-radius-lg);
+  padding: 2.4rem;
+  text-align: center;
+  max-width: 440px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(239, 68, 68, 0.07);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Red gradient accent strip across the top of the delete card */
+.qz-delete-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--admin-danger), #f97316, transparent);
+}
+
+.qz-delete-icon {
+  width: 58px;
+  height: 58px;
+  background: #fee2e2;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  margin: 0 auto 1.2rem;
+}
+
+.qz-delete-title {
+  font-family: var(--qz-font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--admin-danger);
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.02em;
+}
+
+/* The highlighted block that shows the quiz/question name being deleted */
+.qz-delete-target {
+  font-family: var(--qz-font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--admin-text-dark);
+  background: var(--qz-surface-alt);
+  border: 1px solid var(--qz-border);
+  border-radius: 10px;
+  padding: 0.7rem 1rem;
+  margin: 0.8rem 0 0.5rem;
+  line-height: 1.4;
+}
+
+.qz-delete-desc {
+  font-size: 0.84rem;
+  color: var(--admin-text-muted);
+  line-height: 1.6;
+  margin-bottom: 1.6rem;
+}
+
+.qz-delete-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   EMPTY STATE
+   WHAT: Shown inside the quiz grid or question list when there
+         are no results to display.
+   HOW:  grid-column: 1 / -1 spans the full grid width so the
+         empty state fills the entire row regardless of column count.
+   ───────────────────────────────────────────────────────────── */
+.qz-empty {
+  position: relative;
+  z-index: 1;
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 3.5rem 2rem;
+  border: 1px dashed var(--qz-border);
+  border-radius: var(--qz-radius-lg);
+  background: var(--qz-surface);
+}
+
+.qz-empty-icon { font-size: 2.2rem; opacity: 0.35; margin-bottom: 0.6rem; }
+.qz-empty-text { font-size: 0.875rem; color: var(--admin-text-muted); }
+
+/* ─────────────────────────────────────────────────────────────
+   BUTTON EXTENSION
+   WHAT: Adds a coloured glow shadow to primary action buttons
+         (e.g. Create Quiz, Save Question) for visual emphasis.
+   HOW:  Applied as an additional class alongside .btn .btn-primary.
+   ───────────────────────────────────────────────────────────── */
+.btn-glow       { box-shadow: 0 4px 16px var(--qz-glow-strong); }
+.btn-glow:hover { box-shadow: 0 6px 24px var(--qz-glow-strong); }
+
+/* ─────────────────────────────────────────────────────────────
+   DATE RANGE ROW  (filter bar)
+   WHAT: The "From / To" date inputs that appear below the filter
+         bar when the admin selects "Custom Range".
+   HOW:  Shown/hidden by the onchange handler in quiz_list_admin.html
+         (and toggleQzDateRange() in scripts.js for older code paths).
+         The qzFadeIn animation provides a smooth reveal.
+   WHY:  Revealing these inputs only when needed keeps the filter bar
+         compact for the more common preset date selections.
+   ───────────────────────────────────────────────────────────── */
+.qz-date-range-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--qz-border);
+  animation: qzFadeIn 0.22s ease;
+}
+
+@keyframes qzFadeIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   QUIZ CARD — CREATOR AVATAR
+   WHAT: The small circular avatar beside the creator's name on
+         each quiz card.
+   HOW:  Shows a gradient initials avatar by default; the
+         .qz-meta-avatar-img variant overrides the background for
+         profile photo thumbnails.
+   WHY:  Showing the creator's identity on each card helps admins
+         quickly attribute quizzes to their authors without opening
+         the detail page.
+   ───────────────────────────────────────────────────────────── */
+.qz-meta-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--admin-primary), #7c3aed);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.5rem;
+  color: white;
+  font-weight: 700;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+/* Profile picture variant — overrides the gradient background */
+.qz-meta-avatar-img {
+  object-fit: cover;
+  background: none;
+  border: 1px solid var(--qz-border);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   QUIZ CATEGORY BADGE
+   WHAT: A small coloured pill showing the quiz category (exam,
+         test, classwork) on each card's title row.
+   WHY:  Colour-coded categories let the admin scan the quiz type
+         at a glance without reading the label, mirroring the
+         ann-category badge pattern used in the announcements app.
+   ───────────────────────────────────────────────────────────── */
+.qz-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.qz-category-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 20px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1.4;
+}
+
+/* One colour per category value */
+.qz-cat-exam      { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+.qz-cat-test      { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+.qz-cat-classwork { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
+
+/* ─────────────────────────────────────────────────────────────
+   SUBJECT-GROUPED ACCORDION  (quiz list)
+   WHAT: Layout for the subject sections that wrap each quiz grid
+         on the list page.
+   HOW:  Subject heading names and their SVG icons cycle through the
+         six-accent palette using :nth-child(6n+N), giving each
+         subject a distinct colour automatically with no extra markup.
+         The .qz-subject-heading-line is a flex-1 element that
+         stretches to fill the space between the count pill and the
+         right edge, creating a horizontal rule effect.
+   ───────────────────────────────────────────────────────────── */
+.qz-subject-list {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.qz-subject-group { animation: qzCardIn 0.4s ease both; }
+
+.qz-subject-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 1.1rem;
+}
+
+.qz-subject-heading svg {
+  flex-shrink: 0;
+  color: var(--admin-primary);
+  opacity: 0.7;
+}
+
+.qz-subject-heading-name {
+  font-family: var(--qz-font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--admin-primary);
+  white-space: nowrap;
+}
+
+/* Cycling accent colour per subject heading name and icon */
+.qz-subject-group:nth-child(6n + 1) .qz-subject-heading-name { color: var(--qz-accent-0); }
+.qz-subject-group:nth-child(6n + 2) .qz-subject-heading-name { color: var(--qz-accent-1); }
+.qz-subject-group:nth-child(6n + 3) .qz-subject-heading-name { color: var(--qz-accent-2); }
+.qz-subject-group:nth-child(6n + 4) .qz-subject-heading-name { color: var(--qz-accent-3); }
+.qz-subject-group:nth-child(6n + 5) .qz-subject-heading-name { color: var(--qz-accent-4); }
+.qz-subject-group:nth-child(6n + 0) .qz-subject-heading-name { color: var(--qz-accent-5); }
+
+.qz-subject-group:nth-child(6n + 1) .qz-subject-heading svg { color: var(--qz-accent-0); }
+.qz-subject-group:nth-child(6n + 2) .qz-subject-heading svg { color: var(--qz-accent-1); }
+.qz-subject-group:nth-child(6n + 3) .qz-subject-heading svg { color: var(--qz-accent-2); }
+.qz-subject-group:nth-child(6n + 4) .qz-subject-heading svg { color: var(--qz-accent-3); }
+.qz-subject-group:nth-child(6n + 5) .qz-subject-heading svg { color: var(--qz-accent-4); }
+.qz-subject-group:nth-child(6n + 0) .qz-subject-heading svg { color: var(--qz-accent-5); }
+
+/* Pill showing quiz count for the section */
+.qz-subject-heading-count {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--admin-text-muted);
+  background: var(--qz-surface-alt);
+  border: 1px solid var(--qz-border);
+  padding: 2px 9px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+/* Flex-1 spacer that creates the horizontal rule to the right of the count */
+.qz-subject-heading-line {
+  flex: 1;
+  height: 1px;
+  background: var(--qz-border);
+}
+
+/* Remove bottom margin from the grid inside each subject group —
+   the gap on .qz-subject-list handles spacing between groups. */
+.qz-subject-group .qz-grid { margin-bottom: 0; }
+
+/* ─────────────────────────────────────────────────────────────
+   RESPONSIVE — SINGLE UNIFIED SOURCE OF TRUTH
+   WHAT: All breakpoint overrides in one place, ordered from
+         widest (992px) to narrowest (360px).
+   WHY:  Keeping all responsive rules together avoids having to
+         search through the whole file to find which breakpoint
+         controls a specific element's mobile layout.
+   ───────────────────────────────────────────────────────────── */
+
+/* ── 992px  Tablet — sidebar collapses ── */
+@media (max-width: 992px) {
+  /* Extra top padding so the hamburger button doesn't overlap the header */
+  .qz-page-header { padding-top: 0.5rem; }
+
+  /* Filter bar becomes a 2-column grid */
+  .qz-filter-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+    padding: 1rem;
+  }
+
+  /* Search spans both columns for extra width */
+  .qz-filter-bar .qz-filter-group:first-child { grid-column: 1 / -1; }
+
+  /* Actions and date range also span full width */
+  .qz-filter-actions { grid-column: 1 / -1; justify-content: flex-end; }
+  .qz-date-range-row { grid-column: 1 / -1; }
+
+  /* Quiz grid drops to 2 columns on tablet */
+  .qz-grid { grid-template-columns: repeat(2, 1fr); }
+
+  /* Allow header action buttons to wrap */
+  .qz-header-actions { flex-wrap: wrap; }
+}
+
+/* ── 768px  Large phones / tablet portrait ── */
+@media (max-width: 768px) {
+  /* Page header stacks vertically */
+  .qz-page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.4rem;
+  }
+
+  /* "Create Quiz" button stretches full width on the list page */
+  .qz-page-header > .btn { width: 100%; justify-content: center; }
+
+  /* Detail page action buttons stack and stretch */
+  .qz-header-actions {
+    width: 100%;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .qz-header-actions .btn { width: 100%; justify-content: center; }
+
+  .qz-page-title { font-size: 1.6rem; }
+
+  /* Filter bar: single column */
+  .qz-filter-bar {
+    grid-template-columns: 1fr;
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+  }
+  .qz-filter-bar .qz-filter-group:first-child { grid-column: 1; }
+  .qz-filter-actions {
+    grid-column: 1;
+    flex-direction: row;
+    justify-content: stretch;
+  }
+  .qz-filter-actions .btn { flex: 1; justify-content: center; }
+
+  /* Quiz grid: single column */
+  .qz-grid { grid-template-columns: 1fr; }
+
+  /* Tighter card padding */
+  .qz-card { padding: 1.1rem; }
+
+  /* Card action button: full-width */
+  .qz-card-actions .btn { width: 100%; justify-content: center; }
+
+  /* Question list and choices: single column */
+  .qz-questions { grid-template-columns: 1fr; }
+  .qz-choices   { grid-template-columns: 1fr; }
+
+  /* Question actions: side-by-side equal width */
+  .qz-question-actions { flex-direction: row; width: 100%; }
+  .qz-question-actions .btn { flex: 1; justify-content: center; }
+
+  /* Hide the divider line next to subject headings */
+  .qz-subject-heading-line { display: none; }
+
+  /* Form pages: full-width, tighter padding */
+  .qz-form-wrapper { max-width: 100%; }
+  .qz-form-card { padding: 1.5rem 1.2rem; border-radius: 14px; }
+  .qz-form-title    { font-size: 1.3rem; }
+  .qz-form-subtitle { font-size: 0.8rem; }
+
+  /* Form actions: stack vertically and stretch */
+  .qz-form-actions { flex-direction: column; align-items: stretch; gap: 0.6rem; }
+  .qz-form-actions .btn { width: 100%; justify-content: center; }
+  .qz-cancel-link { text-align: center; }
+
+  /* "Add Choice" button: full-width */
+  #add-choice-btn { width: 100%; justify-content: center; }
+
+  /* Choice form: tighter padding */
+  .qz-choice-form { padding: 0.85rem 0.9rem 0.6rem; }
+
+  /* Remove choice button: full-width */
+  .qz-remove-choice { width: 100%; justify-content: center; margin-top: 0.5rem; }
+
+  /* Delete card: tighter padding */
+  .qz-delete-card { padding: 1.8rem 1.2rem; border-radius: 14px; }
+  .qz-delete-actions { flex-direction: column; gap: 0.5rem; }
+  .qz-delete-actions .btn { width: 100%; justify-content: center; }
+
+  /* Detail info panel: tighter padding */
+  .qz-detail-info { padding: 1rem; }
+
+  /* Pagination: smaller touch targets */
+  .qz-page-link { min-width: 30px; height: 30px; font-size: 0.75rem; }
+}
+
+/* ── 480px  Small phones ── */
+@media (max-width: 480px) {
+  .qz-page-title { font-size: 1.25rem; }
+  .qz-eyebrow    { font-size: 0.6rem; }
+
+  /* Filter bar: tighter spacing and smaller radius */
+  .qz-filter-bar { padding: 0.75rem; gap: 0.5rem; border-radius: 12px; }
+
+  /* Cards: tighter padding, smaller text */
+  .qz-card { padding: 0.95rem; }
+  .qz-card-title { font-size: 0.9rem; }
+  .qz-card-meta  { font-size: 0.7rem; flex-wrap: wrap; }
+  .qz-card-desc  { font-size: 0.78rem; }
+
+  /* Question cards: tighter */
+  .qz-question-card { padding: 1rem; }
+  .qz-question-text { font-size: 0.88rem; }
+  .qz-choice { font-size: 0.78rem; padding: 0.45rem 0.7rem; }
+
+  /* Subject heading: tighter spacing and smaller label */
+  .qz-subject-heading { gap: 0.4rem; margin-bottom: 0.75rem; }
+  .qz-subject-heading-name { font-size: 0.65rem; }
+
+  /* Form pages: tighter */
+  .qz-form-card  { padding: 1.2rem 0.9rem; }
+  .qz-form-title { font-size: 1.15rem; }
+
+  /* Correct-answer pill: full-width on small phones */
+  .qz-correct-pill { width: 100%; justify-content: center; }
+
+  /* Delete pages: tighter */
+  .qz-delete-wrapper { padding: 1rem 0.75rem; }
+  .qz-delete-card    { padding: 1.3rem 1rem; }
+  .qz-delete-title   { font-size: 1.15rem; }
+  .qz-delete-icon    { width: 48px; height: 48px; font-size: 1.1rem; }
+  .qz-delete-target  { font-size: 0.85rem; padding: 0.6rem 0.75rem; }
+
+  /* Pagination: smallest touch targets */
+  .qz-pagination { gap: 0.2rem; }
+  .qz-page-link  { min-width: 28px; height: 28px; font-size: 0.7rem; padding: 0 5px; }
+}
+
+/* ── 360px  Very small phones ── */
+@media (max-width: 360px) {
+  /* Reduce button font size to prevent clipping in the header actions row */
+  .qz-header-actions .btn { font-size: 0.78rem; }
+
+  /* Stack question action buttons on the smallest screens */
+  .qz-question-actions { flex-direction: column; }
+
+  .qz-delete-title { font-size: 1rem; }
+}

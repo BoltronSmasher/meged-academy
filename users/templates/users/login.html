@@ -1,0 +1,126 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Meged Academy</title>
+  <link rel="icon" type="image/x-icon" href="{% static 'images/favicon/favicon.ico' %}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon/favicon-32x32.png' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/favicon/apple-touch-icon.png' %}">
+  <link rel="stylesheet" href="{% static 'users/auth.css' %}">
+</head>
+
+<body class="login-body">
+
+  <!--
+    Left decorative panel
+    NOTE: This whole panel is hidden entirely on tablets and below
+          (see auth.css's 768px breakpoint) — the right form panel
+          expands to fill the full screen on smaller devices instead.
+  -->
+  <div class="auth-left">
+    <!--
+      hero-illustration.png fills the left panel background.
+      Place at: static/images/hero-illustration.png
+      The CSS overlay ensures text is readable on top.
+    -->
+    <img src="{% static 'images/hero-illustration.png' %}"
+         alt=""
+         class="auth-left-bg"
+         aria-hidden="true">
+
+    <!-- Decorative rings (on top of image) -->
+    <div class="auth-left-deco"></div>
+    <div class="auth-left-deco"></div>
+
+    <div class="auth-left-content">
+      <!--
+        logo.png — AI-generated. filter:brightness(0) invert(1) makes it
+        white so it's visible on the dark background.
+        Place at: static/images/logo.png
+      -->
+      <!-- onerror= hides the logo entirely if the image file is
+           missing, rather than showing a broken-image icon -->
+      <img src="{% static 'images/logo.png' %}"
+           alt="Meged Academy"
+           class="auth-logo"
+           onerror="this.style.display='none'">
+
+      <div class="auth-tagline">
+        Your Academic<br><span>Journey Starts</span><br>Here.
+      </div>
+      <p class="auth-desc">
+        Access videos, quizzes, materials and assignments — all in one place, at your own pace.
+      </p>
+      <ul class="auth-features">
+        <li>Watch academic video lessons</li>
+        <li>Practice with interactive quizzes</li>
+        <li>Download study materials</li>
+        <li>Submit and track assignments</li>
+        <li>Mark your daily attendance</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Right form panel -->
+  <div class="auth-right">
+    <div class="auth-card">
+
+      <h1 class="auth-heading">Welcome back</h1>
+      <p class="auth-sub">
+        New here? <a href="{% url 'register' %}">Create a student account</a>
+      </p>
+
+      <!-- Django messages framework — shows errors set by
+           user_login in views.py, e.g. "Invalid username or
+           password" or the admin-account-blocked message -->
+      {% if messages %}
+        {% for message in messages %}
+        <div class="auth-error">⚠ {{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <!--
+        WHAT: Plain HTML form fields, not a Django {{ form }} —
+              username/password are read directly via
+              request.POST.get() in user_login (views.py), rather
+              than through a ModelForm/AuthenticationForm instance.
+      -->
+      <form method="POST" action="{% url 'login' %}">
+        {% csrf_token %}
+
+        <div class="auth-field">
+          <label class="auth-label" for="id_username">Username</label>
+          <input class="auth-input" type="text" id="id_username" name="username"
+                 placeholder="Enter your username"
+                 autocomplete="username" autofocus required>
+        </div>
+
+        <div class="auth-field">
+          <label class="auth-label" for="id_password">Password</label>
+          <input class="auth-input" type="password" id="id_password" name="password"
+                 placeholder="••••••••••"
+                 autocomplete="current-password" required>
+        </div>
+
+        <button type="submit" class="auth-btn">Sign In</button>
+      </form>
+
+      <div class="auth-divider">or</div>
+
+      <!-- Separate login entry point for staff/admin accounts —
+           matches the rule in views.py's user_login that blocks
+           is_staff users from signing in through THIS form -->
+      <div class="auth-admin-link">
+        <a href="{% url 'admin_login' %}">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+          Administrator? Sign in here
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

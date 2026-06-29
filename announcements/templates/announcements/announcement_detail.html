@@ -1,0 +1,101 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}{{ announcement.title }} — Meged Academy{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'announcements/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="ann-detail-wrap">
+
+  <!--
+    Breadcrumb
+    WHAT: Quick link back to the full list, placed above the card
+          so it's visible before reading.
+  -->
+  <div style="margin-bottom:1.2rem;">
+    <a href="{% url 'announcements:announcement_list' %}" class="ann-back-link">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to Announcements
+    </a>
+  </div>
+
+  <div class="ann-detail-card">
+
+    <div class="ann-detail-banner"></div>
+
+    <div class="ann-detail-body">
+
+      <!--
+        Title and meta row
+        WHAT: Category badge, full title, then who posted it and when.
+        HOW:  Shows a profile photo if the poster has one, otherwise
+              their initials. Falls back to a generic "Admin" label
+              if no user is linked to the announcement at all.
+      -->
+      <div class="ann-detail-category">
+        <span class="ann-category {{ announcement.category }}">
+          {{ announcement.get_category_display }}
+        </span>
+      </div>
+
+      <h1 class="ann-detail-title">{{ announcement.title }}</h1>
+
+      <div class="ann-detail-meta">
+        {% if announcement.posted_by %}
+          {% if announcement.posted_by.profile_image %}
+            <img src="{{ announcement.posted_by.profile_image.url }}"
+                 alt="{{ announcement.posted_by.username }}"
+                 class="ann-meta-avatar ann-meta-avatar-img">
+          {% else %}
+            <span class="ann-meta-avatar">{{ announcement.posted_by.username|slice:":2"|upper }}</span>
+          {% endif %}
+          Posted by <strong>{{ announcement.posted_by.get_full_name|default:announcement.posted_by.username }}</strong>
+        {% else %}
+          <span class="ann-meta-avatar">AD</span>
+          Posted by <strong>Admin</strong>
+        {% endif %}
+        <span class="ann-meta-dot"></span>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        {{ announcement.created_at|date:"F j, Y · g:i a" }}
+      </div>
+
+      <!--
+        Message body
+        WHAT: The full announcement text.
+        HOW:  The linebreaks filter converts plain newlines in the
+              stored text into proper paragraph (<p>) and line break
+              (<br>) tags.
+        WHY:  Without it, the whole message would render as one
+              unbroken block of text, ignoring any paragraph breaks
+              the author originally typed.
+      -->
+      <div class="ann-detail-content">
+        {{ announcement.message|linebreaks }}
+      </div>
+
+      <!--
+        Footer
+        WHAT: A second back link plus the last-updated date.
+        WHY:  Placing a back link here too means there's no need to
+              scroll all the way up after reading a long announcement.
+      -->
+      <div class="ann-detail-footer">
+        <a href="{% url 'announcements:announcement_list' %}" class="ann-back-link">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          All Announcements
+        </a>
+        <span style="font-size:0.72rem; color:var(--fe-text-light);">
+          Last updated {{ announcement.updated_at|date:"M j, Y" }}
+        </span>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

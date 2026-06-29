@@ -1,0 +1,188 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Submit — {{ assignment.title }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'assignments/styles.css' %}">
+<style>
+  /* WHAT: Hides the "Currently: View uploaded file" link Django
+     renders inside ClearableFileInput.
+     WHY:  That link appears above the custom drop zone and looks
+     out of place next to it — the existing submitted file is shown
+     separately on the assignment_detail page instead. */
+  .asgn-file-zone .clearablefileinput a,
+  .asgn-file-zone p a,
+  .asgn-file-zone > a { display: none !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="asgn-submit-wrap">
+
+  <a href="{% url 'assignments:assignment_detail' assignment.pk %}" class="asgn-back-link">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <polyline points="15 18 9 12 15 6"/>
+    </svg>
+    Back to Assignment
+  </a>
+
+  <div class="asgn-submit-card">
+    <div class="asgn-detail-banner"></div>
+
+    <div class="asgn-submit-body">
+
+      <!-- Assignment summary: title, subject, and due date, repeated
+           here so the student doesn't need to switch tabs to check
+           the deadline while filling out the form. -->
+      <div class="asgn-detail-title">{{ assignment.title }}</div>
+      <div class="asgn-meta-strip" style="margin-top:0.5rem;margin-bottom:1.4rem;">
+        <span class="asgn-meta-chip">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+          {{ assignment.get_subject_display }}
+        </span>
+        <span class="asgn-meta-chip">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          Due:&nbsp;
+          <span class="utc-datetime" data-utc="{{ assignment.due_date|date:'c' }}">
+            {{ assignment.due_date|date:"M j, Y H:i" }}
+          </span>
+        </span>
+      </div>
+
+      <!-- WHAT: Warning shown only when re-submitting (a previous
+           submission already exists), so the student knows their
+           old answer will be replaced, not added to. -->
+      {% if existing_submission %}
+      <div class="asgn-resubmit-notice">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        You've already submitted. Submitting again will replace your previous submission.
+      </div>
+      {% endif %}
+
+      <!--
+        Submission form
+        WHAT: Posts back to this same page; on success, views.py
+              redirects to assignment_detail.
+        HOW:  enctype="multipart/form-data" is required whenever a
+              form includes a file upload field — without it, the
+              file itself would not be included in the submitted data.
+        WHY:  {% csrf_token %} is Django's built-in protection against
+              cross-site request forgery — without it, Django will
+              reject the POST request entirely.
+      -->
+      <form id="submissionForm" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- Non-field errors — deadline passed, already graded, or
+             neither file nor text answer provided (see forms.py clean()) -->
+        {% if form.non_field_errors %}
+        <div class="asgn-form-error">
+          {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="asgn-submit-divider">Attach your work below</div>
+
+        <!-- File upload -->
+        <div class="asgn-field">
+          <span class="asgn-field-label">
+            Attach File <span class="asgn-optional">(optional)</span>
+          </span>
+
+          <!-- Field-level error — shown when the uploaded file's
+               extension isn't in ALLOWED_EXTENSIONS (see forms.py
+               clean_file()). Appears directly below the label,
+               before the drop zone itself. -->
+          {% if form.file.errors %}
+          <div class="asgn-field-error">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            {% for error in form.file.errors %}{{ error }}{% endfor %}
+          </div>
+          {% endif %}
+
+          <!-- {{ form.file }} renders using custom_file_input.html
+               (set in forms.py) instead of Django's default file
+               widget template, so it fits the drop-zone styling. -->
+          <div class="asgn-file-zone {% if form.file.errors %}has-error{% endif %}" id="asgnDropZone">
+            {{ form.file }}
+            <div class="asgn-file-icon">📎</div>
+            <div class="asgn-file-hint">
+              <strong>Click to upload</strong> or drag &amp; drop<br>
+              <span class="asgn-file-types">PDF · Word · Excel · PowerPoint</span>
+            </div>
+            <!-- Hidden until scripts.js shows it, after a file is
+                 chosen or dropped — see showFilePreview() in scripts.js -->
+            <div id="asgnFilePreview">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+              </svg>
+              <span id="asgnFileName"></span>
+              <button type="button" id="asgnClearFile" class="asgn-clear-file">✕ Remove</button>
+            </div>
+          </div>
+
+          <div class="asgn-file-accepted">
+            Accepted: .pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx
+          </div>
+        </div>
+
+        <!-- Text answer — value is restored from form.text_answer.value
+             so a previous answer (or a value the student already typed
+             before a validation error) isn't lost on reload. -->
+        <div class="asgn-field">
+          <span class="asgn-field-label">
+            Text Answer <span class="asgn-optional">(optional)</span>
+          </span>
+          <textarea name="text_answer"
+                    class="asgn-textarea"
+                    placeholder="Write your answer here… Be clear and detailed."
+                    rows="7">{{ form.text_answer.value|default:'' }}</textarea>
+        </div>
+
+        <div class="asgn-submit-note">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          At least one of — a file or a text answer — is required.
+        </div>
+
+        <div class="asgn-submit-actions">
+          <button type="submit" class="btn primary">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+            {% if existing_submission %}Update Submission{% else %}Submit Assignment{% endif %}
+          </button>
+          <a href="{% url 'assignments:assignment_detail' assignment.pk %}" class="btn btn-secondary">
+            Cancel
+          </a>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'assignments/scripts.js' %}"></script>
+{% endblock %}

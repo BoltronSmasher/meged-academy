@@ -1,0 +1,149 @@
+{% extends "layout_admin.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminquiz/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="qz-page">
+
+  <!--
+    Breadcrumb
+    WHAT: A single back-link placed above the header so it's always
+          visible before the admin starts reading quiz details.
+  -->
+  <div style="margin-bottom:1.4rem; position:relative; z-index:1;">
+    <a href="{% url 'adminquiz:quiz_list_admin' %}" style="font-size:0.8rem; color:var(--admin-text-muted); text-decoration:none; display:inline-flex; align-items:center; gap:5px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to Quizzes
+    </a>
+  </div>
+
+  <!--
+    PAGE HEADER
+    WHAT: Quiz title, subject, creation date, and the three action buttons
+          (Add Question, Edit, Delete) grouped to the right.
+    WHY:  Surfacing all three actions in the header means the admin never
+          has to scroll to the bottom to find an edit or delete button,
+          regardless of how many questions the quiz contains.
+  -->
+  <div class="qz-page-header">
+    <div class="qz-title-block">
+      <span class="qz-eyebrow">Quiz Detail</span>
+      <h1 class="qz-page-title">{{ quiz.title }}</h1>
+      <p class="qz-subtitle">{{ quiz.get_subject_display }} &nbsp;·&nbsp; {{ quiz.created_at|date:"M j, Y" }}</p>
+    </div>
+    <div class="qz-header-actions">
+      <a href="{% url 'adminquiz:add_question' quiz.id %}" class="btn btn-primary btn-glow">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Question
+      </a>
+      <a href="{% url 'adminquiz:edit_quiz' quiz.id %}" class="btn btn-secondary">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Edit
+      </a>
+      <a href="{% url 'adminquiz:delete_quiz' quiz.id %}" class="btn btn-danger">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+        Delete
+      </a>
+    </div>
+  </div>
+
+  <!--
+    QUIZ INFO STRIP
+    WHAT: Shows the quiz description and its video-access status.
+    HOW:  The description falls back to a placeholder if none was provided.
+          The video-lock badge is conditional on quiz.required_video being set.
+    WHY:  Combining description and access status in one panel gives the admin
+          a quick summary of the quiz's content and student prerequisites
+          before scrolling down to the questions.
+  -->
+  <div class="qz-detail-info">
+    <div class="qz-detail-info-label">Description</div>
+    <div class="qz-detail-info-text">{{ quiz.description|default:"No description provided." }}</div>
+    {% if quiz.required_video %}
+    <div style="margin-top:0.8rem;">
+      <span class="qz-badge qz-badge-locked">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Requires video watch to unlock
+      </span>
+    </div>
+    {% else %}
+    <div style="margin-top:0.8rem;">
+      <span class="qz-badge qz-badge-open">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Open access
+      </span>
+    </div>
+    {% endif %}
+  </div>
+
+  <!--
+    QUESTIONS LIST
+    WHAT: All questions belonging to this quiz, each displayed as a card
+          with its answer choices and edit/delete action buttons.
+    HOW:  quiz.questions.all fetches every related Question via the
+          reverse FK. Each question's choices are fetched via the nested
+          question.choices.all. Correct choices are highlighted with the
+          .correct modifier class.
+    NOTE: The { empty } block renders only when the quiz has no questions
+          yet — it prompts the admin to add the first one via the header
+          button rather than leaving a blank section with no guidance.
+  -->
+  <div class="qz-section-heading">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    Questions ({{ quiz.questions.count }})
+  </div>
+
+  <div class="qz-questions">
+
+    {% for question in quiz.questions.all %}
+    <div class="qz-question-card">
+
+      <div class="qz-question-text">{{ question.text }}</div>
+
+      <!--
+        Answer choices grid
+        WHAT: All choices for this question, with the correct one
+              highlighted in green via the .correct CSS modifier.
+        HOW:  choice.is_correct controls both the modifier class and
+              the presence of the tick icon, keeping the visual and the
+              data in sync without any extra template logic.
+      -->
+      <div class="qz-choices">
+        {% for choice in question.choices.all %}
+        <div class="qz-choice {% if choice.is_correct %}correct{% endif %}">
+          <span class="qz-choice-dot"></span>
+          {{ choice.text }}
+          {% if choice.is_correct %}
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left:auto; flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Per-question edit and delete links -->
+      <div class="qz-question-actions">
+        <a href="{% url 'adminquiz:edit_question_admin' question.id %}" class="btn btn-secondary btn-sm">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Edit
+        </a>
+        <a href="{% url 'adminquiz:delete_question_admin' question.id %}" class="btn btn-danger btn-sm">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          Delete
+        </a>
+      </div>
+
+    </div>
+    {% empty %}
+    <div class="qz-empty" style="grid-column:unset;">
+      <div class="qz-empty-icon">📭</div>
+      <p class="qz-empty-text">No questions yet — add your first one above.</p>
+    </div>
+    {% endfor %}
+
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,271 @@
+{% extends "layout_admin.html" %}
+{% load static %}
+
+{% block title %}Manage Announcements{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminannouncement/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="ann-page">
+
+  <div class="ann-page-header">
+    <div class="ann-title-block">
+      <span class="ann-eyebrow">Content Management</span>
+      <h1 class="ann-page-title">Announcements</h1>
+      <p class="ann-subtitle">Manage, filter and publish system-wide announcements</p>
+    </div>
+    <a href="{% url 'adminannouncement:create_announcement' %}" class="btn btn-primary btn-glow">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      New Announcement
+    </a>
+  </div>
+
+  <!--
+    Filter bar
+    WHAT: Search, instructor, category, and date filters — GET so
+          the URL stays bookmarkable/shareable, same convention as
+          the assignments app's filter bar.
+  -->
+  <form method="get" class="ann-filter-bar">
+
+    <div class="ann-filter-group" style="flex:2;min-width:200px;">
+      <span class="ann-filter-label">Search</span>
+      <input type="text" name="q"
+             value="{{ query|default_if_none:'' }}"
+             placeholder="Search title or message…"
+             class="ann-input">
+    </div>
+
+    <div class="ann-filter-group">
+      <span class="ann-filter-label">Instructor</span>
+      <select name="instructor" class="ann-select">
+        <option value="">All Instructors</option>
+        {% for user in all_instructors %}
+          <option value="{{ user.id }}"
+                  {% if instructor_filter == user.id|stringformat:"s" %}selected{% endif %}>
+            {{ user.get_full_name|default:user.username }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="ann-filter-group">
+      <span class="ann-filter-label">Category</span>
+      <select name="category" class="ann-select">
+        <option value="">All Categories</option>
+        {% for value, label in category_choices %}
+          <option value="{{ value }}"
+                  {% if selected_category == value %}selected{% endif %}>
+            {{ label }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Custom date inputs below are toggled by scripts.js based on
+         this select's value. -->
+    <div class="ann-filter-group">
+      <span class="ann-filter-label">Date Range</span>
+      <select name="date_filter" class="ann-select" id="annDateSelect">
+        <option value="">All Dates</option>
+        <option value="7_days"  {% if date_filter == '7_days'  %}selected{% endif %}>Last 7 Days</option>
+        <option value="30_days" {% if date_filter == '30_days' %}selected{% endif %}>Last 30 Days</option>
+        <option value="custom"  {% if date_filter == 'custom'  %}selected{% endif %}>Custom Range</option>
+      </select>
+    </div>
+
+    <div class="ann-filter-actions">
+      <button type="submit" class="btn btn-primary">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        Filter
+      </button>
+      <a href="{% url 'adminannouncement:announcement_list_admin' %}" class="btn btn-secondary">Reset</a>
+    </div>
+
+    <div id="custom-range-inputs" class="ann-date-range"
+         style="display:{% if date_filter == 'custom' %}flex{% else %}none{% endif %};">
+      <label>From</label>
+      <input type="date" name="start_date" value="{{ start_date }}" class="ann-input" style="width:auto;">
+      <label>To</label>
+      <input type="date" name="end_date"   value="{{ end_date }}"   class="ann-input" style="width:auto;">
+    </div>
+
+  </form>
+
+  <!--
+    Active filters summary
+    NOTE: checks `poster` here and in every link below, but the
+          actual GET param set by the form above is `instructor`
+          (see instructor_filter in views.py) — `poster` is never
+          set, so this whole block and the "Poster #{{ poster }}"
+          chip never render. Worth renaming poster → instructor_filter
+          throughout this block to match.
+  -->
+  {% if query or poster or selected_category or date_filter %}
+  <div class="ann-active-filters">
+    <span class="ann-active-filters-label">Active filters:</span>
+    {% if query %}
+      <span class="ann-active-chip">
+        Search: "{{ query }}"
+        <a href="?{% if poster %}posted_by={{ poster }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}{% if date_filter %}date_filter={{ date_filter }}&{% endif %}" class="ann-chip-remove">×</a>
+      </span>
+    {% endif %}
+    {% if selected_category %}
+      <span class="ann-active-chip ann-chip-category">
+        {{ selected_category|capfirst }}
+        <a href="?{% if query %}q={{ query }}&{% endif %}{% if poster %}posted_by={{ poster }}&{% endif %}{% if date_filter %}date_filter={{ date_filter }}&{% endif %}" class="ann-chip-remove">×</a>
+      </span>
+    {% endif %}
+    {% if poster %}
+      <span class="ann-active-chip">
+        Poster #{{ poster }}
+        <a href="?{% if query %}q={{ query }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}{% if date_filter %}date_filter={{ date_filter }}&{% endif %}" class="ann-chip-remove">×</a>
+      </span>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!--
+    Bulk action bar + list
+    WHAT: One form wraps both the select-all bar and every
+          announcement card's checkbox, so a single submit posts
+          every selected_ids value to bulk_delete_announcements.
+    HOW:  scripts.js keeps the selected count, the disabled state
+          of the delete button, and the select-all checkbox's
+          indeterminate state all in sync as boxes are ticked.
+  -->
+  <form method="post" action="{% url 'adminannouncements:bulk_delete_announcements' %}" id="ann-bulk-form">
+    {% csrf_token %}
+
+    <div class="ann-bulk-bar" id="ann-bulk-bar">
+      <label class="ann-bulk-select-all">
+        <input type="checkbox" id="ann-select-all">
+        <span>Select all on this page</span>
+      </label>
+      <span class="ann-bulk-count" id="ann-bulk-count">0 selected</span>
+      <button type="submit" class="btn btn-danger ann-bulk-delete-btn" id="ann-bulk-delete-btn" disabled>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          <path d="M10 11v6M14 11v6"/>
+        </svg>
+        Delete Selected
+      </button>
+    </div>
+
+  <div class="ann-list">
+
+    {% for announcement in page_obj %}
+    <div class="ann-card">
+
+      <div class="ann-card-header">
+        <div class="ann-card-title-row">
+          <label class="ann-card-checkbox" title="Select announcement">
+            <input type="checkbox" name="selected_ids" value="{{ announcement.pk }}" class="ann-item-checkbox">
+          </label>
+          <h3 class="ann-card-title">{{ announcement.title }}</h3>
+          <span class="ann-category-badge ann-cat-{{ announcement.category }}">
+            {{ announcement.get_category_display }}
+          </span>
+        </div>
+        <div class="ann-card-actions">
+          <a href="{% url 'adminannouncements:edit_announcement' announcement.pk %}"
+             class="btn btn-secondary btn-sm">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+            Edit
+          </a>
+          <a href="{% url 'adminannouncements:delete_announcement' announcement.pk %}"
+             class="btn btn-danger btn-sm">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+              <path d="M10 11v6M14 11v6"/>
+            </svg>
+            Delete
+          </a>
+        </div>
+      </div>
+
+      <!-- preview/full-message pair: scripts.js toggles which one
+           is visible, so the long version never has to be re-fetched
+           from the server. -->
+      <div class="ann-card-body">
+        <span class="preview">{{ announcement.message|truncatechars:120 }}</span>
+        <span class="full-message" style="display:none;">{{ announcement.message }}</span>
+        {% if announcement.message|length > 120 %}
+          <button type="button" class="ann-toggle-btn">Show more</button>
+        {% endif %}
+      </div>
+
+      <div class="ann-card-meta">
+        {% if announcement.posted_by.profile_image %}
+          <img src="{{ announcement.posted_by.profile_image.url }}"
+               alt="{{ announcement.posted_by.username }}"
+               class="ann-meta-avatar ann-meta-avatar-img">
+        {% else %}
+          <span class="ann-meta-avatar">{{ announcement.posted_by.username|slice:":2"|upper }}</span>
+        {% endif %}
+        {{ announcement.posted_by.get_full_name|default:announcement.posted_by.username }}
+        <span class="ann-meta-dot"></span>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8"  y1="2" x2="8"  y2="6"/>
+          <line x1="3"  y1="10" x2="21" y2="10"/>
+        </svg>
+        {{ announcement.created_at|date:"M d, Y · H:i" }}
+        {% if announcement.updated_at and announcement.updated_at != announcement.created_at %}
+        <span class="ann-meta-dot"></span>
+        <span style="font-style:italic;">edited {{ announcement.updated_at|date:"M d" }}</span>
+        {% endif %}
+      </div>
+
+    </div>
+    {% empty %}
+    <div class="ann-empty">
+      <div class="ann-empty-icon">📭</div>
+      <p class="ann-empty-text">
+        {% if query or poster or selected_category or date_filter %}
+          No announcements match your filters.
+        {% else %}
+          No announcements yet. Create the first one above.
+        {% endif %}
+      </p>
+    </div>
+    {% endfor %}
+
+  </div>
+
+  </form>
+
+  {% if page_obj.paginator.num_pages > 1 %}
+  <div class="ann-pagination">
+    {% if page_obj.has_previous %}
+      <a href="?{% if query %}q={{ query }}&{% endif %}{% if poster %}posted_by={{ poster }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}page=1" class="ann-page-link">«</a>
+      <a href="?{% if query %}q={{ query }}&{% endif %}{% if poster %}posted_by={{ poster }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}page={{ page_obj.previous_page_number }}" class="ann-page-link">‹</a>
+    {% endif %}
+    <span class="ann-page-current">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a href="?{% if query %}q={{ query }}&{% endif %}{% if poster %}posted_by={{ poster }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}page={{ page_obj.next_page_number }}" class="ann-page-link">›</a>
+      <a href="?{% if query %}q={{ query }}&{% endif %}{% if poster %}posted_by={{ poster }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}page={{ page_obj.paginator.num_pages }}" class="ann-page-link">»</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'adminannouncement/scripts.js' %}"></script>
+{% endblock %}

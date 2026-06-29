@@ -1,0 +1,72 @@
+{% extends "layout_admin.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminvideos/styles.css' %}">
+{% endblock %}
+
+{% block title %}Edit Video{% endblock %}
+
+{% block content %}
+<div class="vid-page">
+
+  <!--
+    Breadcrumb
+    WHAT: Back-link to the video list rather than the detail page,
+          because this app has no individual video detail page —
+          the list is the hub.
+  -->
+  <div style="margin-bottom:1.5rem; position:relative; z-index:1;">
+    <a href="{% url 'adminvideos:video_list_admin' %}" style="font-size:0.8rem; color:var(--admin-text-muted); text-decoration:none; display:inline-flex; align-items:center; gap:5px; transition:0.2s ease;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to Videos
+    </a>
+  </div>
+
+  <div class="vid-form-wrapper">
+    <div class="vid-form-card">
+
+      <h2 class="vid-form-title">Edit Video</h2>
+      <!--
+        Subtitle shows the current video title so the admin can confirm
+        which video they are editing — useful if multiple browser tabs
+        are open.
+      -->
+      <p class="vid-form-subtitle">{{ video.title }}</p>
+
+      <div class="vid-section-label">Video Details</div>
+
+      <!--
+        Edit form
+        WHAT: Pre-populated AdminVideoForm for updating an existing video's
+              title, description, subject, and optionally its file.
+        HOW:  The view passes form = AdminVideoForm(instance=video), so
+              all text fields are pre-filled with the video's current values.
+              enctype="multipart/form-data" is required because the form
+              includes a file input — without it, submitting a new video
+              file would be silently ignored.
+        NOTE: Leaving the video_file field blank on submission keeps the
+              existing file in place; the admin only needs to choose a new
+              file if they want to replace it.
+      -->
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="vid-form-actions">
+          <button type="submit" class="btn btn-primary btn-glow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Save Changes
+          </button>
+          <a href="{% url 'adminvideos:video_list_admin' %}" class="vid-cancel-link">Cancel</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'adminvideos/scripts.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "layout_admin.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminquiz/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="qz-page">
+
+  <!--
+    Breadcrumb
+    WHAT: Back-link to this quiz's detail page (not the list), so the
+          admin returns to the quiz they were just viewing rather than
+          the full list.
+  -->
+  <div style="margin-bottom:1.4rem; position:relative; z-index:1;">
+    <a href="{% url 'adminquiz:quiz_detail_admin' quiz.id %}" style="font-size:0.8rem; color:var(--admin-text-muted); text-decoration:none; display:inline-flex; align-items:center; gap:5px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to Quiz
+    </a>
+  </div>
+
+  <div class="qz-form-wrapper">
+    <div class="qz-form-card">
+
+      <h2 class="qz-form-title">Edit Quiz</h2>
+      <!--
+        WHAT: Subtitle shows the current quiz title so the admin knows
+              exactly which quiz they are editing.
+        WHY:  Without this, an admin who opened several browser tabs
+              could confuse which quiz form they are looking at.
+      -->
+      <p class="qz-form-subtitle">{{ quiz.title }}</p>
+
+      <div class="qz-form-section-label">Quiz Details</div>
+
+      <!--
+        Edit form
+        WHAT: Pre-populated QuizForm for updating an existing quiz's
+              metadata.
+        HOW:  The view passes form = QuizForm(instance=quiz), so every
+              field is pre-filled with the quiz's current values.
+              On POST, the view re-binds the form with instance=quiz so
+              Django updates the existing row rather than creating a new one.
+        NOTE: created_by is excluded from QuizForm.fields, so submitting
+              this form can never reassign the quiz's creator — it will
+              always remain the user who originally created it.
+      -->
+      <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="qz-form-actions">
+          <button type="submit" class="btn btn-primary btn-glow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Save Changes
+          </button>
+          <a href="{% url 'adminquiz:quiz_detail_admin' quiz.id %}" class="qz-cancel-link">Cancel</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

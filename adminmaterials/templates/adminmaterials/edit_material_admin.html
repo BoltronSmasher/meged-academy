@@ -1,0 +1,98 @@
+{% extends "layout_admin.html" %} {% load static %} {% block title %}Edit
+Material{% endblock %} {% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminmaterials/styles.css' %}" />
+{% endblock %} {% block content %}
+<div class="mat-page">
+
+  <!-- Breadcrumb back to list -->
+  <div style="margin-bottom: 1.5rem; position: relative; z-index: 1">
+    <a href="{% url 'adminmaterials:material_list_admin' %}"
+      style="font-size:0.8rem;color:var(--admin-text-muted);text-decoration:none;
+             display:inline-flex;align-items:center;gap:5px;transition:0.2s ease;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2.5">
+        <polyline points="15 18 9 12 15 6" />
+      </svg>
+      Back to Materials
+    </a>
+  </div>
+
+  <div class="mat-form-wrapper">
+    <div class="mat-form-card">
+      <h2 class="mat-form-title">Edit Material</h2>
+      <p class="mat-form-subtitle">Update the details of this academic resource</p>
+
+      <!--
+        "If replacing the file" notice — emphasises that the file
+        field is optional on this form. ClearableFileInput (set in
+        forms.py) gives the admin three choices: keep the existing
+        file, clear it, or replace it with a new one. Only if a new
+        file is selected does clean_file() in forms.py re-validate
+        the extension — leaving it unchanged skips validation entirely.
+      -->
+      <div class="mat-upload-notice">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        If replacing the file, accepted formats:
+        <strong>PDF · Word (.doc/.docx) · Excel (.xls/.xlsx) · PowerPoint (.ppt/.pptx)</strong>
+      </div>
+
+      <div class="mat-section-label">Material Details</div>
+
+      <!--
+        WHAT: Edit form — pre-filled with the existing material's
+              data because views.py passes instance=material when
+              building AdminMaterialForm. Same form class as the
+              upload page but with existing values already populated.
+        HOW:  enctype="multipart/form-data" is still needed here
+              even though replacing the file is optional — if the
+              admin does pick a new file, it must be sent as
+              multipart; without this attribute the new file would
+              silently not arrive in request.FILES.
+      -->
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="mat-form-field">
+          <label class="mat-form-label">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            {% for error in field.errors %}
+            <div class="mat-field-error">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+              {{ error }}
+            </div>
+            {% endfor %}
+          {% endif %}
+          {% if field.help_text %}
+          <div class="mat-field-hint">{{ field.help_text }}</div>
+          {% endif %}
+        </div>
+        {% endfor %}
+
+        <div class="mat-form-actions">
+          <button type="submit" class="btn btn-primary btn-glow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2.5">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+              <polyline points="17 21 17 13 7 13 7 21" />
+              <polyline points="7 3 7 8 15 8" />
+            </svg>
+            Save Changes
+          </button>
+          <a href="{% url 'adminmaterials:material_list_admin' %}" class="mat-cancel-link">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

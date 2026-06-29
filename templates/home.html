@@ -1,0 +1,165 @@
+{% load static %}
+<!--
+  templates/home.html
+
+  WHAT: The public landing page — nav, hero, feature grid, CTA
+        banner, footer. Shown to anyone not logged in.
+  HOW:  Standalone page, not extending layout.html, since it
+        needs its own nav/footer rather than the student sidebar.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meged Academy — Learn · Grow · Excel</title>
+  <meta name="description" content="Meged Academy — Your online academic platform. Videos, quizzes, materials, assignments and more. All in one place, at your own pace.">
+
+  <!-- Favicon -->
+  <link rel="icon"             type="image/x-icon"  href="{% static 'images/favicon/favicon.ico' %}">
+  <link rel="icon"             type="image/png" sizes="32x32" href="{% static 'images/favicon/favicon-32x32.png' %}">
+  <link rel="icon"             type="image/png" sizes="16x16" href="{% static 'images/favicon/favicon-16x16.png' %}">
+  <link rel="apple-touch-icon" sizes="180x180"      href="{% static 'images/favicon/apple-touch-icon.png' %}">
+  <link rel="manifest"                               href="{% static 'images/favicon/site.webmanifest' %}">
+
+  <link rel="stylesheet" href="{% static 'home.css' %}">
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="{% url 'home' %}" class="nav-brand">
+      <!-- onerror swaps in the plain text wordmark below if the
+           logo image is missing or hasn't been collected yet, so
+           the nav never shows a broken image icon. -->
+      <img src="{% static 'images/logo.png' %}"
+           alt="Meged Academy"
+           class="nav-brand-logo"
+           onerror="this.style.display='none';document.getElementById('navFallback').style.display='flex';">
+      <span id="navFallback" class="nav-brand-fallback">Meged Academy</span>
+    </a>
+    <div class="nav-links">
+      <a href="{% url 'login' %}" class="nav-link">Sign In</a>
+      <a href="{% url 'register' %}" class="nav-btn">Get Started</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <!-- Decorative outline circles — purely visual, no content -->
+    <div class="hero-deco"></div>
+    <div class="hero-deco"></div>
+
+    <!-- Left: text -->
+    <div class="hero-content">
+      <div class="hero-tag">✦ Your Academic Platform</div>
+      <h1 class="hero-title">
+        Learn Smarter,<br>
+        <em>Achieve More</em>,<br>
+        Every Day.
+      </h1>
+      <p class="hero-desc">
+        Meged Academy brings your academic life together — videos, quizzes, materials,
+        assignments and more. All in one place, at your own pace.
+      </p>
+      <div class="hero-cta">
+        <a href="{% url 'register' %}" class="cta-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          Get Started — It's Free
+        </a>
+        <a href="{% url 'login' %}" class="cta-outline">Sign In →</a>
+      </div>
+    </div>
+
+    <!-- Right: hero illustration + floating stats pill -->
+    <div class="hero-image-wrap">
+      <img src="{% static 'images/hero-illustration.png' %}"
+           alt="Students learning at Meged Academy"
+           class="hero-illustration"
+           loading="lazy">
+
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-value">100%</div>
+          <div class="hero-stat-label">Free Access</div>
+        </div>
+        <div>
+          <div class="hero-stat-value">All</div>
+          <div class="hero-stat-label">Subjects</div>
+        </div>
+        <div>
+          <div class="hero-stat-value">24/7</div>
+          <div class="hero-stat-label">Available</div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!--
+    FEATURES
+    WHAT: Six cards summarising the platform's core apps — each
+          card mirrors one of the sidebar's main sections so a new
+          visitor sees what they'll get before signing up.
+  -->
+  <section class="features">
+    <div class="section-label">Everything You Need</div>
+    <h2 class="section-title">Your Full Academic Toolkit</h2>
+    <p class="section-desc">Everything your studies require, beautifully organised and always accessible.</p>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🎥</div>
+        <div class="feature-title">Academic Videos</div>
+        <p class="feature-desc">Watch subject-specific lessons at your own pace. Track your progress and unlock quizzes.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🧠</div>
+        <div class="feature-title">Practice Quizzes</div>
+        <p class="feature-desc">Test your knowledge with interactive quizzes. See your best scores and track improvement.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📚</div>
+        <div class="feature-title">Study Materials</div>
+        <p class="feature-desc">Download PDFs and documents organised neatly by subject. Preview before you download.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📝</div>
+        <div class="feature-title">Assignments</div>
+        <p class="feature-desc">Submit work, track deadlines, get grades and feedback — all in one view.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📅</div>
+        <div class="feature-title">Attendance</div>
+        <p class="feature-desc">Mark your daily presence and view your attendance history on an interactive calendar.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💬</div>
+        <div class="feature-title">Ask Questions</div>
+        <p class="feature-desc">Post questions, get answers from peers and admins, and help others learn too.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BANNER -->
+  <section class="cta-banner">
+    <h2 class="cta-banner-title">Ready to start learning?</h2>
+    <p class="cta-banner-desc">Join Meged Academy today and take control of your academic journey.</p>
+    <a href="{% url 'register' %}" class="cta-banner-btn">
+      Create Free Account →
+    </a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <a href="{% url 'home' %}" class="footer-brand">
+      <img src="{% static 'images/logo.png' %}" alt="Meged Academy" class="footer-logo"
+           onerror="this.style.display='none'">
+      Meged Academy
+    </a>
+    <span>© {% now "Y" %} Meged Academy. All rights reserved.</span>
+    <span>Built for students, by educators.</span>
+  </footer>
+
+</body>
+</html>

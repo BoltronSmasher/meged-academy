@@ -1,0 +1,173 @@
+{% extends "layout_admin.html" %}
+{% load static %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminassignments/styles.css' %}">
+{% endblock %}
+{% block content %}
+
+<div class="as-page">
+  <div style="margin-bottom: 1.4rem; position: relative; z-index: 1">
+    <a href="{% url 'adminassignments:assignment_list_admin' %}"
+       style="font-size:0.8rem;color:var(--admin-text-muted);text-decoration:none;display:inline-flex;align-items:center;gap:5px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      Back to Assignments
+    </a>
+  </div>
+
+  <div class="as-page-header">
+    <div class="as-title-block">
+      <span class="as-eyebrow">Submissions</span>
+      <h1 class="as-page-title" style="font-size: 1.6rem">{{ assignment.title }}</h1>
+      <p class="as-subtitle">{{ assignment.get_subject_display }} &nbsp;·&nbsp; Due {{ assignment.due_date|date:"M d, Y H:i" }}</p>
+    </div>
+    <!-- "Graded" here is graded_count from views.py — counted
+         against the full submission list, not the filtered one
+         below, so it stays a stable total while filtering. -->
+    <div style="display: flex; gap: 0.6rem">
+      <div class="as-stat-card" style="min-width: 90px">
+        <div class="as-stat-value">{{ submissions.count }}</div>
+        <div class="as-stat-label">Submitted</div>
+      </div>
+      <div class="as-stat-card" style="min-width: 90px">
+        <div class="as-stat-value">{{ graded_count }}</div>
+        <div class="as-stat-label">Graded</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WARNING — same broken {% if %} syntax as
+       assignment_list_admin.html ("{% if grade_status="" ="graded" %}"),
+       confirmed via Django's template engine to raise
+       TemplateSyntaxError rather than just picking the wrong
+       option. Needs "{% if grade_status == 'graded' %}" /
+       "{% if grade_status == 'ungraded' %}" before this page will
+       render. -->
+  <form method="get" class="as-filter-bar">
+    <div class="as-filter-group" style="flex: 2; min-width: 220px">
+      <span class="as-filter-label">Search Student</span>
+      <input type="text" name="student" placeholder="Filter by student name or username…"
+             value="{{ student_query }}" class="as-input">
+    </div>
+    <div class="as-filter-group">
+      <span class="as-filter-label">Grade Status</span>
+      <select name="grade_status" class="as-select">
+        <option value="">All</option>
+        <option value="graded" {% if grade_status="" ="graded" %}selected{% endif %}>Graded</option>
+        <option value="ungraded" {% if grade_status="" ="ungraded" %}selected{% endif %}>Ungraded</option>
+      </select>
+    </div>
+    <div class="as-filter-actions">
+      <button type="submit" class="btn btn-primary">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        Search
+      </button>
+      <a href="{% url 'adminassignments:assignment_submissions' assignment.pk %}" class="btn btn-secondary">Reset</a>
+    </div>
+  </form>
+
+  {% if submissions %}
+  <div class="as-table-wrap">
+    <table class="as-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Submitted</th>
+          <th>File</th>
+          <th>Answer Preview</th>
+          <th>Grade</th>
+          <th class="text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sub in submissions %}
+        <tr>
+          <td>
+            <div class="as-student-cell">
+              {% if sub.student.profile_image %}
+              <img src="{{ sub.student.profile_image.url }}" alt="{{ sub.student.username }}" class="as-avatar as-avatar-img">
+              {% else %}
+              <span class="as-avatar">{{ sub.student.username|slice:":2"|upper }}</span>
+              {% endif %}
+              {{ sub.student.get_full_name|default:sub.student.username }}
+            </div>
+          </td>
+
+          <td style="font-size: 0.82rem; color: var(--admin-text-muted)">
+            {{ sub.submitted_at|date:"M d, Y · H:i" }}
+          </td>
+
+          <td>
+            {% if sub.file %}
+            <a href="{{ sub.file.url }}" target="_blank" class="btn btn-secondary btn-sm">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+              </svg>
+              View
+            </a>
+            {% else %}
+            <span style="color: #cbd5e1; font-size: 0.8rem">—</span>
+            {% endif %}
+          </td>
+
+          <td>
+            {% if sub.text_answer %}
+            <div class="as-text-preview">{{ sub.text_answer }}</div>
+            {% else %}
+            <span style="color: #cbd5e1; font-size: 0.8rem">—</span>
+            {% endif %}
+          </td>
+
+          <td>
+            {% if sub.grade is not None %}
+            <span class="as-grade-badge graded">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              {{ sub.grade }}/100
+            </span>
+            {% else %}
+            <span class="as-grade-badge pending">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              Ungraded
+            </span>
+            {% endif %}
+          </td>
+
+          <td class="text-right">
+            <a href="{% url 'adminassignments:submission_grade' sub.pk %}" class="btn btn-primary btn-sm">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+              </svg>
+              Grade
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+  <div class="as-empty">
+    <div class="as-empty-icon">📭</div>
+    <p class="as-empty-text">
+      {% if student_query %}No submissions match "{{ student_query }}"{% else %}No submissions yet{% endif %}
+    </p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{% static 'adminassignments/scripts.js' %}"></script>
+{% endblock %}

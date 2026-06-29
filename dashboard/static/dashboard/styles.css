@@ -1,0 +1,386 @@
+/* Dashboard-specific styles */
+.db-greeting {
+  margin: 1.5rem 0 1.8rem;
+}
+
+.db-greeting-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fe-primary);
+  margin-bottom: 4px;
+}
+
+.db-greeting-title {
+  font-family: var(--fe-font-display);
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--fe-text);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+/* Stats strip */
+.db-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 1.8rem;
+}
+
+.db-stat {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius-lg);
+  padding: 1.1rem;
+  position: relative;
+  overflow: hidden;
+  transition: var(--fe-transition);
+  animation: fadeIn 0.4s ease both;
+}
+
+.db-stat:hover {
+  box-shadow: var(--fe-shadow-lg);
+  transform: translateY(-2px);
+}
+
+.db-stat::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+}
+
+.db-stat:nth-child(1)::before {
+  background: linear-gradient(90deg, var(--fe-primary), var(--fe-primary-lt));
+}
+.db-stat:nth-child(2)::before {
+  background: linear-gradient(90deg, #10b981, #6ee7b7);
+}
+.db-stat:nth-child(3)::before {
+  background: linear-gradient(90deg, #8b5cf6, #c4b5fd);
+}
+.db-stat:nth-child(4)::before {
+  background: linear-gradient(90deg, #0891b2, #67e8f9);
+}
+.db-stat:nth-child(5)::before {
+  background: linear-gradient(90deg, #f59e0b, #fcd34d);
+}
+
+.db-stat-value {
+  font-family: var(--fe-font-display);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--fe-text);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.db-stat-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fe-text-muted);
+}
+
+.db-stat-sub {
+  font-size: 0.72rem;
+  color: var(--fe-text-light);
+  margin-top: 4px;
+}
+
+/* Main grid */
+.db-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.1rem;
+  margin-bottom: 1.1rem;
+}
+
+.db-panel {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius-lg);
+  padding: 1.3rem;
+  box-shadow: var(--fe-shadow);
+  animation: fadeIn 0.5s ease both;
+}
+
+.db-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--fe-border);
+}
+
+.db-panel-title {
+  font-family: var(--fe-font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--fe-text);
+}
+
+.db-panel-link {
+  font-size: 0.75rem;
+  color: var(--fe-primary);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.db-panel-link:hover {
+  text-decoration: underline;
+}
+
+/* List items */
+.db-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.db-list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--fe-border);
+  animation: fadeIn 0.4s ease both;
+}
+
+.db-list-item:last-child {
+  border-bottom: none;
+}
+
+.db-list-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--fe-text);
+  /* Remove fixed max-width — let it flex naturally */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0; /* allows flex child to shrink and ellipsis to work */
+}
+
+.db-list-meta {
+  font-size: 0.72rem;
+  color: var(--fe-text-muted);
+}
+
+/* Quick links */
+.db-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 0.7rem;
+}
+
+.db-quick-tile {
+  background: var(--fe-bg-alt);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius);
+  padding: 1rem;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+  transition: var(--fe-transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.db-quick-tile:hover {
+  border-color: var(--fe-border-warm);
+  background: var(--fe-surface);
+  box-shadow: 0 4px 16px var(--fe-glow);
+  transform: translateY(-2px);
+}
+
+.db-quick-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: rgba(224, 123, 42, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.db-quick-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--fe-text);
+  line-height: 1.2;
+}
+
+.db-quick-tile::after {
+  content: "→";
+  position: absolute;
+  bottom: 0.75rem;
+  right: 0.75rem;
+  font-size: 0.75rem;
+  color: var(--fe-border);
+  transition: var(--fe-transition);
+}
+
+.db-quick-tile:hover::after {
+  color: var(--fe-primary);
+  transform: translateX(2px);
+}
+
+.db-empty {
+  text-align: center;
+  padding: 1.5rem 0;
+  font-size: 0.82rem;
+  color: var(--fe-text-muted);
+}
+
+/* =============================================
+   RESPONSIVE — 4 breakpoints: 992/768/480/360
+   ============================================= */
+
+/* ── 992px: sidebar hidden, content full width ── */
+@media (max-width: 992px) {
+  .db-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ── 768px: tablet portrait ── */
+@media (max-width: 768px) {
+  .db-greeting-title {
+    font-size: 1.55rem;
+  }
+
+  /* Panels go single column */
+  .db-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Stats: 2 columns, last one spans full if odd */
+  .db-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .db-panel {
+    padding: 1.1rem 1.2rem;
+  }
+}
+
+/* ── 480px: small phones ── */
+@media (max-width: 480px) {
+  .db-greeting {
+    margin: 1rem 0 1.2rem;
+  }
+  .db-greeting-title {
+    font-size: 1.25rem;
+  }
+  .db-greeting-eyebrow {
+    font-size: 0.62rem;
+  }
+
+  /* Stats: still 2 columns but tighter */
+  .db-stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.55rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .db-stat {
+    padding: 0.85rem 0.9rem;
+  }
+  .db-stat-value {
+    font-size: 1.45rem;
+  }
+  .db-stat-label {
+    font-size: 0.62rem;
+  }
+
+  /* Panels */
+  .db-grid {
+    gap: 0.75rem;
+  }
+  .db-panel {
+    padding: 0.95rem 1rem;
+  }
+  .db-panel-title {
+    font-size: 0.88rem;
+  }
+
+  /* List items: let button shrink gracefully */
+  .db-list-item {
+    gap: 0.4rem;
+  }
+  .db-list-title {
+    font-size: 0.8rem;
+  }
+  .db-list-meta {
+    font-size: 0.68rem;
+  }
+
+  /* Quick tiles: 3 columns on small phones */
+  .db-quick-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+  }
+
+  .db-quick-tile {
+    padding: 0.75rem 0.65rem;
+    gap: 0.35rem;
+  }
+
+  .db-quick-icon {
+    width: 30px;
+    height: 30px;
+    font-size: 0.9rem;
+  }
+
+  .db-quick-label {
+    font-size: 0.72rem;
+  }
+
+  /* Hide arrow on small tiles */
+  .db-quick-tile::after {
+    display: none;
+  }
+}
+
+/* ── 360px: very small phones ── */
+@media (max-width: 360px) {
+  .db-greeting-title {
+    font-size: 1.1rem;
+  }
+
+  .db-stats {
+    gap: 0.45rem;
+  }
+  .db-stat {
+    padding: 0.75rem 0.8rem;
+  }
+  .db-stat-value {
+    font-size: 1.3rem;
+  }
+
+  .db-panel {
+    padding: 0.85rem 0.9rem;
+  }
+
+  .db-quick-grid {
+    gap: 0.4rem;
+  }
+  .db-quick-tile {
+    padding: 0.65rem 0.55rem;
+  }
+  .db-quick-label {
+    font-size: 0.68rem;
+  }
+}

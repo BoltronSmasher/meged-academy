@@ -1,0 +1,165 @@
+{% extends "layout_admin.html" %}
+{% load static %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminassignments/styles.css' %}">
+{% endblock %}
+{% block content %}
+<div class="as-page">
+  <div style="margin-bottom: 1.4rem; position: relative; z-index: 1">
+    <a href="{% url 'adminassignments:assignment_list_admin' %}"
+       style="font-size:0.8rem;color:var(--admin-text-muted);text-decoration:none;display:inline-flex;align-items:center;gap:5px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      Back to Assignments
+    </a>
+  </div>
+
+  <div class="as-form-wrapper">
+    <div class="as-form-card">
+      <h2 class="as-form-title">Edit Assignment</h2>
+      <p class="as-form-subtitle">{{ form.instance.title }}</p>
+
+      <div class="as-form-section-label">Assignment Details</div>
+
+      <form method="post" enctype="multipart/form-data" id="editAssignmentForm">
+        {% csrf_token %}
+
+        {% if form.errors %}
+        <div class="as-form-error-block">
+          {% for field in form %}
+            {% for error in field.errors %}
+            <div class="as-field-error">{{ field.label }}: {{ error }}</div>
+            {% endfor %}
+          {% endfor %}
+          {% for error in form.non_field_errors %}
+          <div class="as-field-error">{{ error }}</div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="as-form-field">
+          <label class="as-form-label">Title *</label>
+          {{ form.title }}
+        </div>
+
+        <div class="as-form-field">
+          <label class="as-form-label">Description</label>
+          {{ form.description }}
+        </div>
+
+        <div class="as-form-field">
+          <label class="as-form-label">Subject *</label>
+          {{ form.subject }}
+        </div>
+
+        <div class="as-form-field">
+          <label class="as-form-label">Due Date *</label>
+          {{ form.due_date }}
+          {% if form.due_date.help_text %}
+          <span class="as-field-hint">{{ form.due_date.help_text }}</span>
+          {% endif %}
+        </div>
+
+        <!--
+          File field
+          WHAT: Two mutually-exclusive states — the currently
+                attached file (asCurrentFile) or the upload picker
+                (asFilePicker). Only one is visible at a time;
+                scripts.js swaps between them when "Remove" or
+                "Cancel" is clicked.
+          HOW:  Django needs a checked "file-clear" checkbox to
+                actually clear a FileField on save — id_file-clear
+                is that checkbox, hidden and ticked by scripts.js
+                rather than shown to the admin directly.
+        -->
+        <div class="as-form-field">
+          <label class="as-form-label">Attachment</label>
+
+          <div class="as-file-notice">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            Accepted: Word, Excel, PowerPoint, Access, LibreOffice documents
+            only. No images, PDFs, or executables.
+          </div>
+
+          {% if form.instance.file %}
+          <div class="as-current-file" id="asCurrentFile">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+            <span class="as-current-file-name">{{ form.instance.file.name|cut:"assignments/files/" }}</span>
+            <button type="button" class="as-remove-file-btn" id="asRemoveFileBtn">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+              Remove
+            </button>
+            <!-- WARNING — same broken {% if %} syntax found
+                 elsewhere in this app ("{% if form.file.value="" ="False" %}"),
+                 confirmed via Django's template engine to raise
+                 TemplateSyntaxError. This checkbox is required —
+                 scripts.js sets clearCb.checked directly, it
+                 doesn't need a server-rendered initial state — so
+                 the simplest fix is just dropping the broken
+                 {% if %}/{% endif %} around "checked" entirely. -->
+            <input type="checkbox" name="file-clear" id="id_file-clear" style="display: none">
+          </div>
+          {% endif %}
+
+          <div class="as-file-zone" id="asFilePicker" style="{% if form.instance.file %}display:none;{% endif %}">
+            {{ form.file }}
+            <div class="as-file-zone-hint">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <polyline points="16 16 12 12 8 16"/>
+                <line x1="12" y1="12" x2="12" y2="21"/>
+                <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+              </svg>
+              <span><strong>Click to upload</strong> or drag &amp; drop</span>
+              <span class="as-file-types">Word · Excel · PowerPoint · Access</span>
+            </div>
+            <div class="as-file-chosen" id="asFileChosen" style="display: none">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+              </svg>
+              <span id="asChosenFileName"></span>
+              <button type="button" class="as-remove-file-btn" id="asCancelNewFile">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+                Cancel
+              </button>
+            </div>
+          </div>
+
+          {% if form.file.errors %}
+          <div class="as-field-error-inline">{{ form.file.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="as-form-actions">
+          <button type="submit" class="btn btn-primary btn-glow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+            Save Changes
+          </button>
+          <a href="{% url 'adminassignments:assignment_list_admin' %}" class="as-cancel-link">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{% static 'adminassignments/scripts.js' %}"></script>
+{% endblock %}

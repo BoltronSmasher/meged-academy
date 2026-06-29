@@ -1,0 +1,39 @@
+{% extends "layout_admin.html" %}
+{% load static %}
+{% block title %}Delete Announcement{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminannouncement/styles.css' %}">
+{% endblock %}
+{% block content %}
+<div class="ann-page">
+
+  <!-- Confirmation step before the actual delete — views.py only
+       deletes on POST, this GET page just asks "are you sure". -->
+  <div class="ann-delete-wrapper">
+    <div class="ann-delete-card">
+      <div class="ann-delete-icon">🗑️</div>
+
+      <h2 class="ann-delete-title">Delete Announcement</h2>
+      <p class="ann-delete-desc">
+        Are you sure you want to delete {% if announcement %}
+        <strong>"{{ announcement.title }}"</strong>? {% else %} this
+        announcement? {% endif %} This action <strong>cannot be undone</strong>.
+      </p>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="ann-delete-actions">
+          <button type="submit" class="btn btn-danger">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            </svg>
+            Yes, Delete
+          </button>
+          <a href="{% url 'adminannouncement:announcement_list_admin' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,341 @@
+/* =============================================
+   MEGED ACADEMY — AUTH PAGES (login + register)
+   static/auth.css
+
+   WHAT: Styling for the login page's two-panel layout — a dark
+         decorative left panel (illustration, tagline, feature
+         list) and a light right panel (the actual sign-in form).
+   NOTE: This file is ONLY used by login.html. register.html uses
+         its own separate stylesheet (register.css) with a
+         different single-card layout, even though both define an
+         almost identical set of CSS variables (--primary, --navy,
+         --bg, etc.) — the two pages don't currently share a single
+         base stylesheet for these common values.
+   ============================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary:    #e07b2a;
+  --primary-dk: #c4621a;
+  --navy:       #1c2432;
+  --bg:         #faf7f2;
+  --text:       #1c1810;
+  --muted:      #6b6358;
+  --light:      #9d9088;
+  --border:     #e8e2d8;
+  --surface:    #ffffff;
+}
+
+/* ── LOGIN — two-panel layout ──
+   WHAT: The full-height grid splitting the page into the left
+         decorative panel and the right form panel, 50/50. */
+.login-body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Left decorative panel */
+.auth-left {
+  background: var(--navy);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 3rem;
+  overflow: hidden;
+}
+
+.auth-left-content {
+  margin-bottom: 50px;
+}
+
+/* Hero illustration fills the left panel
+   NOTE: opacity: 0.35 keeps the illustration visible but muted —
+   the gradient overlay below (.auth-left::after) is what mainly
+   ensures the white tagline text stays readable on top of it. */
+.auth-left-bg {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  opacity: 0.35;
+}
+
+/* Gradient overlay on top of illustration for readability
+   HOW: Fades from nearly-opaque navy at the bottom (where the
+   tagline text sits) to mostly transparent at the top — darkest
+   exactly where it needs to guarantee text contrast. */
+.auth-left::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(28,36,50,0.98) 0%,
+    rgba(28,36,50,0.75) 40%,
+    rgba(28,36,50,0.25) 100%
+  );
+}
+
+/* Decorative rings
+   WHAT: Two faint circular outlines purely for visual texture on
+   the dark panel — pointer-events: none keeps them from
+   interfering with any clicks/interaction underneath. */
+.auth-left-deco {
+  position: absolute;
+  border: 1px solid rgba(224,123,42,0.15);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+}
+.auth-left-deco:nth-child(2) { width:400px; height:400px; top:-100px; right:-100px; }
+.auth-left-deco:nth-child(3) { width:250px; height:250px; bottom:80px; left:-60px; border-color:rgba(255,107,61,0.1); }
+
+.auth-left-content {
+  position: relative;
+  z-index: 2;
+}
+
+.auth-logo {
+  height: 52px;
+  width: auto;
+  object-fit: contain;
+  margin-bottom: 2rem;
+  opacity: 0.9;
+}
+
+.auth-tagline {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #ede8df;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  margin-bottom: 1rem;
+}
+
+.auth-tagline span { color: var(--primary); }
+
+.auth-desc {
+  font-size: 0.9rem;
+  color: rgba(232,228,220,0.6);
+  line-height: 1.65;
+  max-width: 320px;
+}
+
+.auth-features {
+  list-style: none;
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.auth-features li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: rgba(232,228,220,0.7);
+}
+
+.auth-features li::before {
+  content: "✓";
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: rgba(224,123,42,0.2);
+  color: var(--primary);
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Right form panel
+   WHAT: Centres the actual login card in the lighter right half
+   of the screen. */
+.auth-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 2rem;
+  background: var(--bg);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  animation: authCardIn 0.5s cubic-bezier(0.4,0,0.2,1) both;
+}
+
+@keyframes authCardIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.auth-heading {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.03em;
+  margin-bottom: 0.3rem;
+}
+
+.auth-sub {
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin-bottom: 2rem;
+}
+
+.auth-sub a { color: var(--primary); text-decoration: none; font-weight: 600; }
+.auth-sub a:hover { text-decoration: underline; }
+
+/* Error banner
+   WHAT: Shows Django messages framework errors (e.g. "Invalid
+   username or password") above the form. */
+.auth-error {
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  padding: 0.7rem 1rem;
+  font-size: 0.82rem;
+  color: #991b1b;
+  margin-bottom: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* Field */
+.auth-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 1rem; }
+
+.auth-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.auth-input {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.9rem;
+  padding: 0.65rem 0.95rem;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+  transition: 0.25s ease;
+  width: 100%;
+}
+
+.auth-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(224,123,42,0.15);
+}
+
+.auth-input::placeholder { color: var(--light); }
+
+/* Submit */
+.auth-btn {
+  width: 100%;
+  padding: 0.78rem;
+  margin-top: 0.4rem;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s ease;
+  box-shadow: 0 4px 20px rgba(224,123,42,0.35);
+}
+
+.auth-btn:hover { background: var(--primary-dk); transform: translateY(-1px); box-shadow: 0 6px 28px rgba(224,123,42,0.45); }
+
+/* Divider
+   WHAT: The "or" text with horizontal lines on either side,
+   separating the sign-in form from the admin login link below it. */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.4rem 0;
+  color: var(--light);
+  font-size: 0.78rem;
+}
+.auth-divider::before, .auth-divider::after { content:""; flex:1; height:1px; background:var(--border); }
+
+/* Admin link
+   NOTE: This links to a SEPARATE administrator login page
+   (url 'admin_login'), distinct from this student-facing login —
+   matches the "admin accounts must use a separate login" rule
+   enforced in users/views.py's user_login(). */
+.auth-admin-link { text-align: center; font-size: 0.78rem; color: var(--light); }
+.auth-admin-link a {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.auth-admin-link a:hover { color: var(--text); }
+
+
+/* ── Responsive ──
+   WHAT: On tablets and below, the decorative left panel is hidden
+         entirely and the form panel expands to fill the whole
+         screen, top-aligned instead of vertically centred. */
+@media (max-width: 768px) {
+  .login-body { grid-template-columns: 1fr; }
+  .auth-left  { display: none; }
+  .auth-right { padding: 2rem 1.5rem; min-height: 100vh; align-items: flex-start; padding-top: 3rem; }
+}
+
+/* =============================================
+   ADDITIONAL RESPONSIVE BREAKPOINTS
+
+   WHAT: Finer-grained size/spacing adjustments for small phones,
+         layered on top of the single 768px breakpoint above (which
+         already handles hiding the left panel).
+   HOW:  480px and 360px breakpoints progressively shrink the
+         heading, form fields, and button on smaller screens.
+   ============================================= */
+
+@media (max-width: 480px) {
+
+  .auth-right {
+    padding: 1.5rem 1.1rem;
+    padding-top: 2rem;
+  }
+
+  .auth-heading { font-size: 1.6rem; }
+  .auth-sub { font-size: 0.8rem; margin-bottom: 1.5rem; }
+
+  .auth-field { margin-bottom: 0.85rem; }
+  .auth-input { font-size: 0.85rem; padding: 0.6rem 0.85rem; }
+
+  .auth-btn { font-size: 0.85rem; padding: 0.7rem; }
+
+  .auth-error { font-size: 0.78rem; padding: 0.6rem 0.85rem; }
+}
+
+@media (max-width: 360px) {
+  .auth-right { padding: 1.2rem 0.9rem; padding-top: 1.6rem; }
+  .auth-heading { font-size: 1.4rem; }
+}

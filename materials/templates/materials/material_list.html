@@ -1,0 +1,184 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Academic Materials — Meged Academy{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'materials/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="mat-page-header">
+  <div>
+    <div class="mat-eyebrow">// Resource Library</div>
+    <h1 class="mat-page-title">Academic Materials</h1>
+  </div>
+</div>
+
+<div class="mat-stats">
+  <div class="mat-stat"><div class="mat-stat-value">{{ total_count }}</div><div class="mat-stat-label">Total Files</div></div>
+  <div class="mat-stat"><div class="mat-stat-value">{{ total_subjects }}</div><div class="mat-stat-label">Subjects</div></div>
+  <div class="mat-stat"><div class="mat-stat-value">{{ my_downloads }}</div><div class="mat-stat-label">My Downloads</div></div>
+</div>
+
+<form method="GET" class="mat-filter-bar" id="matFilterForm">
+  <div class="mat-filter-group" style="flex:2;min-width:180px;">
+    <span class="mat-filter-label">Search</span>
+    <input type="text" name="search" placeholder="Search materials..."
+           value="{{ search_query|default_if_none:'' }}" class="mat-input">
+  </div>
+  <div class="mat-filter-group">
+    <span class="mat-filter-label">Subject</span>
+    <select name="subject" class="mat-input">
+      <option value="all">All Subjects</option>
+      {% for key, label in subjects %}
+        <option value="{{ key }}" {% if selected_subject == key %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="mat-filter-group">
+    <span class="mat-filter-label">Instructor</span>
+    <input type="text" name="instructor" placeholder="Uploaded by..."
+           value="{{ selected_instructor }}" class="mat-input">
+  </div>
+  <div class="mat-filter-group">
+    <span class="mat-filter-label">Sort</span>
+    <select name="sort" class="mat-input">
+      <option value="newest"  {% if sort_order == 'newest'  or not sort_order %}selected{% endif %}>Newest First</option>
+      <option value="oldest"  {% if sort_order == 'oldest'  %}selected{% endif %}>Oldest First</option>
+      <option value="popular" {% if sort_order == 'popular' %}selected{% endif %}>Most Downloaded</option>
+    </select>
+  </div>
+  <div class="mat-filter-group">
+    <span class="mat-filter-label">Date Range</span>
+    <select name="date_filter" class="mat-input" id="matDateSelect">
+      <option value="">All Dates</option>
+      <option value="7_days"  {% if date_filter == '7_days'  %}selected{% endif %}>Last 7 Days</option>
+      <option value="30_days" {% if date_filter == '30_days' %}selected{% endif %}>Last 30 Days</option>
+      <option value="custom"  {% if date_filter == 'custom'  %}selected{% endif %}>Custom Range</option>
+    </select>
+  </div>
+  <div class="mat-filter-actions">
+    <button type="submit" class="btn primary btn-sm">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      Apply
+    </button>
+    <a href="{% url 'material_list' %}" class="btn btn-sm btn-secondary">Reset</a>
+  </div>
+  <div id="mat-date-range" class="mat-date-range-row"
+       style="display:{% if date_filter == 'custom' %}flex{% else %}none{% endif %};">
+    <span class="mat-filter-label">From</span>
+    <input type="date" name="date_from" value="{{ date_from }}" class="mat-input" style="width:auto;">
+    <span class="mat-filter-label">To</span>
+    <input type="date" name="date_to" value="{{ date_to }}" class="mat-input" style="width:auto;">
+  </div>
+</form>
+
+{% if grouped_materials %}
+<div class="mat-subject-list">
+  {% for subject_label, data in grouped_materials.items %}
+  <div class="mat-subject-group">
+    <!-- No onclick= here — scripts.js attaches the listener -->
+    <div class="mat-subject-header">
+      <span class="mat-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </span>
+      <span class="mat-subject-name">{{ subject_label }}</span>
+      <span class="mat-subject-count">{{ data.count }} file{{ data.count|pluralize }}</span>
+    </div>
+
+    <div class="mat-subject-body">
+      <div class="mat-items-list">
+        {% for material in data.page_obj %}
+        <div class="mat-item">
+          <div class="mat-file-icon">
+            {% with ext=material.file.name|lower %}
+              {% if '.pdf' in ext %}📄
+              {% elif '.jpg' in ext or '.jpeg' in ext or '.png' in ext %}🖼️
+              {% elif '.doc' in ext %}📝
+              {% elif '.ppt' in ext %}📊
+              {% elif '.xls' in ext %}📈
+              {% else %}📁{% endif %}
+            {% endwith %}
+          </div>
+          <div class="mat-item-info">
+            <div class="mat-item-title">{{ material.title }}</div>
+            {% if material.description %}<div class="mat-item-desc">{{ material.description }}</div>{% endif %}
+            <div class="mat-item-meta">
+              {% if material.uploaded_by.profile_image %}
+                <img src="{{ material.uploaded_by.profile_image.url }}"
+                     alt="{{ material.uploaded_by.username }}"
+                     class="mat-meta-avatar mat-meta-avatar-img">
+              {% else %}
+                <span class="mat-meta-avatar">{{ material.uploaded_by.username|slice:":2"|upper }}</span>
+              {% endif %}
+              {{ material.uploaded_by.get_full_name|default:material.uploaded_by.username }}
+              <span class="mat-meta-dot"></span>
+              {{ material.uploaded_at|date:"M j, Y" }}
+              {% if material.download_count %}
+              <span class="mat-meta-dot"></span>
+              {{ material.download_count }} download{{ material.download_count|pluralize }}
+              {% endif %}
+            </div>
+          </div>
+          <div class="mat-item-actions">
+            <!--
+              FIX: supports_preview is a METHOD — must be called with ().
+              Without (), Django evaluates the method object as truthy always,
+              but calling it checks the actual file extension.
+            -->
+            {% if material.supports_preview %}
+            <a href="{% url 'preview_material' material.pk %}" target="_blank" class="mat-action-btn preview">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+              Preview
+            </a>
+            {% endif %}
+            <a href="{% url 'download_material' material.pk %}" class="mat-action-btn download">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/>
+              </svg>
+              Download
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      {% if data.page_obj.paginator.num_pages > 1 %}
+      <nav class="pagination" style="margin-top:0.8rem;">
+        {% if data.page_obj.has_previous %}
+          <a class="page-link" href="?{% if data.qs_prefix %}{{ data.qs_prefix }}&{% endif %}{{ data.page_param }}={{ data.page_obj.previous_page_number }}">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          </a>
+        {% endif %}
+        <span class="page-info">{{ data.page_obj.number }} / {{ data.page_obj.paginator.num_pages }}</span>
+        {% if data.page_obj.has_next %}
+          <a class="page-link" href="?{% if data.qs_prefix %}{{ data.qs_prefix }}&{% endif %}{{ data.page_param }}={{ data.page_obj.next_page_number }}">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </a>
+        {% endif %}
+      </nav>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="mat-empty">
+  <div style="font-size:2rem;margin-bottom:.5rem;">📭</div>
+  No materials found. Try adjusting your filters.
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'materials/scripts.js' %}"></script>
+{% endblock %}

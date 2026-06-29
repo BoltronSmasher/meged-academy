@@ -1,0 +1,224 @@
+{% load static %}
+<!--
+  templates/layout.html
+
+  WHAT: Base template for every logged-in student page — sidebar
+        nav, top bar (greeting + notifications + dark mode toggle),
+        and the { block content } each page fills in.
+  HOW:  Pages extend this with { extends "layout.html" } and
+        only need to define content/extra_head/extra_scripts —
+        sidebar, top bar, and notification wiring are handled once
+        here instead of being repeated per page.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Meged Academy{% endblock %}</title>
+  <link rel="icon" type="image/x-icon"  href="{% static 'images/favicon/favicon.ico' %}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon/favicon-32x32.png' %}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon/favicon-16x16.png' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/favicon/apple-touch-icon.png' %}">
+  <link rel="manifest" href="{% static 'images/favicon/site.webmanifest' %}">
+  <link rel="stylesheet" href="{% static 'base.css' %}">
+  <link rel="stylesheet" href="{% static 'frontend/layout.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <!-- Hamburger — only visible below the 992px breakpoint, where
+       layout.css hides the permanent sidebar and slides it in on
+       click instead (see layout.js openSidebar/closeSidebar). -->
+  <button id="sidebarToggle" class="sidebar-toggle-btn"
+          aria-label="Toggle navigation" aria-expanded="false">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <line x1="3" y1="6"  x2="21" y2="6"/>
+      <line x1="3" y1="12" x2="21" y2="12"/>
+      <line x1="3" y1="18" x2="21" y2="18"/>
+    </svg>
+  </button>
+
+  <!-- Dims the page behind the sidebar on mobile; clicking it
+       closes the sidebar (handled in layout.js). -->
+  <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Student navigation">
+    <div class="sidebar-header">
+      <a href="{% url 'student_dashboard' %}" class="sidebar-brand-link">
+        <!-- sidebarLogoImg/sidebarLogoFallback: layout.js shows the
+             inline SVG mark if the PNG logo fails to load. -->
+        <img src="{% static 'images/logo.png' %}" alt="Meged Academy"
+             class="sidebar-brand-img" id="sidebarLogoImg">
+        <span class="sidebar-brand-svg" id="sidebarLogoFallback">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="13" fill="rgba(224,123,42,0.18)" stroke="rgba(224,123,42,0.4)" stroke-width="1"/>
+            <path d="M14 6 L22 10.5 L14 15 L6 10.5 Z" fill="#e07b2a"/>
+            <path d="M10 12.5 L10 18 Q14 20.5 18 18 L18 12.5" fill="none" stroke="#e07b2a" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="22" y1="10.5" x2="22" y2="16" stroke="#e07b2a" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="22" cy="17" r="1.2" fill="#e07b2a"/>
+          </svg>
+        </span>
+        <span class="sidebar-brand-text">Meged<span class="sidebar-brand-sub">Academy</span></span>
+      </a>
+    </div>
+
+    <!--
+      Nav links
+      WHAT: One <li> per page, grouped under section labels.
+      HOW:  The "active" class is set by comparing
+            request.resolver_match — url_name for single-view apps,
+            app_name for apps with more than one URL (e.g. quiz,
+            assignments), so any page within that app highlights
+            the same sidebar link rather than only the exact match.
+    -->
+    <ul class="sidebar-links">
+      <li class="sidebar-section">Home</li>
+      <li><a href="{% url 'student_dashboard' %}" class="{% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard
+      </a></li>
+
+      <li class="sidebar-section">Learn</li>
+      <li><a href="{% url 'announcements:announcement_list' %}" class="{% if request.resolver_match.app_name == 'announcements' %}active{% endif %}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3z"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Announcements
+      </a></li>
+      <li><a href="{% url 'material_list' %}" class="{% if request.resolver_match.url_name == 'material_list' %}active{% endif %}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Materials
+      </a></li>
+      <li><a href="{% url 'video_list' %}" class="{% if request.resolver_match.url_name == 'video_list' %}active{% endif %}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Videos
+      </a></li>
+
+      <li class="sidebar-section">Assess</li>
+      <li><a href="{% url 'quiz:quiz_list' %}" class="{% if request.resolver_match.app_name == 'quiz' %}active{% endif %}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Quizzes
+      </a></li>
+      <li><a href="{% url 'assignments:assignment_list' %}" class="{% if request.resolver_match.app_name == 'assignments' %}active{% endif %}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Assignments
+      </a></li>
+      <li><a href="{% url 'myattempts:my_attempts' %}" class="{% if request.resolver_match.app_name == 'myattempts' %}active{% endif %}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>My Attempts
+      </a></li>
+
+      <li class="sidebar-section">Me</li>
+      <li><a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile
+      </a></li>
+      <li><a href="{% url 'question_list' %}" class="{% if request.resolver_match.url_name == 'question_list' %}active{% endif %}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Questions
+      </a></li>
+      <li><a href="{% url 'attendance_list' %}" class="{% if request.resolver_match.url_name == 'attendance_list' %}active{% endif %}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Attendance
+      </a></li>
+    </ul>
+
+    <!-- profile_image falls back to a two-letter avatar made from
+         the username when the student hasn't uploaded a photo. -->
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        {% if request.user.profile_image %}
+          <img src="{{ request.user.profile_image.url }}" alt="{{ request.user.username }}"
+               class="sidebar-user-photo">
+        {% else %}
+          <div class="sidebar-user-avatar">{{ request.user.username|slice:":2"|upper }}</div>
+        {% endif %}
+        <div class="sidebar-user-name">{{ request.user.get_full_name|default:request.user.username }}</div>
+      </div>
+      <a href="{% url 'logout' %}" class="logout-link">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </a>
+    </div>
+  </aside>
+
+  <!--
+    Top bar
+    WHAT: Time-of-day greeting, notification bell, dark mode toggle.
+    HOW:  greetingText/greetingEmoji start empty and are filled by
+          layout.js on load using the visitor's own device clock —
+          doing it client-side means the greeting matches their
+          actual local time of day, not the server's.
+  -->
+  <div class="top-bar" id="topBar">
+    <div class="top-bar-greeting">
+      <span id="greetingText">Hello,</span>
+      <strong>{{ request.user.first_name|default:request.user.username }}</strong>
+      <span id="greetingEmoji">👋</span>
+    </div>
+
+    <div class="notif-bell-wrap">
+      <button class="notif-bell" id="notifBell" aria-label="Notifications" aria-expanded="false">
+        <span class="notif-bell-icon">🔔</span>
+        <span class="notif-badge" id="notifBadge"
+              {% if not unread_count %}style="display:none;"{% endif %}>
+          {{ unread_count|default:"0" }}
+        </span>
+      </button>
+
+      <div class="notif-dropdown" id="notifDropdown" role="region" aria-label="Notifications">
+        <div class="notif-dropdown-header">
+          <span>Notifications</span>
+          <!-- "Mark all read" button removed deliberately — opening
+               the dropdown already marks everything read silently
+               (see layout.js notifBell click handler), so a second
+               button for the same action was redundant and read as
+               confusing ("Clear" sounds like it should delete, not
+               just mark read). Clear all (deletes) is the one
+               action kept here. -->
+          <div class="notif-header-actions">
+            <button class="notif-action-btn notif-action-danger" id="notifClearAll" type="button">Clear all</button>
+          </div>
+        </div>
+        <div class="notif-items-list" id="notifItemsList">
+          {% if notifications %}
+            {% for n in notifications %}
+            <div class="notif-item {% if not n.is_read %}unread{% endif %}"
+                 id="notif-item-{{ n.id }}"
+                 data-id="{{ n.id }}"
+                 data-link="{{ n.link }}">
+              <span class="notif-item-dot"></span>
+              <div class="notif-item-text">{{ n.message }}</div>
+              <button class="notif-dismiss-btn" data-id="{{ n.id }}" type="button"
+                      aria-label="Dismiss">×</button>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="notif-empty" id="notifEmpty">No new notifications</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+  </div>
+
+  <main class="student-main" id="studentMain">
+    {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+      <li class="{{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% block content %}
+    {% endblock %}
+  </main>
+
+  <!-- Passes the CSRF token and notification endpoint URLs to
+       layout.js as JSON, so the script doesn't need Django template
+       tags inline and can be a plain static .js file. -->
+  <script id="megedConfig" type="application/json">
+    {
+      "csrfToken":   "{{ csrf_token }}",
+      "dismissUrl":  "{% url 'notifications:dismiss' pk=0 %}",
+      "markReadUrl": "{% url 'notifications:mark_read' %}",
+      "clearAllUrl": "{% url 'notifications:clear_all' %}"
+    }
+  </script>
+
+  <script src="{% static 'base.js' %}"></script>
+  <script src="{% static 'frontend/layout.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+
+</body>
+</html>

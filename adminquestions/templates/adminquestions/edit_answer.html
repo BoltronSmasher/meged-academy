@@ -1,0 +1,82 @@
+<!-- ===================== edit_answer.html =====================
+     WHAT: Form page where an admin updates the content of an
+           existing reply.
+     HOW:  AnswerForm is pre-populated with the existing answer's
+           content (instance=answer in views.py). On a valid POST
+           the view saves in place and redirects to the parent
+           question's detail page.
+     WHY:  Using instance= means Django updates the existing Answer
+           row rather than inserting a new one.
+     NOTE: Unlike edit_question, there is no author check in the view —
+           any admin can correct any reply. This template therefore
+           does not need to show or hide controls based on authorship.
+     ============================================================ -->
+{% extends 'layout_admin.html' %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminquestions/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="aq-page">
+
+  <!--
+    Breadcrumb
+    WHAT: Back link to the question list.
+    NOTE: This links to the list rather than the question detail page
+          because the answer's pk alone doesn't give the template the
+          parent question's pk — the view would need to pass it
+          explicitly for a "Back to Thread" link to work here.
+  -->
+  <div style="margin-bottom:1.4rem; position:relative; z-index:1;">
+    <a href="{% url 'adminquestions:question_list' %}"
+       style="font-size:0.8rem; color:var(--admin-text-muted); text-decoration:none; display:inline-flex; align-items:center; gap:5px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      Back to Questions
+    </a>
+  </div>
+
+  <!--
+    Form card
+    WHAT: Centred card with the pre-populated answer edit form.
+    HOW:  Django fills the textarea with the existing reply content
+          because the view passed instance=answer to AnswerForm.
+    NOTE: {% csrf_token %} is required — Django rejects any POST
+          without it with a 403 Forbidden response.
+  -->
+  <div class="aq-form-wrapper">
+    <div class="aq-form-card">
+
+      <h2 class="aq-form-title">Edit Reply</h2>
+      <p class="aq-form-subtitle">Update the content of this answer</p>
+
+      <div class="aq-form-section-label">Answer</div>
+
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="aq-form-actions">
+          <button type="submit" class="btn btn-primary btn-glow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+            Update Reply
+          </button>
+          <!--
+            Cancel navigates back to the question list without saving.
+            An <a> tag is used so it does not submit the form.
+          -->
+          <a href="{% url 'adminquestions:question_list' %}" class="aq-cancel-link">Cancel</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

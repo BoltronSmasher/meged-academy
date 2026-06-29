@@ -1,0 +1,376 @@
+/* =============================================
+   MYATTEMPTS — Meged Academy
+   myattempts/static/myattempts/styles.css
+
+   WHAT: Layout, colour, and spacing for the "My Quiz Attempts"
+         page — stats strip, filter bar, and each attempt's card
+         with its colour-coded score circle.
+   HOW:  Reuses the project's shared CSS variables (e.g.
+         --fe-primary), the same approach used across every other app.
+   ============================================= */
+
+/* ── Page header ──
+   WHAT: Title block at the top of the page. */
+.attempts-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin: 1.5rem 0 1.4rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--fe-border);
+  position: relative;
+}
+
+.attempts-page-header::after {
+  content: "";
+  position: absolute;
+  bottom: -1px; left: 0;
+  width: 60px; height: 2px;
+  background: linear-gradient(90deg, var(--fe-primary), transparent);
+}
+
+.attempts-eyebrow {
+  font-size: 0.68rem; font-weight: 700;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--fe-primary); margin-bottom: 4px;
+}
+
+.attempts-page-title {
+  font-family: var(--fe-font-display);
+  font-size: 1.9rem; font-weight: 800;
+  color: var(--fe-text); letter-spacing: -0.02em; margin: 0;
+}
+
+/* ── Stats ──
+   WHAT: The four summary numbers across the top — Total Attempts,
+         Best Score, Avg Score, Quizzes Tried.
+   HOW:  auto-fit with a 130px minimum lets the browser decide how
+         many stat cards fit per row, same pattern used in other apps. */
+.attempts-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.7rem; margin-bottom: 1.4rem;
+}
+
+.attempts-stat {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius);
+  padding: 0.9rem 1.1rem;
+  box-shadow: var(--fe-shadow);
+  transition: var(--fe-transition);
+}
+
+.attempts-stat:hover { transform: translateY(-2px); box-shadow: var(--fe-shadow-lg); }
+
+.attempts-stat-value {
+  font-family: var(--fe-font-display);
+  font-size: 1.6rem; font-weight: 700;
+  color: var(--fe-primary); letter-spacing: -0.03em;
+  line-height: 1; margin-bottom: 3px;
+}
+
+.attempts-stat-label {
+  font-size: 0.67rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--fe-text-muted);
+}
+
+/* ── Filter bar ──
+   WHAT: Search/subject/sort/date filter row, plus the hidden
+         custom date range (shown only for "Custom Range", toggled
+         by the inline script at the bottom of my_attempts.html). */
+.attempts-filter-bar {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius-lg);
+  padding: 1.1rem 1.3rem; margin-bottom: 1.4rem;
+  box-shadow: var(--fe-shadow);
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.7rem;
+  animation: attFadeIn 0.4s ease both;
+}
+
+@keyframes attFadeIn {
+  from { opacity:0; transform:translateY(8px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.attempts-filter-group { display:flex; flex-direction:column; gap:4px; flex:1; min-width:130px; }
+
+.attempts-filter-label {
+  font-size: 0.67rem; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--fe-text-muted);
+}
+
+.attempts-input {
+  font-family: var(--fe-font-body);
+  font-size: 0.875rem; padding: 0.52rem 0.85rem;
+  border: 1.5px solid var(--fe-border); border-radius: 9px;
+  background: var(--fe-bg); color: var(--fe-text);
+  outline: none; transition: var(--fe-transition);
+  width: 100%; cursor: pointer;
+}
+
+.attempts-input:focus {
+  border-color: var(--fe-primary);
+  background: var(--fe-surface);
+  box-shadow: 0 0 0 3px var(--fe-glow);
+}
+
+/* ── List ──
+   WHAT: The vertical stack of attempt cards. */
+.attempts-list { display: flex; flex-direction: column; gap: 0.8rem; }
+
+.attempt-card {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius-lg);
+  padding: 1.2rem 1.4rem;
+  display: flex; align-items: center; gap: 1.2rem;
+  box-shadow: var(--fe-shadow);
+  transition: var(--fe-transition);
+  text-decoration: none; color: inherit;
+  animation: attFadeIn 0.4s ease both;
+  position: relative; overflow: hidden;
+}
+
+.attempt-card::before {
+  content: "";
+  position: absolute; top: 0; left: 0;
+  width: 3px; height: 100%;
+  background: var(--fe-primary); opacity: 0;
+  transition: var(--fe-transition);
+}
+
+.attempt-card:hover {
+  border-color: var(--fe-border-warm);
+  box-shadow: var(--fe-shadow-lg);
+  transform: translateX(3px);
+}
+
+.attempt-card:hover::before { opacity: 1; }
+
+/* ── Score circle ──
+   WHAT: The colour-coded circular score badge on each card.
+   HOW:  The .high/.medium/.low class is chosen in the template
+         based on attempt.score (≥70 / 40–69 / <40). */
+.attempt-score-circle {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  flex-shrink: 0;
+  border: 2.5px solid;
+}
+
+.attempt-score-circle.high   { border-color: #16a34a; background: #dcfce7; color: #166534; }
+.attempt-score-circle.medium { border-color: #d97706; background: #fef9c3; color: #713f12; }
+.attempt-score-circle.low    { border-color: #dc2626; background: #fee2e2; color: #991b1b; }
+
+.attempt-score-val {
+  font-family: var(--fe-font-display);
+  font-size: 1rem; font-weight: 800;
+  letter-spacing: -0.03em; line-height: 1;
+}
+
+.attempt-score-pct {
+  font-size: 0.55rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.7;
+}
+
+.attempt-info { flex: 1; min-width: 0; }
+
+.attempt-title {
+  font-family: var(--fe-font-display);
+  font-size: 0.95rem; font-weight: 700;
+  color: var(--fe-text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-bottom: 3px;
+}
+
+.attempt-meta {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 0.72rem; color: var(--fe-text-light); flex-wrap: wrap;
+}
+
+.attempt-meta-dot {
+  width: 3px; height: 3px;
+  border-radius: 50%; background: var(--fe-border);
+}
+
+.attempt-badges { display:flex; gap:0.4rem; flex-shrink:0; align-items:center; }
+
+.best-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 0.65rem; font-weight: 700;
+  padding: 2px 8px; border-radius: 20px;
+  background: #fef3c7; border: 1px solid #fde68a; color: #b45309;
+}
+
+/* ── Empty ──
+   WHAT: Shown when the student has no attempts matching the
+         active filters (or none at all). */
+.attempts-empty {
+  text-align: center; padding: 3rem 2rem;
+  background: var(--fe-surface);
+  border: 1px dashed var(--fe-border);
+  border-radius: var(--fe-radius-lg);
+  color: var(--fe-text-muted); font-size: 0.875rem;
+}
+
+/* =============================================
+   RESPONSIVE BREAKPOINTS
+
+   WHAT: Layout adjustments at four screen widths.
+   HOW:  992px — filter bar becomes a 2-column grid, stats stay
+                 4-across (still fits on tablet)
+         768px — tablet portrait: stats become 2x2, filter bar
+                 single column, attempt cards get less padding
+         480px — small phones: attempt card wraps so the score
+                 circle and info can stack if needed
+         360px — very small phones: final size reductions, badges
+                 row pushed to its own line
+   ============================================= */
+
+/* ── 992px: sidebar collapses ── */
+@media (max-width: 992px) {
+
+  /* Filter bar: 2-col grid */
+  .attempts-filter-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+    padding: 1rem 1.1rem;
+  }
+
+  /* Search spans full width */
+  .attempts-filter-bar .attempts-filter-group:first-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Actions span full width, right-aligned
+     HOW: :has(button) selects the div that CONTAINS a button —
+     this targets the Apply/Reset button wrapper without needing
+     to give that div its own class name in the HTML. */
+  .attempts-filter-bar > div:has(button) {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+
+  /* Stats: 4 across still fits on tablet */
+  .attempts-stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ── 768px: tablet portrait ── */
+@media (max-width: 768px) {
+
+  .attempts-page-header { margin: 1.2rem 0 1.2rem; }
+  .attempts-page-title  { font-size: 1.55rem; }
+
+  /* Stats: 2x2 */
+  .attempts-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Filter bar: single column */
+  .attempts-filter-bar {
+    grid-template-columns: 1fr;
+    padding: 0.9rem 1rem;
+    border-radius: 12px;
+    gap: 0.6rem;
+  }
+
+  .attempts-filter-bar .attempts-filter-group:first-child {
+    grid-column: 1;
+  }
+
+  .attempts-filter-bar > div:has(button) {
+    grid-column: 1;
+  }
+
+  .attempts-filter-bar > div:has(button) .btn,
+  .attempts-filter-bar > div:has(button) a {
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* Attempt cards: slightly less padding */
+  .attempt-card {
+    padding: 1rem 1.1rem;
+    gap: 1rem;
+  }
+}
+
+/* ── 480px: small phones ── */
+@media (max-width: 480px) {
+
+  .attempts-eyebrow    { font-size: 0.6rem; }
+  .attempts-page-title { font-size: 1.25rem; }
+
+  /* Stats: tighter */
+  .attempts-stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .attempts-stat       { padding: 0.7rem 0.8rem; }
+  .attempts-stat-value { font-size: 1.25rem; }
+  .attempts-stat-label { font-size: 0.6rem; }
+
+  /* Filter bar */
+  .attempts-filter-bar {
+    padding: 0.75rem;
+    gap: 0.5rem;
+    border-radius: 10px;
+  }
+
+  /* Attempt card: stack score circle + info vertically on small phones */
+  .attempt-card {
+    flex-wrap: wrap;
+    padding: 0.9rem 1rem;
+    gap: 0.75rem;
+  }
+
+  .attempt-score-circle {
+    width: 46px; height: 46px;
+  }
+
+  .attempt-score-val { font-size: 0.9rem; }
+
+  .attempt-title { font-size: 0.88rem; }
+  .attempt-meta  { font-size: 0.68rem; gap: 4px; }
+
+  .best-badge { font-size: 0.6rem; padding: 2px 6px; }
+
+  /* Empty state */
+  .attempts-empty { padding: 2.5rem 1rem; }
+}
+
+/* ── 360px: very small phones ── */
+@media (max-width: 360px) {
+
+  .attempts-page-title { font-size: 1.1rem; }
+
+  .attempts-stats { gap: 0.4rem; }
+  .attempts-stat  { padding: 0.6rem 0.7rem; }
+  .attempts-stat-value { font-size: 1.1rem; }
+
+  .attempts-filter-bar { padding: 0.65rem 0.75rem; }
+
+  /* Card: score circle + info on same row, badges below */
+  .attempt-card {
+    padding: 0.8rem 0.85rem;
+    gap: 0.6rem;
+  }
+
+  .attempt-score-circle { width: 42px; height: 42px; }
+  .attempt-score-val    { font-size: 0.82rem; }
+
+  .attempt-badges { width: 100%; justify-content: flex-end; }
+
+  .attempt-title { font-size: 0.82rem; }
+}

@@ -1,0 +1,295 @@
+/* =============================================
+   MEGED ACADEMY — REGISTER PAGE
+   static/register.css
+
+   WHAT: Styling for the signup page — a single centred, frosted-
+         glass card floating over an animated blob background
+         (the blob animation itself runs in register.js, this only
+         defines #blobCanvas's positioning).
+   NOTE: Defines its own copy of the same CSS variables as
+         auth.css (--primary, --navy, --bg, etc.) rather than
+         sharing one base file — the two auth pages are visually
+         related but styled independently.
+   ============================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary:    #e07b2a;
+  --primary-dk: #c4621a;
+  --navy:       #1c2432;
+  --bg:         #faf7f2;
+  --text:       #1c1810;
+  --muted:      #6b6358;
+  --light:      #9d9088;
+  --border:     #e8e2d8;
+  --surface:    #ffffff;
+}
+
+/* ── Animated blob background ──
+   WHAT: The full-screen canvas the animated background blobs are
+         drawn onto (see register.js for the actual drawing logic).
+   HOW:  position: fixed + z-index: 0 + pointer-events: none keeps
+         the canvas pinned behind everything and fully unclickable,
+         so it never interferes with the form sitting on top of it. */
+.reg-body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  position: relative;
+  overflow-x: hidden;
+}
+
+#blobCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ── Register card ──
+   WHAT: The frosted-glass card holding the actual signup form.
+   HOW:  backdrop-filter: blur(18px) creates the frosted-glass
+         effect, letting the moving blobs show through softly
+         instead of being completely hidden behind a solid background. */
+.reg-card {
+  position: relative;
+  z-index: 1;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(232,226,216,0.7);
+  border-radius: 22px;
+  padding: 2.5rem;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 16px 60px rgba(28,24,16,0.12);
+  animation: cardIn 0.5s cubic-bezier(0.4,0,0.2,1) both;
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.reg-logo {
+  display: block;
+  height: 62px;
+  width: auto;
+  margin: 0 auto 1.4rem;
+  object-fit: contain;
+}
+
+.reg-heading {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  text-align: center;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.25rem;
+}
+
+.reg-sub {
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-align: center;
+  margin-bottom: 1.8rem;
+}
+.reg-sub a { color: var(--primary); text-decoration: none; font-weight: 600; }
+.reg-sub a:hover { text-decoration: underline; }
+
+/* ── Fields ──
+   WHAT: Text inputs and the role <select> dropdown.
+   HOW:  .invalid/.valid classes are toggled by register.js's
+         client-side validation as the student types, giving
+         immediate visual feedback before the form is even submitted. */
+.reg-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 1rem; }
+
+.reg-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.reg-input,
+.reg-select {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.9rem;
+  padding: 0.65rem 0.95rem;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: rgba(250,247,242,0.7);
+  color: var(--text);
+  outline: none;
+  transition: 0.25s ease;
+  width: 100%;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+.reg-input:focus, .reg-select:focus {
+  border-color: var(--primary);
+  background: rgba(255,255,255,0.9);
+  box-shadow: 0 0 0 3px rgba(224,123,42,0.15);
+}
+.reg-input.invalid { border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220,38,38,0.12); }
+.reg-input.valid   { border-color: #16a34a; }
+.reg-input::placeholder { color: var(--light); }
+
+/* Inline error tip
+   WHAT: A small red tooltip-style message shown directly under a
+   field — toggled visible (.show) by register.js's client-side
+   validation, independent from Django's own server-side
+   .errorlist below it. */
+.reg-error-tip {
+  display: none;
+  font-size: 0.75rem;
+  color: #dc2626;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  border-radius: 7px;
+  padding: 4px 10px;
+  margin-top: 3px;
+  animation: tipIn 0.15s ease;
+}
+@keyframes tipIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.reg-error-tip.show { display: block; }
+
+/* Server-side errors
+   WHAT: Styles Django's own {{ field.errors }} output (rendered
+   as <ul class="errorlist">), shown separately from and below the
+   client-side .reg-error-tip above. */
+.errorlist { list-style: none; padding: 0; margin: 0; }
+.errorlist li {
+  font-size: 0.75rem;
+  color: #dc2626;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  border-radius: 7px;
+  padding: 4px 10px;
+  margin-top: 3px;
+}
+
+/* Password strength
+   HOW: pwBar's width and colour are both set inline by
+   register.js as the student types, based on a calculated
+   strength score — this CSS only defines the bar's resting
+   appearance and transition. */
+.pw-strength-wrap {
+  height: 4px; border-radius: 2px; background: var(--border);
+  margin-top: 5px; overflow: hidden;
+}
+.pw-strength-bar {
+  height: 100%; width: 0; border-radius: 2px;
+  transition: width 0.3s ease, background 0.3s ease;
+}
+.pw-strength-text { font-size: 0.68rem; margin-top: 3px; color: var(--muted); }
+
+/* Submit */
+.reg-btn {
+  width: 100%;
+  padding: 0.82rem;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 11px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s ease;
+  box-shadow: 0 4px 20px rgba(224,123,42,0.35);
+  margin-top: 0.4rem;
+}
+.reg-btn:hover { background: var(--primary-dk); transform: translateY(-1px); }
+
+/* Password toggle eye
+   WHAT: The 👁 / 🙈 button inside each password field that
+   switches it between hidden and visible text — click behaviour
+   lives in register.js. */
+.pw-wrap { position: relative; }
+.pw-wrap .reg-input { padding-right: 2.8rem; }
+.pw-eye {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer; color: var(--light);
+  font-size: 0.95rem; padding: 2px;
+}
+.pw-eye:hover { color: var(--muted); }
+
+/* =============================================
+   RESPONSIVE BREAKPOINTS
+
+   WHAT: Layout adjustments at three screen widths.
+   NOTE: register.css originally had NO responsive rules at all —
+         this entire block was added so the signup card resizes
+         sensibly down to small phones, matching the responsive
+         treatment every other app in the project already has.
+   HOW:  768px — card/logo/heading shrink slightly, page padding
+                 reduces
+         480px — further size reductions; First/Last Name switch
+                 from side-by-side to stacked
+         360px — final size reductions for very small phones
+   ============================================= */
+
+@media (max-width: 768px) {
+  .reg-body { padding: 1.5rem 1rem; align-items: flex-start; }
+
+  .reg-card {
+    padding: 2rem 1.6rem;
+    border-radius: 18px;
+  }
+
+  .reg-logo { height: 52px; margin-bottom: 1.1rem; }
+  .reg-heading { font-size: 1.5rem; }
+  .reg-sub { margin-bottom: 1.4rem; }
+}
+
+@media (max-width: 480px) {
+  .reg-body { padding: 1rem 0.75rem; }
+
+  .reg-card {
+    padding: 1.6rem 1.2rem;
+    border-radius: 16px;
+  }
+
+  .reg-logo { height: 44px; margin-bottom: 0.9rem; }
+  .reg-heading { font-size: 1.3rem; }
+  .reg-sub { font-size: 0.78rem; margin-bottom: 1.2rem; }
+
+  /* First/Last name: stack instead of side-by-side
+     HOW: This targets register.html's inline
+     style="display:flex" wrapper div directly via an attribute
+     selector, since that div has no class name of its own to
+     target normally. */
+  .reg-card form > div[style*="display:flex"] {
+    flex-direction: column;
+    gap: 0 !important;
+  }
+
+  .reg-field { margin-bottom: 0.85rem; }
+  .reg-input, .reg-select { font-size: 0.85rem; padding: 0.58rem 0.85rem; }
+  .reg-label { font-size: 0.68rem; }
+
+  .reg-btn { font-size: 0.85rem; padding: 0.7rem; }
+
+  .pw-wrap .reg-input { padding-right: 2.5rem; }
+}
+
+@media (max-width: 360px) {
+  .reg-card { padding: 1.3rem 1rem; }
+  .reg-heading { font-size: 1.2rem; }
+  .reg-logo { height: 38px; }
+}

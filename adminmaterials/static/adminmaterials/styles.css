@@ -1,0 +1,1404 @@
+/* =====================================================
+  ADMINMATERIALS — Meged Academy Admin
+  adminmaterials/static/adminmaterials/styles.css
+
+  WHAT: Layout, colour, and animation for every admin
+        materials page — the list (filter bar, subject
+        accordions, material cards, bulk-delete bar), the
+        upload and edit forms, and the delete confirmation.
+  HOW:  Extends the admin layout's global design system
+        (--admin-primary, --admin-text-dark, etc.) with its
+        own supplementary variables defined in :root below,
+        prefixed --mat- to avoid collisions with other admin
+        app stylesheets.
+  ===================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap");
+
+/* =====================
+  MODULE VARIABLES
+  WHAT: Supplementary CSS variables scoped to this app —
+        glow colours, surface colours, border, fonts, radii,
+        and a six-colour accent palette for the subject group
+        left-border stripes (cycled via nth-child below).
+  ===================== */
+:root {
+  --mat-glow: rgba(30, 99, 233, 0.15);
+  --mat-glow-strong: rgba(30, 99, 233, 0.32);
+  --mat-border: rgba(30, 99, 233, 0.13);
+  --mat-surface: #ffffff;
+  --mat-surface-alt: #f8faff;
+  --mat-grid-line: rgba(30, 99, 233, 0.055);
+  --mat-font-display: "Syne", sans-serif;
+  --mat-font-body: "DM Sans", sans-serif;
+  --mat-radius: 14px;
+  --mat-radius-lg: 18px;
+  --mat-transition: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Subject accent palette */
+  --mat-accent-0: #1e63e9;
+  --mat-accent-1: #7c3aed;
+  --mat-accent-2: #0891b2;
+  --mat-accent-3: #059669;
+  --mat-accent-4: #d97706;
+  --mat-accent-5: #db2777;
+}
+
+/* =====================
+  PAGE SCAFFOLD
+  WHAT: The outer .mat-page wrapper and its dot-grid decorative
+        background (radial-gradient repeating pattern, drawn via
+        ::before so it never interferes with clicks on the content
+        above it). The overflow:hidden + position:absolute fix at
+        the bottom of this file keeps the dot grid contained within
+        .mat-page rather than bleeding across the whole viewport.
+  ===================== */
+.mat-page {
+  font-family: var(--mat-font-body);
+  position: relative;
+  min-height: 100vh;
+}
+
+/* Dot-grid background for .mat-page */
+.mat-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(
+    circle,
+    rgba(30, 99, 233, 0.08) 1px,
+    transparent 1px
+  );
+  background-size: 28px 28px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* =====================
+  PAGE HEADER
+  WHAT: Title block (eyebrow label + heading + subtitle) and
+        the "Upload Material" button, side by side.
+  ===================== */
+.mat-page-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 1.8rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid var(--mat-border);
+}
+
+.mat-page-header::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 80px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--admin-primary), transparent);
+}
+
+.mat-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mat-eyebrow {
+  font-family: var(--mat-font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--admin-primary);
+  opacity: 0.75;
+}
+
+.mat-page-title {
+  font-family: var(--mat-font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--admin-text-dark);
+  line-height: 1.1;
+  margin: 0;
+  letter-spacing: -0.03em;
+}
+
+.mat-subtitle {
+  font-size: 0.83rem;
+  color: var(--admin-text-muted);
+  margin-top: 3px;
+}
+
+/* =====================
+  FILTER BAR
+  WHAT: Search/subject/instructor/file-type/sort filter row.
+  ===================== */
+.mat-filter-bar {
+  position: relative;
+  z-index: 1;
+  background: var(--mat-surface);
+  border: 1px solid var(--mat-border);
+  border-radius: var(--mat-radius-lg);
+  padding: 1.1rem 1.4rem;
+  margin-bottom: 1.8rem;
+  box-shadow: 0 4px 24px var(--mat-glow);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.mat-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 160px;
+}
+
+.mat-filter-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+}
+
+/* =====================
+  BULK SELECT & FILE TYPE BADGES
+  WHAT: Styles for the bulk-delete checkbox system (card
+        checkbox, select-all row, bulk action bar) and the
+        colour-coded file type badges (PDF/Word/Excel/PPT/Other).
+  ===================== */
+
+/* Document type badge on cards */
+.mat-file-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  margin-bottom: 0.5rem;
+}
+
+.mat-type-pdf {
+  background: #fff1f2;
+  color: #be123c;
+  border-color: #fecdd3;
+}
+.mat-type-word {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+}
+.mat-type-excel {
+  background: #f0fdf4;
+  color: #166534;
+  border-color: #bbf7d0;
+}
+.mat-type-ppt {
+  background: #fff7ed;
+  color: #c2410c;
+  border-color: #fed7aa;
+}
+.mat-type-other {
+  background: #f5f3ff;
+  color: #6d28d9;
+  border-color: #ddd6fe;
+}
+
+/* Card checkbox for bulk select */
+.mat-card {
+  position: relative; /* already set in base, ensure it's here */
+}
+
+.mat-card-checkbox {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.mat-card-checkbox input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--admin-primary);
+  cursor: pointer;
+}
+
+/* Highlight selected card when checked
+   HOW: :has(.mat-bulk-cb:checked) is a CSS relational selector —
+   the whole card re-styles itself the moment its OWN checkbox
+   is checked, without scripts.js needing to add any class manually.
+   Same pattern used in quiz/styles.css's :has(input:checked). */
+.mat-card:has(.mat-bulk-cb:checked) {
+  border-color: var(--admin-primary);
+  background: rgba(30, 99, 233, 0.04);
+  box-shadow: 0 0 0 2px rgba(30, 99, 233, 0.15);
+}
+
+/* Select-all row above the grid */
+.mat-select-all-row {
+  margin-bottom: 0.6rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px dashed var(--mat-border);
+}
+
+.mat-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.78rem;
+  color: var(--admin-text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.mat-checkbox-label input {
+  accent-color: var(--admin-primary);
+}
+
+/* Bulk action bar for selected materials */
+.mat-bulk-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  padding: 0.6rem 1rem;
+  margin-bottom: 1rem;
+  animation: fadeSlideDown 0.2s ease;
+  position: relative;
+  z-index: 1;
+}
+
+.mat-bulk-count {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #1d4ed8;
+  flex: 1;
+}
+
+/* Profile photo for uploader instead of initials */
+.mat-uploader-photo {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1.5px solid var(--mat-border);
+}
+
+.mat-uploader-name {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--admin-text-dark);
+}
+
+/* Upload/edit form helpers */
+.mat-upload-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 9px;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.8rem;
+  color: #1e40af;
+  margin-bottom: 1.4rem;
+  line-height: 1.5;
+}
+
+.mat-upload-notice svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.mat-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 1.2rem;
+}
+
+.mat-form-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+}
+
+.mat-field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  border-radius: 7px;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.78rem;
+  color: #991b1b;
+  font-weight: 500;
+  margin-top: 3px;
+  line-height: 1.5;
+}
+
+.mat-field-hint {
+  font-size: 0.72rem;
+  color: var(--admin-text-muted);
+  margin-top: 2px;
+}
+
+/* Style form inputs rendered by Django inside .mat-form-field */
+.mat-form-field input[type="text"],
+.mat-form-field input[type="file"],
+.mat-form-field textarea,
+.mat-form-field select {
+  font-family: var(--mat-font-body);
+  font-size: 0.875rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: var(--mat-surface-alt);
+  color: var(--admin-text-dark);
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.mat-form-field input:focus,
+.mat-form-field textarea:focus,
+.mat-form-field select:focus {
+  border-color: var(--admin-primary);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(30, 99, 233, 0.15);
+}
+
+.mat-form-field textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+/* Instructor filter input in filter bar */
+.mat-input {
+  font-family: var(--mat-font-body);
+  font-size: 0.875rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: var(--mat-surface-alt);
+  color: var(--admin-text-dark);
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.mat-input:focus {
+  border-color: var(--admin-primary);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(30, 99, 233, 0.15);
+}
+
+.mat-input,
+.mat-select {
+  font-family: var(--mat-font-body);
+  font-size: 0.875rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: var(--mat-surface-alt);
+  color: var(--admin-text-dark);
+  transition: var(--mat-transition);
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.mat-input:focus,
+.mat-select:focus {
+  border-color: var(--admin-primary);
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--mat-glow);
+}
+
+.mat-filter-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+/* =====================
+  SUBJECT GROUPS
+  WHAT: Collapsible accordion sections, one per subject.
+  HOW:  Each group gets a coloured left-border stripe that cycles
+        through the six --mat-accent-* colours via nth-child(6n+N)
+        — so up to 6 different colours repeat across however many
+        subject groups there are, giving each one a visually
+        distinct accent without needing to set a colour per group
+        individually.
+  ===================== */
+.mat-subject-list {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.mat-subject-group {
+  border: 1px solid var(--mat-border);
+  border-radius: var(--mat-radius-lg);
+  background: var(--mat-surface);
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  animation: groupIn 0.4s ease both;
+}
+
+.mat-subject-group:nth-child(1) {
+  animation-delay: 0.05s;
+}
+.mat-subject-group:nth-child(2) {
+  animation-delay: 0.1s;
+}
+.mat-subject-group:nth-child(3) {
+  animation-delay: 0.15s;
+}
+.mat-subject-group:nth-child(4) {
+  animation-delay: 0.2s;
+}
+.mat-subject-group:nth-child(5) {
+  animation-delay: 0.25s;
+}
+
+@keyframes groupIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Subject Header (accordion trigger) */
+.mat-subject-header {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 1rem 1.4rem;
+  cursor: pointer;
+  user-select: none;
+  transition: var(--mat-transition);
+  border-bottom: 1px solid transparent;
+  position: relative;
+}
+
+.mat-subject-header:hover {
+  background: var(--mat-surface-alt);
+}
+
+/* Colored left stripe: cycles through accent palette */
+.mat-subject-group:nth-child(6n + 1) .mat-subject-header {
+  border-left: 3px solid var(--mat-accent-0);
+}
+.mat-subject-group:nth-child(6n + 2) .mat-subject-header {
+  border-left: 3px solid var(--mat-accent-1);
+}
+.mat-subject-group:nth-child(6n + 3) .mat-subject-header {
+  border-left: 3px solid var(--mat-accent-2);
+}
+.mat-subject-group:nth-child(6n + 4) .mat-subject-header {
+  border-left: 3px solid var(--mat-accent-3);
+}
+.mat-subject-group:nth-child(6n + 5) .mat-subject-header {
+  border-left: 3px solid var(--mat-accent-4);
+}
+.mat-subject-group:nth-child(6n + 0) .mat-subject-header {
+  border-left: 3px solid var(--mat-accent-5);
+}
+
+.mat-subject-header.open {
+  border-bottom-color: var(--mat-border);
+  background: var(--mat-surface-alt);
+}
+
+.mat-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--mat-surface-alt);
+  border: 1px solid var(--mat-border);
+  transition: var(--mat-transition);
+  flex-shrink: 0;
+  color: var(--admin-primary);
+}
+
+.mat-subject-header.open .mat-chevron {
+  transform: rotate(90deg);
+  background: var(--admin-primary);
+  color: white;
+  border-color: var(--admin-primary);
+}
+
+.mat-subject-name {
+  font-family: var(--mat-font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--admin-text-dark);
+  flex: 1;
+}
+
+.mat-subject-count {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--admin-text-muted);
+  background: var(--mat-surface-alt);
+  border: 1px solid var(--mat-border);
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+
+/* Subject Container (collapsible) */
+.mat-subject-container {
+  display: none;
+  padding: 1.2rem;
+  animation: fadeSlideDown 0.22s ease;
+}
+
+.mat-subject-container.open {
+  display: block;
+}
+
+@keyframes fadeSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =====================
+  MATERIAL GRID + CARDS
+  WHAT: The auto-filling card grid inside each open subject group,
+        and each individual material card's layout and hover effects.
+  ===================== */
+.mat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.mat-card {
+  background: var(--mat-surface);
+  border: 1px solid var(--mat-border);
+  border-radius: var(--mat-radius);
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  transition: var(--mat-transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.mat-card::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--admin-primary), transparent);
+  opacity: 0;
+  transition: var(--mat-transition);
+}
+
+.mat-card:hover {
+  border-color: rgba(30, 99, 233, 0.28);
+  box-shadow: 0 6px 28px var(--mat-glow);
+  transform: translateY(-3px);
+}
+
+.mat-card:hover::after {
+  opacity: 1;
+}
+
+/* File type badge on material card */
+.mat-file-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: #eef2ff;
+  color: var(--admin-primary);
+  padding: 3px 8px;
+  border-radius: 6px;
+  width: fit-content;
+}
+
+.mat-card-title {
+  font-family: var(--mat-font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--admin-text-dark);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.mat-card-desc {
+  font-size: 0.8rem;
+  color: var(--admin-text-muted);
+  line-height: 1.55;
+  flex: 1;
+}
+
+.mat-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  color: #94a3b8;
+  padding-top: 0.4rem;
+  border-top: 1px solid #f1f5f9;
+}
+
+.mat-meta-avatar {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--admin-primary), #7c3aed);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.5rem;
+  color: white;
+  font-weight: 700;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.mat-card-links {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.mat-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--admin-primary);
+  text-decoration: none;
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: #eef2ff;
+  transition: var(--mat-transition);
+}
+
+.mat-link:hover {
+  background: var(--admin-primary);
+  color: white;
+}
+
+.mat-card-actions {
+  display: flex;
+  gap: 0.4rem;
+  padding-top: 0.4rem;
+}
+
+/* =====================
+  PAGINATION (inside subject group)
+  WHAT: Previous/Next page links shown below each subject group
+        when it has more than one page of materials.
+  ===================== */
+.mat-pagination {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  justify-content: flex-end;
+  padding-top: 0.8rem;
+  border-top: 1px solid #f1f5f9;
+}
+
+.mat-page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--mat-border);
+  background: var(--mat-surface);
+  color: var(--admin-text-dark);
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: var(--mat-transition);
+}
+
+.mat-page-link:hover {
+  background: var(--admin-primary);
+  color: white;
+  border-color: var(--admin-primary);
+  box-shadow: 0 4px 12px var(--mat-glow-strong);
+}
+
+.mat-page-current {
+  font-size: 0.78rem;
+  color: var(--admin-text-muted);
+  padding: 0 6px;
+  font-weight: 500;
+}
+
+/* =====================
+  EMPTY STATE
+  WHAT: Shown when no materials match the active filters.
+  ===================== */
+.mat-empty {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 3.5rem 2rem;
+  border: 1px dashed var(--mat-border);
+  border-radius: var(--mat-radius-lg);
+  background: var(--mat-surface);
+}
+
+.mat-empty-icon {
+  font-size: 2.2rem;
+  opacity: 0.35;
+  margin-bottom: 0.6rem;
+}
+.mat-empty-text {
+  font-size: 0.875rem;
+  color: var(--admin-text-muted);
+}
+
+/* =====================
+  FORM PAGES (UPLOAD / EDIT)
+  WHAT: Shared layout for the Upload and Edit material pages —
+        a centred card with a glow, section label, and form fields
+        styled to match the admin design system.
+  ===================== */
+.mat-form-wrapper {
+  position: relative;
+  z-index: 1;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.mat-form-card {
+  background: var(--mat-surface);
+  border: 1px solid var(--mat-border);
+  border-radius: var(--mat-radius-lg);
+  padding: 2.4rem;
+  box-shadow: 0 8px 40px var(--mat-glow);
+  position: relative;
+  overflow: hidden;
+}
+
+.mat-form-card::after {
+  content: "";
+  position: absolute;
+  top: -50px;
+  right: -50px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(30, 99, 233, 0.07) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.mat-form-title {
+  font-family: var(--mat-font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--admin-text-dark);
+  margin: 0 0 0.35rem;
+  letter-spacing: -0.03em;
+}
+
+.mat-form-subtitle {
+  font-size: 0.83rem;
+  color: var(--admin-text-muted);
+  margin-bottom: 1.8rem;
+}
+
+/* Section label inside form */
+.mat-section-label {
+  font-family: var(--mat-font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--admin-primary);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mat-section-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--mat-border);
+}
+
+/* Django form.as_p overrides for .mat-form-card */
+.mat-form-card form p {
+  margin: 0 0 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mat-form-card form label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+}
+
+.mat-form-card form input[type="text"],
+.mat-form-card form input[type="email"],
+.mat-form-card form input[type="date"],
+.mat-form-card form input[type="file"],
+.mat-form-card form textarea,
+.mat-form-card form select {
+  font-family: var(--mat-font-body);
+  font-size: 0.88rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: var(--mat-surface-alt);
+  color: var(--admin-text-dark);
+  transition: var(--mat-transition);
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.mat-form-card form input[type="file"] {
+  padding: 0.45rem 0.85rem;
+  cursor: pointer;
+}
+
+.mat-form-card form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.mat-form-card form input:focus,
+.mat-form-card form textarea:focus,
+.mat-form-card form select:focus {
+  border-color: var(--admin-primary);
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--mat-glow);
+}
+
+.mat-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.6rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--mat-border);
+}
+
+.mat-cancel-link {
+  font-size: 0.85rem;
+  color: var(--admin-text-muted);
+  text-decoration: none;
+  font-weight: 500;
+  transition: var(--mat-transition);
+}
+
+.mat-cancel-link:hover {
+  color: var(--admin-text-dark);
+}
+
+/* =====================
+  DELETE PAGE
+  WHAT: The confirmation card for single-material deletion —
+        centred on screen, with a red-tinted border and a top
+        accent gradient to signal a destructive action.
+  ===================== */
+.mat-delete-wrapper {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 65vh;
+}
+
+.mat-delete-card {
+  background: var(--mat-surface);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: var(--mat-radius-lg);
+  padding: 2.4rem;
+  text-align: center;
+  max-width: 440px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(239, 68, 68, 0.07);
+  position: relative;
+  overflow: hidden;
+}
+
+.mat-delete-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--admin-danger), #f97316, transparent);
+}
+
+.mat-delete-icon {
+  width: 58px;
+  height: 58px;
+  background: #fee2e2;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  margin: 0 auto 1.2rem;
+}
+
+.mat-delete-title {
+  font-family: var(--mat-font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--admin-danger);
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.02em;
+}
+
+.mat-delete-material-name {
+  font-family: var(--mat-font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--admin-text-dark);
+  background: var(--mat-surface-alt);
+  border: 1px solid var(--mat-border);
+  border-radius: 10px;
+  padding: 0.7rem 1rem;
+  margin: 0.8rem 0 1.4rem;
+}
+
+.mat-delete-material-name small {
+  display: block;
+  font-family: var(--mat-font-body);
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--admin-text-muted);
+  margin-top: 3px;
+}
+
+.mat-delete-desc {
+  font-size: 0.85rem;
+  color: var(--admin-text-muted);
+  line-height: 1.6;
+  margin-bottom: 1.6rem;
+}
+
+.mat-delete-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+/* =====================
+  BUTTON EXTENSION
+  WHAT: .btn-glow adds a stronger drop shadow to primary action
+        buttons (Upload, Save Changes), making them stand out
+        more against the dot-grid background.
+  ===================== */
+.btn-glow {
+  box-shadow: 0 4px 16px var(--mat-glow-strong);
+}
+.btn-glow:hover {
+  box-shadow: 0 6px 24px var(--mat-glow-strong);
+}
+
+/* =====================
+  BUG FIX: dot background containment
+  WHAT: Overrides the earlier position:fixed on .mat-page::before
+        with position:absolute, and adds overflow:hidden to
+        .mat-page itself.
+  WHY:  position:fixed makes the dot grid track the VIEWPORT —
+        meaning it bleeds onto the rest of the page (header,
+        sidebar) on the shorter upload/edit/delete pages. Switching
+        to position:absolute makes it track .mat-page's own
+        bounding box only, so the dots only appear behind the
+        content area, not behind unrelated parts of the admin layout.
+  ===================== */
+.mat-page::before {
+  position: absolute;
+  z-index: 0;
+}
+
+.mat-page {
+  overflow: hidden;
+}
+
+/* Delete wrapper: always tall enough to center card */
+.mat-delete-wrapper {
+  min-height: calc(100vh - 6rem);
+  padding: 2rem 1rem;
+}
+
+/* =====================
+  RESPONSIVE — SINGLE UNIFIED SOURCE OF TRUTH
+  ===================== */
+
+/* -------- 992px: Tablet (sidebar collapses) -------- */
+@media (max-width: 992px) {
+  /* Clear hamburger button */
+  .mat-page-header {
+    padding-top: 0.5rem;
+  }
+
+  /* Filter bar: 2-col grid
+     Search (col 1-2) | Subject | Instructor | FileType | Sort | Actions */
+  .mat-filter-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+    padding: 1rem;
+  }
+
+  /* Search spans both columns */
+  .mat-filter-bar .mat-filter-group:first-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Actions row right-aligned, full width */
+  .mat-filter-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+
+  /* Card grid: 2-col on tablet */
+  .mat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Bulk bar: wrap gracefully */
+  .mat-bulk-bar {
+    flex-wrap: wrap;
+  }
+}
+
+/* -------- 768px: Large phones / tablet portrait -------- */
+@media (max-width: 768px) {
+  /* ── Page header ── */
+  .mat-page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.4rem;
+  }
+
+  /* Upload button full-width */
+  .mat-page-header > .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .mat-page-title {
+    font-size: 1.6rem;
+  }
+
+  /* ── Filter bar: single column ── */
+  .mat-filter-bar {
+    grid-template-columns: 1fr;
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+  }
+
+  .mat-filter-bar .mat-filter-group:first-child {
+    grid-column: 1;
+  }
+
+  .mat-filter-actions {
+    grid-column: 1;
+    flex-direction: row;
+    justify-content: stretch;
+  }
+
+  .mat-filter-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* ── Bulk bar ── */
+  .mat-bulk-bar {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.6rem 0.85rem;
+  }
+
+  /* ── Accordion header: tighter ── */
+  .mat-subject-header {
+    padding: 0.85rem 1rem;
+    gap: 0.6rem;
+  }
+
+  .mat-subject-name {
+    font-size: 0.88rem;
+  }
+
+  /* Count badge: hide on small screens — number visible in grid */
+  .mat-subject-count {
+    display: none;
+  }
+
+  /* ── Container padding ── */
+  .mat-subject-container {
+    padding: 0.9rem;
+  }
+
+  /* ── Card grid: single column ── */
+  .mat-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  /* ── Card: tighter padding ── */
+  .mat-card {
+    padding: 1rem;
+  }
+
+  /* Card actions: fill the row */
+  .mat-card-actions {
+    justify-content: stretch;
+  }
+  .mat-card-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* Card links: full-width too */
+  .mat-card-links {
+    width: 100%;
+  }
+  .mat-link {
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* ── Form pages ── */
+  .mat-form-wrapper {
+    max-width: 100%;
+    padding: 0 0.25rem;
+  }
+
+  .mat-form-card {
+    padding: 1.5rem 1.2rem;
+    border-radius: 14px;
+  }
+
+  .mat-form-title {
+    font-size: 1.3rem;
+  }
+  .mat-form-subtitle {
+    font-size: 0.8rem;
+  }
+
+  .mat-form-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+    padding-top: 1.1rem;
+  }
+
+  .mat-form-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .mat-cancel-link {
+    text-align: center;
+  }
+
+  /* ── Delete page ── */
+  .mat-delete-card {
+    padding: 1.8rem 1.2rem;
+    border-radius: 14px;
+  }
+
+  .mat-delete-actions {
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: stretch;
+  }
+
+  .mat-delete-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* ── Pagination inside groups ── */
+  .mat-pagination {
+    justify-content: center;
+  }
+  .mat-page-link {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* -------- 480px: Small phones -------- */
+@media (max-width: 480px) {
+  .mat-page-title {
+    font-size: 1.25rem;
+  }
+  .mat-eyebrow {
+    font-size: 0.6rem;
+  }
+
+  /* Filter bar: tighter */
+  .mat-filter-bar {
+    padding: 0.75rem;
+    gap: 0.5rem;
+    border-radius: 12px;
+  }
+
+  /* Accordion header: minimal */
+  .mat-subject-header {
+    padding: 0.75rem 0.9rem;
+  }
+  .mat-subject-name {
+    font-size: 0.82rem;
+  }
+  .mat-subject-container {
+    padding: 0.75rem;
+  }
+
+  /* Card: full width, minimal padding */
+  .mat-card {
+    padding: 0.9rem;
+    gap: 0.5rem;
+  }
+  .mat-card-title {
+    font-size: 0.88rem;
+  }
+  .mat-card-desc {
+    font-size: 0.78rem;
+  }
+  .mat-card-meta {
+    font-size: 0.68rem;
+    flex-wrap: wrap;
+  }
+
+  /* Card actions: keep as row but icon-label shortens */
+  .mat-card-actions .btn-sm {
+    font-size: 0.75rem;
+  }
+
+  /* Bulk bar: stack label + count + buttons */
+  .mat-bulk-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .mat-bulk-bar .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Select-all row: tighter */
+  .mat-select-all-row {
+    padding: 0.3rem 0;
+  }
+  .mat-checkbox-label {
+    font-size: 0.72rem;
+  }
+
+  /* Form page */
+  .mat-form-card {
+    padding: 1.2rem 0.9rem;
+  }
+  .mat-form-title {
+    font-size: 1.15rem;
+  }
+  .mat-upload-notice {
+    font-size: 0.75rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  /* Delete page */
+  .mat-delete-wrapper {
+    padding: 1rem 0.75rem;
+  }
+  .mat-delete-card {
+    padding: 1.3rem 1rem;
+  }
+  .mat-delete-title {
+    font-size: 1.15rem;
+  }
+  .mat-delete-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 1.1rem;
+  }
+  .mat-delete-material-name {
+    font-size: 0.85rem;
+    padding: 0.6rem 0.75rem;
+  }
+}
+
+/* -------- 360px: Very small phones -------- */
+@media (max-width: 360px) {
+  /* Card links: stack if they don't fit */
+  .mat-card-links {
+    flex-direction: column;
+  }
+  .mat-link {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .mat-delete-title {
+    font-size: 1.05rem;
+  }
+}

@@ -1,0 +1,132 @@
+{% extends "layout_admin.html" %}
+{% load static %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminassignments/styles.css' %}">
+{% endblock %}
+{% block content %}
+<div class="as-page">
+  <div style="margin-bottom: 1.4rem; position: relative; z-index: 1">
+    <a href="{% url 'adminassignments:assignment_submissions' submission.assignment.pk %}"
+       style="font-size:0.8rem;color:var(--admin-text-muted);text-decoration:none;display:inline-flex;align-items:center;gap:5px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      Back to Submissions
+    </a>
+  </div>
+
+  <div class="as-page-header">
+    <div class="as-title-block">
+      <span class="as-eyebrow">Grading</span>
+      <h1 class="as-page-title" style="font-size: 1.6rem">Grade Submission</h1>
+      <p class="as-subtitle">{{ submission.assignment.title }}</p>
+    </div>
+    {% if submission.grade is not None %}
+    <div class="as-current-grade">
+      <span class="as-current-grade-num">{{ submission.grade }}</span>
+      <span class="as-current-grade-denom">/100</span>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="as-submission-detail">
+    <div class="as-detail-item">
+      <div class="as-detail-item-label">Student</div>
+      <div class="as-detail-item-value" style="display: flex; align-items: center; gap: 8px">
+        {% if submission.student.profile_image %}
+        <img src="{{ submission.student.profile_image.url }}" alt="{{ submission.student.username }}" class="as-avatar as-avatar-img">
+        {% else %}
+        <span class="as-avatar">{{ submission.student.get_full_name|default:submission.student.username|slice:":2"|upper }}</span>
+        {% endif %}
+        {{ submission.student.get_full_name|default:submission.student.username }}
+      </div>
+    </div>
+    <div class="as-detail-item">
+      <div class="as-detail-item-label">Submitted</div>
+      <div class="as-detail-item-value">{{ submission.submitted_at|date:"M d, Y · H:i" }}</div>
+    </div>
+    <div class="as-detail-item">
+      <div class="as-detail-item-label">Assignment</div>
+      <div class="as-detail-item-value">{{ submission.assignment.title }}</div>
+    </div>
+    <div class="as-detail-item">
+      <div class="as-detail-item-label">Due Date</div>
+      <div class="as-detail-item-value">{{ submission.assignment.due_date|date:"M d, Y · H:i" }}</div>
+    </div>
+  </div>
+
+  {% if submission.file %}
+  <div class="as-answer-box" style="margin-bottom: 1rem">
+    <div class="as-answer-box-label">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+      </svg>
+      Submitted File
+    </div>
+    <a href="{{ submission.file.url }}" target="_blank" class="btn btn-secondary btn-sm">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+      Open File
+    </a>
+  </div>
+  {% endif %}
+
+  {% if submission.text_answer %}
+  <div class="as-answer-box">
+    <div class="as-answer-box-label">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M12 20h9"/>
+        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+      </svg>
+      Text Answer
+    </div>
+    <div class="as-answer-text">{{ submission.text_answer }}</div>
+  </div>
+  {% endif %}
+
+  <!-- Grading form posts back to this same URL — views.py
+       validates 0–100 and re-renders this page with an error
+       message on failure rather than a separate error page. -->
+  <div class="as-form-wrapper" style="max-width: 100%; margin-top: 1.4rem">
+    <div class="as-form-card">
+      <div class="as-form-section-label">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        Submit Grade
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="as-grade-field">
+          <label>Grade (0 – 100)</label>
+          <input type="number" name="grade" value="{{ submission.grade|default:'' }}"
+                 min="0" max="100" placeholder="e.g. 85" required>
+        </div>
+
+        <div class="as-grade-field">
+          <label>Feedback (optional)</label>
+          <textarea name="feedback" placeholder="Write feedback for the student…">{{ submission.feedback|default:'' }}</textarea>
+        </div>
+
+        <div class="as-form-actions">
+          <button type="submit" class="btn btn-primary btn-glow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+            Save Grade
+          </button>
+          <a href="{% url 'adminassignments:assignment_submissions' submission.assignment.pk %}" class="as-cancel-link">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,737 @@
+/* =============================================
+   ADMINPROFILE — styles.css
+   Mission Control — dark navy + blue accent
+   Syne display · DM Sans body
+   ============================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap");
+
+:root {
+  --ap-primary: #1e63e9;
+  --ap-primary-dk: #174fc4;
+  --ap-glow: rgba(30, 99, 233, 0.14);
+  --ap-glow-strong: rgba(30, 99, 233, 0.28);
+  --ap-border: rgba(30, 99, 233, 0.12);
+  --ap-surface: #ffffff;
+  --ap-surface-alt: #f8faff;
+  --ap-grid-line: rgba(30, 99, 233, 0.05);
+  --ap-font-d: "Syne", sans-serif;
+  --ap-font-b: "DM Sans", sans-serif;
+  --ap-radius: 14px;
+  --ap-radius-lg: 20px;
+  --ap-transition: 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Page scaffold ── */
+.ap-page {
+  font-family: var(--ap-font-b);
+  position: relative;
+  padding-bottom: 3rem;
+}
+
+/* ── Hero ─────────────────────────────────── */
+.ap-hero {
+  position: relative;
+  background: #1c2432; /* matches sidebar */
+  border-radius: var(--ap-radius-lg);
+  overflow: hidden;
+  padding: 2.4rem 2rem 2rem;
+  margin-bottom: 1.4rem;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
+}
+
+/* Blueprint grid overlay */
+.ap-hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(30, 99, 233, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 99, 233, 0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events: none;
+}
+
+/* Ambient glow blob */
+.ap-hero::after {
+  content: "";
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(30, 99, 233, 0.22) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.ap-hero-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 1.8rem;
+  flex-wrap: wrap;
+}
+
+/* ── Avatar ── */
+.ap-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.ap-avatar-img,
+.ap-avatar-initials {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 0 0 4px rgba(30, 99, 233, 0.25);
+}
+
+.ap-avatar-initials {
+  background: linear-gradient(135deg, var(--ap-primary), #7c3aed);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ap-font-d);
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: white;
+  text-transform: uppercase;
+}
+
+.ap-avatar-edit-btn {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ap-primary);
+  border: 2px solid #1c2432;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--ap-transition);
+}
+
+.ap-avatar-edit-btn:hover {
+  background: var(--ap-primary-dk);
+  transform: scale(1.1);
+}
+
+/* ── Hero identity ── */
+.ap-hero-identity {
+  flex: 1;
+  min-width: 200px;
+}
+
+.ap-hero-name {
+  font-family: var(--ap-font-d);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 3px;
+}
+
+.ap-hero-username {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.45);
+  margin-bottom: 0.75rem;
+  font-weight: 500;
+}
+
+.ap-hero-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ap-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: 0.03em;
+}
+
+.ap-pill-role {
+  background: rgba(30, 99, 233, 0.28);
+  border-color: rgba(30, 99, 233, 0.4);
+  color: #93c5fd;
+}
+
+/* ── Stats strip ─────────────────────────── */
+.ap-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 1.6rem;
+}
+
+.ap-stat {
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-border);
+  border-radius: var(--ap-radius);
+  padding: 1rem 1.1rem;
+  box-shadow: 0 2px 10px var(--ap-glow);
+  transition: var(--ap-transition);
+  cursor: default;
+}
+
+.ap-stat:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px var(--ap-glow);
+}
+
+.ap-stat-value {
+  font-family: var(--ap-font-d);
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--ap-primary);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  margin-bottom: 3px;
+}
+
+.ap-stat-label {
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+}
+
+/* ── Panel grid ─────────────────────────── */
+.ap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.1rem;
+}
+
+/* ── Panel ── */
+.ap-panel {
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-border);
+  border-radius: var(--ap-radius-lg);
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  transition: var(--ap-transition);
+}
+
+.ap-panel:hover {
+  box-shadow: 0 6px 24px var(--ap-glow);
+}
+
+.ap-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.3rem;
+  border-bottom: 1px solid var(--ap-border);
+  background: var(--ap-surface-alt);
+}
+
+.ap-panel-title {
+  font-family: var(--ap-font-d);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--admin-text-dark);
+}
+
+.ap-panel-toggle {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ap-primary);
+  background: none;
+  border: 1px solid var(--ap-border);
+  border-radius: 7px;
+  padding: 3px 10px;
+  cursor: pointer;
+  transition: var(--ap-transition);
+}
+
+.ap-panel-toggle:hover {
+  background: var(--ap-primary);
+  color: white;
+  border-color: var(--ap-primary);
+}
+
+.ap-panel-body {
+  padding: 1.1rem 1.3rem;
+}
+
+.ap-panel-collapsed {
+  display: none;
+}
+
+/* ── Account info rows ── */
+.ap-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.83rem;
+}
+
+.ap-info-row:last-child {
+  border-bottom: none;
+}
+
+.ap-info-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+}
+
+.ap-info-value {
+  color: var(--admin-text-dark);
+  font-weight: 500;
+  text-align: right;
+}
+
+.ap-info-locked {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ap-lock-tag {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: #94a3b8;
+  border: 1px solid #e2e8f0;
+}
+
+/* ── Form fields ── */
+.ap-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 1rem;
+}
+
+.ap-form-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+}
+
+.ap-input,
+.ap-form-field input,
+.ap-form-field textarea,
+.ap-form-field select {
+  font-family: var(--ap-font-b);
+  font-size: 0.875rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: var(--ap-surface-alt);
+  color: var(--admin-text-dark);
+  transition: var(--ap-transition);
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ap-input:focus,
+.ap-form-field input:focus,
+.ap-form-field textarea:focus,
+.ap-form-field select:focus {
+  border-color: var(--ap-primary);
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--ap-glow);
+}
+
+.ap-field-error {
+  font-size: 0.75rem;
+  color: #dc2626;
+  font-weight: 500;
+}
+
+/* ── Password visibility wrap ── */
+.ap-pw-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ap-pw-wrap input {
+  padding-right: 2.5rem;
+}
+
+.ap-pw-toggle {
+  position: absolute;
+  right: 0.7rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 0;
+  line-height: 1;
+  color: var(--admin-text-muted);
+}
+
+/* ── Password strength ── */
+.ap-pw-strength-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+}
+
+.ap-pw-strength-bar {
+  flex: 1;
+  height: 4px;
+  background: #e2e8f0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.ap-pw-strength-fill {
+  height: 100%;
+  border-radius: 4px;
+  width: 0%;
+  transition:
+    width 0.3s ease,
+    background 0.3s ease;
+}
+
+.ap-pw-strength-fill.weak {
+  background: #dc2626;
+  width: 33%;
+}
+.ap-pw-strength-fill.medium {
+  background: #f59e0b;
+  width: 66%;
+}
+.ap-pw-strength-fill.strong {
+  background: #10b981;
+  width: 100%;
+}
+
+.ap-pw-strength-text {
+  font-size: 0.7rem;
+  font-weight: 600;
+  min-width: 50px;
+  text-align: right;
+}
+
+/* ── Photo panel ── */
+.ap-file-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 9px;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.75rem;
+  color: #1e40af;
+  margin-bottom: 0.75rem;
+  line-height: 1.5;
+}
+
+.ap-drop-zone {
+  position: relative;
+  border: 2px dashed var(--ap-border);
+  border-radius: 12px;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  background: var(--ap-surface-alt);
+  cursor: pointer;
+  transition: var(--ap-transition);
+  overflow: hidden;
+}
+
+.ap-drop-zone:hover,
+.ap-drop-zone.drag-over {
+  border-color: var(--ap-primary);
+  background: #eff6ff;
+}
+
+/* Hide the raw file input but keep it clickable */
+.ap-drop-zone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.ap-drop-icon {
+  font-size: 1.6rem;
+  margin-bottom: 0.3rem;
+}
+
+.ap-drop-hint {
+  font-size: 0.8rem;
+  color: var(--admin-text-muted);
+}
+
+.ap-photo-preview {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0.6rem auto 0;
+  border: 2px solid var(--ap-border);
+  display: none;
+}
+
+.ap-photo-actions {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.ap-remove-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #dc2626;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: var(--ap-transition);
+}
+
+.ap-remove-btn:hover {
+  background: #dc2626;
+  color: white;
+  border-color: #dc2626;
+}
+
+/* =============================================
+   RESPONSIVE — SINGLE UNIFIED SOURCE OF TRUTH
+   ============================================= */
+
+/* ── 992px  Tablet (sidebar collapses) ── */
+@media (max-width: 992px) {
+  /* Clear hamburger button */
+  .ap-hero {
+    margin-top: 0.5rem;
+  }
+
+  /* Stats: 3-col fits well on tablet */
+  .ap-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* Panel grid: 2-col on tablet */
+  .ap-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ── 768px  Large phones / tablet portrait ── */
+@media (max-width: 768px) {
+  /* ── Hero ── */
+  .ap-hero {
+    padding: 1.8rem 1.4rem 1.6rem;
+  }
+
+  .ap-hero-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .ap-hero-name {
+    font-size: 1.35rem;
+  }
+  .ap-hero-username {
+    font-size: 0.78rem;
+  }
+
+  /* Pills: allow wrapping (already flex-wrap, just tighten gap) */
+  .ap-hero-pills {
+    gap: 0.3rem;
+  }
+  .ap-pill {
+    font-size: 0.65rem;
+    padding: 2px 8px;
+  }
+
+  /* ── Stats: 2×2 + 1 ── */
+  .ap-stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem;
+  }
+
+  .ap-stat-value {
+    font-size: 1.5rem;
+  }
+  .ap-stat-label {
+    font-size: 0.62rem;
+  }
+
+  /* ── Panel grid: single column ── */
+  .ap-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* ── Account info rows: allow wrapping on narrow panels ── */
+  .ap-info-row {
+    flex-wrap: wrap;
+    gap: 0.2rem;
+  }
+
+  .ap-info-value {
+    text-align: left;
+  }
+
+  /* ── Photo actions: stack ── */
+  .ap-photo-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ap-photo-actions .btn,
+  .ap-remove-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ── 480px  Small phones ── */
+@media (max-width: 480px) {
+  /* ── Hero ── */
+  .ap-hero {
+    padding: 1.4rem 1rem 1.3rem;
+    border-radius: 14px;
+  }
+  .ap-avatar-img,
+  .ap-avatar-initials {
+    width: 72px;
+    height: 72px;
+  }
+  .ap-avatar-initials {
+    font-size: 1.1rem;
+  }
+  .ap-hero-name {
+    font-size: 1.2rem;
+  }
+  .ap-hero-username {
+    font-size: 0.72rem;
+  }
+
+  /* ── Stats: still 2-col, just tighter ── */
+  .ap-stat {
+    padding: 0.75rem 0.85rem;
+  }
+  .ap-stat-value {
+    font-size: 1.3rem;
+  }
+
+  /* ── Panels ── */
+  .ap-panel-header {
+    padding: 0.85rem 1rem;
+  }
+  .ap-panel-body {
+    padding: 0.9rem 1rem;
+  }
+  .ap-panel-title {
+    font-size: 0.8rem;
+  }
+
+  /* ── Info rows ── */
+  .ap-info-row {
+    font-size: 0.78rem;
+  }
+  .ap-info-label {
+    font-size: 0.66rem;
+  }
+
+  /* ── Form fields ── */
+  .ap-form-field input,
+  .ap-form-field textarea,
+  .ap-form-field select {
+    font-size: 0.82rem;
+    padding: 0.55rem 0.75rem;
+  }
+
+  /* ── Drop zone ── */
+  .ap-drop-zone {
+    padding: 1.1rem 0.75rem;
+  }
+  .ap-drop-icon {
+    font-size: 1.3rem;
+  }
+  .ap-drop-hint {
+    font-size: 0.75rem;
+  }
+
+  /* ── Password strength meter ── */
+  .ap-pw-strength-text {
+    font-size: 0.65rem;
+    min-width: 40px;
+  }
+
+  /* ── Submit buttons inside panels ── */
+  .ap-panel-body .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ── 360px  Very small phones ── */
+@media (max-width: 360px) {
+  /* Stats: single column so values have room */
+  .ap-stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+  }
+  .ap-stat-value {
+    font-size: 1.15rem;
+  }
+
+  /* Avatar: smaller */
+  .ap-avatar-img,
+  .ap-avatar-initials {
+    width: 60px;
+    height: 60px;
+  }
+  .ap-avatar-initials {
+    font-size: 0.95rem;
+  }
+
+  /* Hero name */
+  .ap-hero-name {
+    font-size: 1.05rem;
+  }
+}

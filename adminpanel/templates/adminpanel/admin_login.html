@@ -1,0 +1,126 @@
+<!-- ===================== admin_login.html =====================
+     WHAT: Standalone login page for the admin panel ("Mission Control").
+     HOW:  Does NOT extend layout_admin.html — it is a fully self-
+           contained HTML document with its own <head> and <body> so
+           it works even before the admin session is established.
+     WHY:  Using a standalone page means the login form is never
+           wrapped in the sidebar layout that requires an authenticated
+           admin session to render correctly.
+     NOTE: meta[robots=noindex,nofollow] prevents search engines from
+           indexing or following links on this page, reducing its
+           exposure to automated scanners.
+     ============================================================ -->
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      robots meta tag
+      WHY: noindex stops search engines from listing this page in
+           results. nofollow prevents them from crawling any links on it.
+           Combined, this makes the admin login URL harder to discover
+           through web searches.
+    -->
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Admin Login · Mission Control</title>
+    <link rel="stylesheet" href="{% static 'adminpanel/admin_login.css' %}" />
+  </head>
+  <body>
+    <div class="card">
+
+      <!-- Brand block -->
+      <div class="eyebrow">// Restricted Access · Admin Only</div>
+      <div class="title">Mission <span>Control</span></div>
+      <div class="subtitle">Sign in to access the administration panel</div>
+
+      <!--
+        Status pill
+        WHAT: "System Online" indicator with a pulsing green dot.
+        WHY:  Provides a reassuring visual cue that the admin panel is
+              operational, consistent with the "Mission Control" theme.
+      -->
+      <div class="status"><span class="dot"></span>System Online</div>
+
+      <!--
+        Error banner
+        WHAT: Shown when the view passes a non-empty error string —
+              invalid credentials or non-staff account.
+        HOW:  The { if error } block means this element is not
+              rendered at all on a fresh GET request, keeping the
+              initial page clean.
+      -->
+      {% if error %}
+      <div class="error">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        {{ error }}
+      </div>
+      {% endif %}
+
+      <!--
+        Login form
+        WHAT: POSTs credentials to admin_login_view for authentication.
+        HOW:  method="POST" with {% csrf_token %} — Django rejects any
+              POST without a valid token with a 403 Forbidden response.
+              The hidden 'next' field carries the original destination
+              URL so the admin lands on the right page after signing in.
+        NOTE: autocomplete="username" / "current-password" lets the
+              browser's password manager auto-fill the fields, which is
+              both convenient and more secure than disabling autocomplete.
+              autofocus on the username field means the admin can start
+              typing immediately without clicking.
+      -->
+      <form method="POST" action="{% url 'admin_login' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next_url }}" />
+
+        <div class="field">
+          <label class="label" for="id_username">Username</label>
+          <input
+            class="input"
+            type="text"
+            id="id_username"
+            name="username"
+            placeholder="Admin username"
+            autocomplete="username"
+            autofocus
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label class="label" for="id_password">Password</label>
+          <input
+            class="input"
+            type="password"
+            id="id_password"
+            name="password"
+            placeholder="••••••••••"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn">Sign In to Admin Panel</button>
+      </form>
+
+      <!--
+        Student login link
+        WHY:  Lets an admin who accidentally landed here navigate to
+              the student-facing login page without having to edit the URL.
+      -->
+      <a href="{% url 'login' %}" class="student-link">← Student login</a>
+
+      <!-- Deterrent footer text — reinforces the restricted-access theme -->
+      <div class="footer">
+        MISSION CONTROL · ADMIN ACCESS ONLY · UNAUTHORISED ENTRY PROHIBITED
+      </div>
+
+    </div>
+  </body>
+</html>

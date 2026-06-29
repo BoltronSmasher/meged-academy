@@ -1,0 +1,45 @@
+{% extends "layout_admin.html" %}
+{% load static %}
+{% block title %}Create Announcement{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminannouncement/styles.css' %}">
+{% endblock %}
+{% block content %}
+<div class="ann-page">
+
+  <div style="margin-bottom: 1.5rem; position: relative; z-index: 1">
+    <a href="{% url 'adminannouncement:announcement_list_admin' %}"
+       style="font-size:0.8rem;color:var(--admin-text-muted);text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:0.2s ease;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      Back to Announcements
+    </a>
+  </div>
+
+  <div class="ann-form-wrapper">
+    <div class="ann-form-card">
+      <h2 class="ann-form-title">New Announcement</h2>
+      <p class="ann-form-subtitle">Compose and publish a new announcement to the platform</p>
+
+      <!-- form.as_p renders title/message/category using the
+           widgets/labels defined in forms.py — no manual field
+           markup needed here. -->
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="ann-form-actions">
+          <button type="submit" class="btn btn-primary btn-glow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+            Post Announcement
+          </button>
+          <a href="{% url 'adminannouncement:announcement_list_admin' %}" class="ann-cancel-link">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

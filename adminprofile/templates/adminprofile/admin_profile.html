@@ -1,0 +1,310 @@
+{% extends "layout_admin.html" %}
+{% load static %}
+
+{% block title %}My Profile · Mission Control{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminprofile/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="ap-page">
+
+  <!--
+    Hero
+    WHAT: Dark-navy banner showing the admin's avatar, name,
+          username, role pill, and quick-glance meta (joined,
+          email, last login).
+    HOW:  Pencil button (apAvatarEditBtn) is wired by scripts.js
+          to scroll to and open the Photo panel below, so clicking
+          the avatar is a direct shortcut to changing the photo.
+  -->
+  <div class="ap-hero">
+    <div class="ap-hero-grid" aria-hidden="true"></div>
+
+    <div class="ap-hero-inner">
+
+      <div class="ap-avatar-wrap" id="apAvatarWrap">
+        {% if request.user.profile_image %}
+          <img src="{{ request.user.profile_image.url }}"
+               alt="{{ request.user.username }}"
+               class="ap-avatar-img" id="apAvatarImg">
+        {% else %}
+          <div class="ap-avatar-initials" id="apAvatarImg">
+            {{ request.user.username|slice:":2"|upper }}
+          </div>
+        {% endif %}
+        <button class="ap-avatar-edit-btn" id="apAvatarEditBtn"
+                type="button" title="Change photo" aria-label="Change profile photo">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="ap-hero-identity">
+        <div class="ap-hero-name">
+          {{ request.user.get_full_name|default:request.user.username }}
+        </div>
+        <div class="ap-hero-username">@{{ request.user.username }}</div>
+        <div class="ap-hero-pills">
+          <span class="ap-pill ap-pill-role">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            Admin
+          </span>
+          <span class="ap-pill">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <rect x="3" y="4" width="18" height="18" rx="2"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            Joined {{ request.user.date_joined|date:"M Y" }}
+          </span>
+          {% if request.user.email %}
+          <span class="ap-pill">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+              <polyline points="22,6 12,13 2,6"/>
+            </svg>
+            {{ request.user.email }}
+          </span>
+          {% endif %}
+          {% if request.user.last_login %}
+          <span class="ap-pill">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            Last login {{ request.user.last_login|date:"M j, Y" }}
+          </span>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Stats strip — populated in views.py from each content app's
+       model, with try/except so a missing app shows 0 rather than
+       crashing the page. -->
+  <div class="ap-stats">
+    <div class="ap-stat">
+      <div class="ap-stat-value">{{ stats.assignments_posted }}</div>
+      <div class="ap-stat-label">Assignments Posted</div>
+    </div>
+    <div class="ap-stat">
+      <div class="ap-stat-value">{{ stats.materials_uploaded }}</div>
+      <div class="ap-stat-label">Materials Uploaded</div>
+    </div>
+    <div class="ap-stat">
+      <div class="ap-stat-value">{{ stats.videos_uploaded }}</div>
+      <div class="ap-stat-label">Videos Uploaded</div>
+    </div>
+    <div class="ap-stat">
+      <div class="ap-stat-value">{{ stats.announcements_posted }}</div>
+      <div class="ap-stat-label">Announcements</div>
+    </div>
+    <div class="ap-stat">
+      <div class="ap-stat-value">{{ stats.questions_answered }}</div>
+      <div class="ap-stat-label">Questions Answered</div>
+    </div>
+  </div>
+
+  <!--
+    Panel grid
+    WHAT: Four collapsible panels — Account Info (read-only),
+          Edit Profile, Profile Photo, and Change Password.
+    HOW:  Each form has a hidden action= field so the view knows
+          which form was submitted when POST arrives. Edit/Photo/
+          Password each collapse by default; scripts.js toggles
+          them open. If a form had validation errors on the last
+          POST, scripts.js auto-opens that panel so the errors
+          are immediately visible.
+  -->
+  <div class="ap-grid">
+
+    <!-- Account Info — read-only display, no form -->
+    <div class="ap-panel">
+      <div class="ap-panel-header">
+        <span class="ap-panel-title">Account Info</span>
+      </div>
+      <div class="ap-panel-body">
+        <div class="ap-info-row">
+          <span class="ap-info-label">Username</span>
+          <!-- Username is locked — shown here but excluded from
+               AdminProfileEditForm to prevent accidental changes. -->
+          <span class="ap-info-value ap-info-locked">
+            {{ request.user.username }}
+            <span class="ap-lock-tag">locked</span>
+          </span>
+        </div>
+        <div class="ap-info-row">
+          <span class="ap-info-label">Full Name</span>
+          <span class="ap-info-value">{{ request.user.get_full_name|default:"Not set" }}</span>
+        </div>
+        <div class="ap-info-row">
+          <span class="ap-info-label">Email</span>
+          <span class="ap-info-value">{{ request.user.email|default:"Not set" }}</span>
+        </div>
+        <div class="ap-info-row">
+          <span class="ap-info-label">Role</span>
+          <span class="ap-info-value">Administrator</span>
+        </div>
+        <div class="ap-info-row">
+          <span class="ap-info-label">Member Since</span>
+          <span class="ap-info-value">{{ request.user.date_joined|date:"F j, Y" }}</span>
+        </div>
+        {% if request.user.last_login %}
+        <div class="ap-info-row">
+          <span class="ap-info-label">Last Login</span>
+          <span class="ap-info-value">{{ request.user.last_login|date:"M j, Y · g:i a" }}</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Edit Profile -->
+    <div class="ap-panel">
+      <div class="ap-panel-header">
+        <span class="ap-panel-title">Edit Profile</span>
+        <button class="ap-panel-toggle" data-panel="editBody" type="button">Edit</button>
+      </div>
+      <div class="ap-panel-body ap-panel-collapsed" id="editBody">
+        <form method="POST">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="edit_profile">
+          {% for field in edit_form %}
+          <div class="ap-form-field">
+            <label class="ap-form-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+            <div class="ap-field-error">{{ field.errors.0 }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-primary" style="margin-top:0.4rem;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+            </svg>
+            Save Changes
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Profile Photo -->
+    <div class="ap-panel" id="apPhotoPanel">
+      <div class="ap-panel-header">
+        <span class="ap-panel-title">Profile Photo</span>
+        <button class="ap-panel-toggle" data-panel="photoBody" type="button">Edit</button>
+      </div>
+      <div class="ap-panel-body ap-panel-collapsed" id="photoBody">
+        <form method="POST" enctype="multipart/form-data" id="apPhotoForm">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="update_photo">
+          <!-- remove_photo=1 is set by scripts.js when the
+               "Remove photo" button is clicked, telling the view
+               to delete the existing file rather than save a new one. -->
+          <input type="hidden" name="remove_photo" value="" id="apRemoveFlag">
+
+          <div class="ap-file-notice">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            Accepted: PNG, JPG, WebP — max 2 MB
+          </div>
+
+          <!-- Hidden file input stretched over the whole drop zone
+               (same pattern as the assignment/video file zones) so
+               clicking anywhere in the zone opens the file picker. -->
+          <div class="ap-drop-zone" id="apDropZone">
+            {{ photo_form.profile_image }}
+            <div class="ap-drop-icon">🖼️</div>
+            <div class="ap-drop-hint">
+              <strong>Click to upload</strong> or drag &amp; drop
+            </div>
+            <img class="ap-photo-preview" id="apPhotoPreview" alt="Preview"
+                 style="display:none;">
+          </div>
+
+          {% if photo_form.profile_image.errors %}
+          <div class="ap-field-error" style="margin-top:0.4rem;">
+            {{ photo_form.profile_image.errors.0 }}
+          </div>
+          {% endif %}
+
+          <div class="ap-photo-actions">
+            <button type="submit" class="btn btn-primary">Save Photo</button>
+            {% if request.user.profile_image %}
+            <button type="button" class="ap-remove-btn" id="apRemovePhotoBtn">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+              </svg>
+              Remove photo
+            </button>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Change Password -->
+    <div class="ap-panel">
+      <div class="ap-panel-header">
+        <span class="ap-panel-title">Change Password</span>
+        <button class="ap-panel-toggle" data-panel="pwBody" type="button">Change</button>
+      </div>
+      <div class="ap-panel-body ap-panel-collapsed" id="pwBody">
+        <form method="POST" id="apPwForm">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="change_password">
+
+          {% for field in pw_form %}
+          <div class="ap-form-field">
+            <label class="ap-form-label">{{ field.label }}</label>
+            <!-- Password wrap adds the show/hide toggle button next
+                 to each input — scripts.js toggles input.type
+                 between 'password' and 'text' on click. -->
+            <div class="ap-pw-wrap">
+              {{ field }}
+              <button type="button" class="ap-pw-toggle" aria-label="Toggle visibility">👁</button>
+            </div>
+            {% if field.errors %}
+            <div class="ap-field-error">{{ field.errors.0 }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+
+          <!-- Strength meter — shown only while the new password
+               field has content; updated live by scripts.js. -->
+          <div class="ap-pw-strength-wrap" id="apPwStrengthWrap" style="display:none;">
+            <div class="ap-pw-strength-bar">
+              <div class="ap-pw-strength-fill" id="apPwFill"></div>
+            </div>
+            <span class="ap-pw-strength-text" id="apPwText"></span>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="margin-top:0.6rem;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            Update Password
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'adminprofile/scripts.js' %}"></script>
+{% endblock %}

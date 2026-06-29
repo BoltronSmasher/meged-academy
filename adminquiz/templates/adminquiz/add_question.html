@@ -1,0 +1,195 @@
+{% extends "layout_admin.html" %} {% load static %} {% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminquiz/styles.css' %}" />
+{% endblock %} {% block content %}
+<div class="qz-page">
+
+  <!--
+    Breadcrumb
+    WHAT: Back-link to the parent quiz's detail page.
+    WHY:  The admin arrives here from the quiz detail page, so returning
+          there (rather than the list) is the most natural next step after
+          adding a question.
+  -->
+  <div style="margin-bottom: 1.4rem; position: relative; z-index: 1">
+    <a
+      href="{% url 'adminquiz:quiz_detail_admin' quiz.id %}"
+      style="
+        font-size: 0.8rem;
+        color: var(--admin-text-muted);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      "
+    >
+      <svg
+        width="13"
+        height="13"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+      >
+        <polyline points="15 18 9 12 15 6" />
+      </svg>
+      Back to Quiz
+    </a>
+  </div>
+
+  <div class="qz-form-wrapper" style="max-width: 720px">
+    <div class="qz-form-card">
+      <h2 class="qz-form-title">Add Question</h2>
+      <p class="qz-form-subtitle">
+        New question for: <strong>{{ quiz.title }}</strong>
+      </p>
+
+      <!--
+        Combined question + choices form
+        WHAT: Saves a new Question and its answer choices in a single
+              submission.
+        HOW:  The form contains two independent Django form objects:
+                q_form   — QuestionForm (the question text)
+                formset  — AddChoiceFormSet (four choice rows)
+              The view validates both before saving either, so partial
+              data can never reach the database.
+        NOTE: The management form ({{ formset.management_form }}) is a
+              hidden Django-generated block that carries the formset's
+              row counts. It must be rendered or Django will raise a
+              ManagementForm validation error on POST.
+              scripts.js keeps TOTAL_FORMS accurate as rows are
+              added or removed dynamically.
+      -->
+      <form method="POST" id="question-form">
+        {% csrf_token %}
+
+        <!-- ── Question text section ── -->
+        <div class="qz-form-section-label">
+          <svg
+            width="11"
+            height="11"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          Question
+        </div>
+        {{ q_form.as_p }}
+
+        <!-- ── Answer choices section ── -->
+        <div class="qz-form-section-label" style="margin-top: 1.4rem">
+          <svg
+            width="11"
+            height="11"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          >
+            <polyline points="9 11 12 14 22 4" />
+            <path
+              d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"
+            />
+          </svg>
+          Answer Choices
+        </div>
+
+        {{ formset.management_form }}
+
+        <!--
+          Formset container
+          WHAT: Wraps all choice form rows so that scripts.js can locate
+                them via #formset-container and add or remove rows.
+          HOW:  Each row carries a data-index matching its formset index
+                (forloop.counter0) so removeChoiceForm() can tell new rows
+                (index >= INITIAL_FORMS) from existing DB rows.
+          NOTE: initCorrectRadios() in scripts.js converts the is_correct
+                checkbox in each row to a pill button on page load.
+        -->
+        <div id="formset-container">
+          {% for form in formset %}
+          <div class="qz-choice-form" data-index="{{ forloop.counter0 }}">
+            <div class="qz-choice-form-inner">{{ form.as_p }}</div>
+            <button
+              type="button"
+              class="btn btn-danger btn-sm qz-remove-choice"
+              onclick="removeChoiceForm(this)"
+            >
+              <svg
+                width="11"
+                height="11"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+              Remove
+            </button>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!--
+          "Add Choice" button
+          WHAT: Appends a new blank choice row to the formset without
+                submitting or reloading the page.
+          HOW:  Calls addChoiceForm() in scripts.js, which clones the
+                first choice row, re-indexes its fields, and increments
+                TOTAL_FORMS so Django counts it on submission.
+        -->
+        <button
+          type="button"
+          class="btn btn-secondary"
+          id="add-choice-btn"
+          onclick="addChoiceForm()"
+          style="margin-top: 0.6rem"
+        >
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          >
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          Add Choice
+        </button>
+
+        <div class="qz-form-actions">
+          <button type="submit" class="btn btn-primary btn-glow">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Save Question
+          </button>
+          <a
+            href="{% url 'adminquiz:quiz_detail_admin' quiz.id %}"
+            class="qz-cancel-link"
+            >Cancel</a
+          >
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_scripts %}
+<script src="{% static 'adminquiz/scripts.js' %}"></script>
+{% endblock %}

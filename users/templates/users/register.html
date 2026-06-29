@@ -1,0 +1,167 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — Meged Academy</title>
+  <link rel="icon" type="image/x-icon"  href="{% static 'images/favicon/favicon.ico' %}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon/favicon-32x32.png' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/favicon/apple-touch-icon.png' %}">
+  <link rel="stylesheet" href="{% static 'users/register.css' %}">
+</head>
+<body class="reg-body">
+
+  <!-- Animated blob background — drawn entirely by register.js -->
+  <canvas id="blobCanvas"></canvas>
+
+  <div class="reg-card">
+    <img src="{% static 'images/logo.png' %}" alt="Meged Academy" class="reg-logo"
+         id="regLogo" onerror="this.style.display='none'">
+
+    <h1 class="reg-heading">Join Meged Academy</h1>
+    <p class="reg-sub">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+
+    <!--
+      WHAT: Uses Django's {{ form }} (CustomUserCreationForm),
+            unlike login.html which builds its fields by hand —
+            every field below mirrors form.<fieldname> manually
+            rather than using {{ form.as_p }}, so each one can have
+            its own custom error-tip markup alongside Django's own
+            .errorlist output.
+      HOW:  novalidate on the <form> tag disables the BROWSER's own
+            built-in validation popups, so register.js's custom
+            client-side validation (with its styled inline error
+            tips) is what the student actually sees instead of the
+            browser's default "Please fill out this field" tooltips.
+    -->
+    <form method="POST" id="regForm" novalidate>
+      {% csrf_token %}
+
+      <!-- First Name + Last Name (side by side on larger screens,
+           stacked on small phones via register.css's 480px breakpoint) -->
+      <div style="display:flex; gap:0.75rem;">
+        <div class="reg-field" style="flex:1;">
+          <label class="reg-label" for="id_first_name">First Name</label>
+          <input type="text" name="first_name" id="id_first_name"
+                 value="{{ form.first_name.value|default:'' }}"
+                 class="reg-input{% if form.first_name.errors %} invalid{% endif %}"
+                 placeholder="First name"
+                 autocomplete="given-name" required>
+          <!-- This tip shows EITHER Django's actual error (if the
+               form was already submitted once and failed) OR a
+               generic hint, until register.js's client-side check
+               replaces it with its own message on the next attempt -->
+          <div class="reg-error-tip" id="err-first_name">
+            {% if form.first_name.errors %}{{ form.first_name.errors.0 }}{% else %}First name required.{% endif %}
+          </div>
+          {% if form.first_name.errors %}<ul class="errorlist"><li>{{ form.first_name.errors.0 }}</li></ul>{% endif %}
+        </div>
+        <div class="reg-field" style="flex:1;">
+          <label class="reg-label" for="id_last_name">Last Name</label>
+          <input type="text" name="last_name" id="id_last_name"
+                 value="{{ form.last_name.value|default:'' }}"
+                 class="reg-input{% if form.last_name.errors %} invalid{% endif %}"
+                 placeholder="Last name"
+                 autocomplete="family-name" required>
+          <div class="reg-error-tip" id="err-last_name">
+            {% if form.last_name.errors %}{{ form.last_name.errors.0 }}{% else %}Last name required.{% endif %}
+          </div>
+          {% if form.last_name.errors %}<ul class="errorlist"><li>{{ form.last_name.errors.0 }}</li></ul>{% endif %}
+        </div>
+      </div>
+
+      <!-- Username -->
+      <div class="reg-field">
+        <label class="reg-label" for="id_username">Username</label>
+        <input type="text" name="username" id="id_username"
+               value="{{ form.username.value|default:'' }}"
+               class="reg-input{% if form.username.errors %} invalid{% endif %}"
+               placeholder="Choose a username"
+               autocomplete="username" required>
+        <div class="reg-error-tip" id="err-username">
+          {% if form.username.errors %}{{ form.username.errors.0 }}{% else %}Username required (max 150 chars).{% endif %}
+        </div>
+        {% if form.username.errors %}<ul class="errorlist"><li>{{ form.username.errors.0 }}</li></ul>{% endif %}
+      </div>
+
+      <!-- Email — optional, no required attribute -->
+      <div class="reg-field">
+        <label class="reg-label" for="id_email">Email Address</label>
+        <input type="email" name="email" id="id_email"
+               value="{{ form.email.value|default:'' }}"
+               class="reg-input{% if form.email.errors %} invalid{% endif %}"
+               placeholder="you@example.com"
+               autocomplete="email">
+        <div class="reg-error-tip" id="err-email">Enter a valid email address.</div>
+        {% if form.email.errors %}<ul class="errorlist"><li>{{ form.email.errors.0 }}</li></ul>{% endif %}
+      </div>
+
+      <!--
+        Role
+        NOTE: Only rendered "if form.role" — a defensive check in
+              case this template is ever reused with a form that
+              doesn't include a role field at all. In the current
+              CustomUserCreationForm, role IS always included, so
+              this dropdown is always shown in practice.
+      -->
+      {% if form.role %}
+      <div class="reg-field">
+        <label class="reg-label" for="id_role">Role</label>
+        <select name="role" id="id_role" class="reg-select">
+          {% for val, label in form.role.field.choices %}
+            <!-- val|stringformat:"s" converts the choice value to a
+                 plain string for comparison, since form.role.value
+                 may come back as a string from POST data even
+                 though the model field itself stores it that way already -->
+            <option value="{{ val }}"
+              {% if form.role.value == val|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endif %}
+
+      <!-- Password -->
+      <div class="reg-field">
+        <label class="reg-label" for="id_password1">Password</label>
+        <div class="pw-wrap">
+          <input type="password" name="password1" id="id_password1"
+                 class="reg-input{% if form.password1.errors %} invalid{% endif %}"
+                 placeholder="Choose a strong password"
+                 autocomplete="new-password" required>
+          <button type="button" class="pw-eye" data-toggle="id_password1">👁</button>
+        </div>
+        <!-- Strength bar — filled in live by register.js as the
+             student types -->
+        <div class="pw-strength-wrap"><div class="pw-strength-bar" id="pwBar"></div></div>
+        <div class="pw-strength-text" id="pwStrengthText"></div>
+        <div class="reg-error-tip" id="err-password1">
+          {% if form.password1.errors %}{{ form.password1.errors.0 }}{% else %}Min 8 characters.{% endif %}
+        </div>
+        {% if form.password1.errors %}<ul class="errorlist"><li>{{ form.password1.errors.0 }}</li></ul>{% endif %}
+      </div>
+
+      <!-- Confirm password -->
+      <div class="reg-field">
+        <label class="reg-label" for="id_password2">Confirm Password</label>
+        <div class="pw-wrap">
+          <input type="password" name="password2" id="id_password2"
+                 class="reg-input{% if form.password2.errors %} invalid{% endif %}"
+                 placeholder="Repeat your password"
+                 autocomplete="new-password" required>
+          <button type="button" class="pw-eye" data-toggle="id_password2">👁</button>
+        </div>
+        <div class="reg-error-tip" id="err-password2">
+          {% if form.password2.errors %}{{ form.password2.errors.0 }}{% else %}Passwords must match.{% endif %}
+        </div>
+        {% if form.password2.errors %}<ul class="errorlist"><li>{{ form.password2.errors.0 }}</li></ul>{% endif %}
+      </div>
+
+      <button type="submit" class="reg-btn">Create Account</button>
+    </form>
+  </div>
+
+  <script src="{% static 'users/register.js' %}"></script>
+
+</body>
+</html>

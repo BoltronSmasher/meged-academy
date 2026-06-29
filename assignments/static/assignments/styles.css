@@ -1,0 +1,1252 @@
+/* =============================================
+   ASSIGNMENTS — Meged Academy
+   assignments/static/assignments/styles.css
+
+   WHAT: Layout, colour, and spacing for the Assignments list,
+         detail, and submit pages.
+   HOW:  Reuses the project's shared CSS variables (e.g.
+         --fe-primary) defined in the main stylesheet, the same
+         approach used in the announcements app.
+   ============================================= */
+
+/* ─────────────────────────────────────────────
+   PAGE HEADER
+   WHAT: Title block at the top of the list page.
+───────────────────────────────────────────── */
+.asgn-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin: 1.5rem 0 1.4rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--fe-border);
+  position: relative;
+}
+
+.asgn-page-header::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 60px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--fe-primary), transparent);
+}
+
+.asgn-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fe-primary);
+  margin-bottom: 4px;
+}
+
+.asgn-page-title {
+  font-family: var(--fe-font-display);
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--fe-text);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin: 0;
+}
+
+/* ─────────────────────────────────────────────
+   STATS STRIP
+   WHAT: The Total/Submitted/Pending/Overdue numbers shown at
+         the top of the list page.
+   HOW:  auto-fit with a 120px minimum lets the browser decide how
+         many stat boxes fit per row, instead of a fixed column count.
+───────────────────────────────────────────── */
+.asgn-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.7rem;
+  margin-bottom: 1.4rem;
+}
+
+.asgn-stat {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius);
+  padding: 0.85rem 1rem;
+  box-shadow: var(--fe-shadow);
+  transition: var(--fe-transition);
+}
+
+.asgn-stat:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--fe-shadow-lg);
+}
+
+.asgn-stat-value {
+  font-family: var(--fe-font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--fe-primary);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin-bottom: 3px;
+}
+
+.asgn-stat-label {
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fe-text-muted);
+}
+
+/* ─────────────────────────────────────────────
+   FILTER BAR
+   WHAT: Search/subject/instructor/sort/date filter row, plus the
+         hidden custom date range (shown only for "Custom Range",
+         toggled by scripts.js).
+───────────────────────────────────────────── */
+.asgn-filter-bar {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius-lg);
+  padding: 1.1rem 1.3rem;
+  margin-bottom: 1.4rem;
+  box-shadow: var(--fe-shadow);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.7rem;
+  animation: asgnFadeIn 0.4s ease both;
+}
+
+@keyframes asgnFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.asgn-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 130px;
+}
+
+.asgn-filter-label {
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fe-text-muted);
+}
+
+.asgn-input {
+  font-family: var(--fe-font-body);
+  font-size: 0.875rem;
+  padding: 0.52rem 0.85rem;
+  border: 1.5px solid var(--fe-border);
+  border-radius: 9px;
+  background: var(--fe-bg);
+  color: var(--fe-text);
+  outline: none;
+  transition: var(--fe-transition);
+  width: 100%;
+}
+
+.asgn-input:focus {
+  border-color: var(--fe-primary);
+  background: var(--fe-surface);
+  box-shadow: 0 0 0 3px var(--fe-glow);
+}
+
+.asgn-filter-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+.asgn-date-range-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--fe-border);
+  animation: asgnFadeIn 0.22s ease;
+}
+
+/* ─────────────────────────────────────────────
+   SUBJECT ACCORDION
+   WHAT: Each subject's collapsible group — header (with chevron
+         icon and item count) plus the body that expands/collapses.
+   HOW:  .open is toggled on both the header and body by scripts.js;
+         the chevron rotates 90° via CSS when its header has .open.
+───────────────────────────────────────────── */
+.asgn-subject-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.asgn-subject-group {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--fe-shadow);
+  animation: asgnFadeIn 0.4s ease both;
+}
+
+.asgn-subject-header {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 1rem 1.3rem;
+  cursor: pointer;
+  user-select: none;
+  transition: var(--fe-transition);
+  border-bottom: 1px solid transparent;
+}
+
+.asgn-subject-header:hover {
+  background: var(--fe-bg-alt);
+}
+.asgn-subject-header.open {
+  background: var(--fe-bg-alt);
+  border-bottom-color: var(--fe-border);
+}
+
+.asgn-chevron {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--fe-bg-alt);
+  border: 1px solid var(--fe-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fe-primary);
+  flex-shrink: 0;
+  transition: var(--fe-transition);
+}
+
+.asgn-subject-header.open .asgn-chevron {
+  background: var(--fe-primary);
+  color: white;
+  border-color: var(--fe-primary);
+  transform: rotate(90deg);
+}
+
+.asgn-subject-name {
+  font-family: var(--fe-font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--fe-text);
+  flex: 1;
+}
+
+.asgn-subject-count {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--fe-text-muted);
+  background: var(--fe-bg-alt);
+  border: 1px solid var(--fe-border);
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+
+.asgn-subject-body {
+  display: none;
+  padding: 1.1rem 1.3rem;
+  animation: asgnFadeIn 0.22s ease;
+}
+
+.asgn-subject-body.open {
+  display: block;
+}
+
+/* ─────────────────────────────────────────────
+   ASSIGNMENT CARDS GRID
+   WHAT: The grid of assignment cards inside each subject group,
+         plus card layout, hover effects, and the coloured left
+         border that signals overdue/due-soon status.
+   HOW:  The left border (::before) is invisible by default and
+         appears permanently for overdue/due-soon cards — rather
+         than only on hover — so urgent assignments are always
+         clearly flagged without needing to hover over them.
+───────────────────────────────────────────── */
+.asgn-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0.9rem;
+}
+
+.asgn-card {
+  background: var(--fe-bg);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius);
+  padding: 1.1rem;
+  transition: var(--fe-transition);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.asgn-card:hover {
+  border-color: var(--fe-border-warm);
+  box-shadow: 0 4px 16px var(--fe-glow);
+  transform: translateY(-2px);
+}
+
+.asgn-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--fe-primary);
+  opacity: 0;
+  transition: var(--fe-transition);
+}
+
+.asgn-card:hover::before {
+  opacity: 1;
+}
+.asgn-card.overdue::before {
+  background: var(--fe-danger);
+  opacity: 1;
+}
+.asgn-card.due-soon::before {
+  background: var(--fe-warning);
+  opacity: 1;
+}
+
+.asgn-card-title {
+  font-family: var(--fe-font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--fe-text);
+  text-decoration: none;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.asgn-card-title:hover {
+  color: var(--fe-primary);
+}
+
+.asgn-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.75rem;
+  color: var(--fe-text-muted);
+}
+
+.asgn-card-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.asgn-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--fe-border);
+}
+
+/* ─────────────────────────────────────────────
+   STATUS BADGES
+   WHAT: "✓ Submitted" (green) and "Pending" (red) pill badges
+         shown on each assignment card and the detail page.
+───────────────────────────────────────────── */
+.asgn-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.67rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 20px;
+}
+
+.asgn-status.submitted {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+.asgn-status.not-submitted {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+/* ─────────────────────────────────────────────
+   SHARED: BACK LINK
+   WHAT: The "← All Assignments" / "← Back to Assignment" link
+         used at the top of the detail and submit pages.
+───────────────────────────────────────────── */
+.asgn-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  color: var(--fe-text-muted);
+  text-decoration: none;
+  margin-bottom: 1.2rem;
+  transition: var(--fe-transition);
+}
+
+.asgn-back-link:hover {
+  color: var(--fe-primary);
+}
+
+/* ─────────────────────────────────────────────
+   OVERDUE BANNER
+   WHAT: The red warning bar shown at the top of a detail page
+         when the assignment deadline has passed and the student
+         has not yet submitted.
+───────────────────────────────────────────── */
+.asgn-overdue-banner {
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  border-radius: var(--fe-radius);
+  padding: 0.75rem 1.1rem;
+  margin-bottom: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: #991b1b;
+  font-weight: 600;
+}
+
+/* ─────────────────────────────────────────────
+   DETAIL PAGE CARD
+   WHAT: The centred card layout for the single-assignment view.
+   HOW:  max-width: 760px limits line length for readability.
+         .asgn-detail-banner switches from the brand gradient to
+         a red gradient when the assignment is overdue.
+───────────────────────────────────────────── */
+.asgn-detail-wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1rem 0 3rem;
+}
+
+.asgn-detail-card {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius-xl);
+  overflow: hidden;
+  box-shadow: var(--fe-shadow-lg);
+  animation: asgnFadeIn 0.4s ease both;
+}
+
+.asgn-detail-banner {
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--fe-primary),
+    var(--fe-accent),
+    transparent
+  );
+}
+
+.asgn-detail-banner.overdue {
+  background: linear-gradient(90deg, #ef4444, #f97316, transparent);
+}
+
+.asgn-detail-body {
+  padding: 2rem;
+}
+
+.asgn-detail-title {
+  font-family: var(--fe-font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--fe-text);
+  letter-spacing: -0.025em;
+  margin-bottom: 0.6rem;
+  line-height: 1.25;
+}
+
+/* ─────────────────────────────────────────────
+   META CHIPS
+   WHAT: Small pill-shaped info tags on the detail page showing
+         subject, due date, and instructor.
+   HOW:  .overdue-chip turns the due date chip red when the
+         deadline has passed.
+───────────────────────────────────────────── */
+.asgn-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.4rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--fe-border);
+}
+
+.asgn-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: var(--fe-bg-alt);
+  border: 1px solid var(--fe-border);
+  color: var(--fe-text-muted);
+}
+
+.asgn-meta-chip.overdue-chip {
+  background: #fee2e2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+/* ─────────────────────────────────────────────
+   COUNTDOWN
+   WHAT: The "Xh Ym remaining" pill on the detail page, updated
+         every minute by scripts.js.
+   HOW:  .urgent turns the pill red when under 24 hours remain,
+         applied by scripts.js at the same time it switches the
+         displayed text.
+───────────────────────────────────────────── */
+.asgn-countdown {
+  background: rgba(224, 123, 42, 0.07);
+  border: 1px solid rgba(224, 123, 42, 0.2);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--fe-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.asgn-countdown.urgent {
+  background: #fee2e2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+/* ─────────────────────────────────────────────
+   DESCRIPTION
+   WHAT: The assignment's full body text on the detail page, and
+         the "View / Download" file action buttons below it.
+───────────────────────────────────────────── */
+.asgn-desc-block {
+  font-size: 0.9rem;
+  color: var(--fe-text);
+  line-height: 1.75;
+  margin-bottom: 1.4rem;
+}
+
+.asgn-desc-block p {
+  margin-bottom: 0.8em;
+}
+
+.asgn-file-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.4rem;
+}
+
+/* ─────────────────────────────────────────────
+   SUBMISSION SECTION
+   WHAT: The box on the detail page showing the student's
+         submission status, submitted file link, text answer,
+         grade, feedback, and action buttons.
+   HOW:  .asgn-section-title::after draws the horizontal line
+         that extends from the label to the right edge of the box,
+         without needing an extra HTML element.
+───────────────────────────────────────────── */
+.asgn-section {
+  background: var(--fe-bg-alt);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius);
+  padding: 1.2rem 1.4rem;
+  margin-bottom: 1rem;
+}
+
+.asgn-section-title {
+  font-family: var(--fe-font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fe-primary);
+  margin-bottom: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.asgn-section-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--fe-border);
+}
+
+.asgn-submitted-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.asgn-submitted-date {
+  font-size: 0.75rem;
+  color: var(--fe-text-muted);
+}
+
+.asgn-submission-file {
+  margin-bottom: 0.7rem;
+}
+
+.asgn-file-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--fe-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.asgn-file-link:hover {
+  text-decoration: underline;
+}
+
+.asgn-submission-text {
+  background: var(--fe-bg);
+  border: 1px solid var(--fe-border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  font-size: 0.875rem;
+  color: var(--fe-text);
+  line-height: 1.65;
+  margin-bottom: 0.9rem;
+}
+
+/* Grade display */
+.asgn-grade-block {
+  margin-top: 0.9rem;
+}
+
+.asgn-grade-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fe-text-muted);
+  margin-bottom: 4px;
+}
+
+.asgn-grade-display {
+  font-family: var(--fe-font-display);
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: var(--fe-primary);
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.asgn-grade-denom {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--fe-text-muted);
+}
+
+.asgn-feedback {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--fe-text-muted);
+  font-style: italic;
+}
+
+.asgn-awaiting {
+  font-size: 0.8rem;
+  color: var(--fe-text-muted);
+  font-style: italic;
+  margin-top: 0.4rem;
+}
+
+/* No submission yet */
+.asgn-not-submitted-hint {
+  font-size: 0.85rem;
+  color: var(--fe-text-muted);
+  margin-bottom: 0.9rem;
+}
+
+/* Deadline passed box */
+.asgn-deadline-passed {
+  background: var(--fe-bg);
+  border: 1px dashed var(--fe-border);
+  border-radius: var(--fe-radius);
+  padding: 1.4rem;
+  text-align: center;
+}
+
+.asgn-deadline-icon {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+.asgn-deadline-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #991b1b;
+  margin-bottom: 0.3rem;
+}
+.asgn-deadline-desc {
+  font-size: 0.82rem;
+  color: var(--fe-text-muted);
+  line-height: 1.55;
+}
+
+/* ─────────────────────────────────────────────
+   SUBMIT PAGE
+   WHAT: Layout and form elements for the submission page —
+         the resubmit warning, form errors, file drop zone,
+         text answer area, and action buttons.
+   HOW:  max-width: 640px is narrower than the detail card
+         (760px) because a form doesn't need as much space and
+         looks more focused when it's not too wide.
+───────────────────────────────────────────── */
+.asgn-submit-wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 1rem 0 3rem;
+}
+
+.asgn-submit-card {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius-xl);
+  overflow: hidden;
+  box-shadow: var(--fe-shadow-lg);
+  animation: asgnFadeIn 0.4s ease both;
+}
+
+.asgn-submit-body {
+  padding: 2rem;
+}
+
+/* Divider heading inside submit form */
+.asgn-submit-divider {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fe-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 1.1rem;
+}
+
+.asgn-submit-divider::before,
+.asgn-submit-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--fe-border);
+}
+
+/* Re-submit notice */
+.asgn-resubmit-notice {
+  background: #fef9c3;
+  border: 1px solid #fef08a;
+  border-radius: 8px;
+  padding: 0.65rem 1rem;
+  font-size: 0.82rem;
+  color: #713f12;
+  margin-bottom: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* Form error */
+.asgn-form-error {
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 0.65rem 1rem;
+  font-size: 0.82rem;
+  color: #991b1b;
+  margin-bottom: 1rem;
+  font-weight: 500;
+}
+
+/* Field */
+.asgn-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 1.2rem;
+}
+
+.asgn-field-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fe-text-muted);
+}
+
+.asgn-optional {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.7rem;
+  color: var(--fe-text-light);
+}
+
+/* Textarea */
+.asgn-textarea {
+  font-family: var(--fe-font-body);
+  font-size: 0.9rem;
+  padding: 0.75rem 0.95rem;
+  border: 1.5px solid var(--fe-border);
+  border-radius: 10px;
+  background: var(--fe-bg);
+  color: var(--fe-text);
+  outline: none;
+  resize: vertical;
+  min-height: 130px;
+  transition: var(--fe-transition);
+  width: 100%;
+}
+
+.asgn-textarea:focus {
+  border-color: var(--fe-primary);
+  background: var(--fe-surface);
+  box-shadow: 0 0 0 3px var(--fe-glow);
+}
+
+.asgn-textarea::placeholder {
+  color: var(--fe-text-light);
+}
+
+/* File drop zone
+   HOW: The real <input type="file"> is invisible (opacity: 0) but
+        stretched to fill the entire drop zone (inset: 0). Clicking
+        anywhere in the zone actually clicks the hidden input.
+   WHY: This lets the drop zone use fully custom styling (icon, hint
+        text, dashed border) while still using a real, working file
+        input underneath — rather than trying to style the default
+        file input directly, which browsers restrict heavily. */
+.asgn-file-zone {
+  border: 2px dashed var(--fe-border);
+  border-radius: var(--fe-radius);
+  padding: 2rem 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--fe-transition);
+  position: relative;
+  background: var(--fe-bg);
+}
+
+.asgn-file-zone:hover,
+.asgn-file-zone.drag-over {
+  border-color: var(--fe-primary);
+  background: rgba(224, 123, 42, 0.04);
+}
+
+.asgn-file-zone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+
+.asgn-file-icon {
+  font-size: 2.2rem;
+  margin-bottom: 0.5rem;
+  opacity: 0.5;
+}
+
+.asgn-file-hint {
+  font-size: 0.82rem;
+  color: var(--fe-text-muted);
+  line-height: 1.55;
+}
+
+.asgn-file-hint strong {
+  color: var(--fe-primary);
+}
+
+#asgnFilePreview {
+  margin-top: 0.8rem;
+  font-size: 0.82rem;
+  color: var(--fe-primary);
+  font-weight: 600;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.asgn-clear-file {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--fe-danger);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: var(--fe-transition);
+}
+
+.asgn-clear-file:hover {
+  background: #fee2e2;
+}
+
+/* Submit note */
+.asgn-submit-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--fe-text-muted);
+  margin-bottom: 1.2rem;
+  padding: 0.5rem 0.8rem;
+  background: var(--fe-bg-alt);
+  border: 1px solid var(--fe-border);
+  border-radius: 8px;
+}
+
+/* Actions row */
+.asgn-submit-actions {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* =============================================
+   RESPONSIVE BREAKPOINTS
+
+   WHAT: Layout adjustments at four screen widths, from large
+         tablets down to small phones.
+   HOW:  992px  — sidebar collapses, content takes full width
+         768px  — large phones / tablet portrait
+         480px  — small phones
+         360px  — very small phones
+   WHY:  Four breakpoints (rather than just one) keeps the page
+         usable across a wider range of real device sizes, since
+         a layout that works at 768px can still be cramped at 360px.
+   ============================================= */
+
+/* ── 992px: sidebar collapses, content full width ── */
+@media (max-width: 992px) {
+  /* Filter bar: 2-col grid */
+  .asgn-filter-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+    padding: 1rem 1.1rem;
+  }
+
+  /* Search spans full width */
+  .asgn-filter-bar .asgn-filter-group:first-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Actions + date range span full width */
+  .asgn-filter-actions,
+  .asgn-date-range-row {
+    grid-column: 1 / -1;
+  }
+
+  .asgn-filter-actions {
+    justify-content: flex-end;
+  }
+
+  /* Cards: 2 columns on tablet */
+  .asgn-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Stats: let auto-fit handle it (120px min fits 4 on tablet) */
+}
+
+/* ── 768px: large phones / tablet portrait ── */
+@media (max-width: 768px) {
+  /* Page header */
+  .asgn-page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin: 1.2rem 0 1.2rem;
+  }
+
+  .asgn-page-title {
+    font-size: 1.55rem;
+  }
+
+  /* Stats: 2 columns */
+  .asgn-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Filter bar: single column */
+  .asgn-filter-bar {
+    grid-template-columns: 1fr;
+    padding: 0.9rem 1rem;
+    border-radius: 12px;
+    gap: 0.6rem;
+  }
+
+  .asgn-filter-bar .asgn-filter-group:first-child {
+    grid-column: 1;
+  }
+  .asgn-filter-actions {
+    grid-column: 1;
+  }
+
+  .asgn-filter-actions .btn,
+  .asgn-filter-actions a {
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* Cards: single column */
+  .asgn-cards-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Subject header padding */
+  .asgn-subject-header {
+    padding: 0.85rem 1rem;
+  }
+  .asgn-subject-body {
+    padding: 0.9rem 1rem;
+  }
+
+  /* Card footer: wrap on narrow cards */
+  .asgn-card-footer {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* Meta strip on detail page: wrap */
+  .asgn-meta-strip {
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  /* Detail + submit card body */
+  .asgn-detail-body,
+  .asgn-submit-body {
+    padding: 1.4rem 1.2rem;
+  }
+
+  .asgn-detail-title {
+    font-size: 1.35rem;
+  }
+
+  /* File actions: stack vertically */
+  .asgn-file-actions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .asgn-file-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Submit actions: stack */
+  .asgn-submit-actions {
+    flex-direction: column;
+  }
+  .asgn-submit-actions .btn,
+  .asgn-submit-actions a {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ── 480px: small phones ── */
+@media (max-width: 480px) {
+  .asgn-eyebrow {
+    font-size: 0.6rem;
+  }
+  .asgn-page-title {
+    font-size: 1.25rem;
+  }
+
+  /* Stats: tighter */
+  .asgn-stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .asgn-stat {
+    padding: 0.7rem 0.8rem;
+  }
+  .asgn-stat-value {
+    font-size: 1.25rem;
+  }
+  .asgn-stat-label {
+    font-size: 0.6rem;
+  }
+
+  /* Filter bar */
+  .asgn-filter-bar {
+    padding: 0.75rem;
+    gap: 0.5rem;
+    border-radius: 10px;
+  }
+
+  /* Cards */
+  .asgn-card {
+    padding: 0.95rem 1rem;
+  }
+  .asgn-card-title {
+    font-size: 0.85rem;
+  }
+  .asgn-card-meta {
+    font-size: 0.7rem;
+  }
+
+  /* Subject header */
+  .asgn-subject-name {
+    font-size: 0.88rem;
+  }
+  .asgn-subject-count {
+    font-size: 0.67rem;
+  }
+
+  /* Detail page */
+  .asgn-detail-body,
+  .asgn-submit-body {
+    padding: 1.1rem 1rem;
+  }
+
+  .asgn-detail-title {
+    font-size: 1.15rem;
+  }
+  .asgn-meta-chip {
+    font-size: 0.72rem;
+  }
+
+  /* Grade display */
+  .asgn-grade-display {
+    font-size: 2rem;
+  }
+
+  /* File zone: tighter padding on small screens */
+  .asgn-file-zone {
+    padding: 1.4rem 1rem;
+  }
+  .asgn-file-icon {
+    font-size: 1.8rem;
+  }
+  .asgn-file-hint {
+    font-size: 0.78rem;
+  }
+
+  /* Overdue banner */
+  .asgn-overdue-banner {
+    font-size: 0.8rem;
+    padding: 0.65rem 0.9rem;
+  }
+
+  /* Empty state */
+  /* NOTE: Only the small-screen padding/size overrides for
+     .asgn-empty-state / .asgn-empty-icon live in this file — the
+     base styles (background, border, etc.) for the "No assignments
+     found" empty state aren't defined here and may need adding,
+     or already exist in the shared project stylesheet. */
+  .asgn-empty-state {
+    padding: 2.5rem 1rem;
+  }
+  .asgn-empty-icon {
+    font-size: 2.2rem;
+  }
+}
+
+/* ── 360px: very small phones ── */
+@media (max-width: 360px) {
+  .asgn-page-title {
+    font-size: 1.1rem;
+  }
+
+  .asgn-stats {
+    gap: 0.4rem;
+  }
+  .asgn-stat {
+    padding: 0.65rem 0.7rem;
+  }
+  .asgn-stat-value {
+    font-size: 1.1rem;
+  }
+
+  .asgn-filter-bar {
+    padding: 0.65rem 0.75rem;
+  }
+
+  .asgn-card {
+    padding: 0.85rem 0.9rem;
+  }
+
+  /* Card footer: stack status + buttons */
+  .asgn-card-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .asgn-card-footer > div {
+    width: 100%;
+  }
+
+  .asgn-card-footer .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .asgn-subject-header {
+    padding: 0.75rem 0.85rem;
+    gap: 0.5rem;
+  }
+  .asgn-subject-body {
+    padding: 0.75rem 0.85rem;
+  }
+
+  .asgn-detail-body,
+  .asgn-submit-body {
+    padding: 0.9rem 0.85rem;
+  }
+
+  .asgn-detail-title {
+    font-size: 1rem;
+  }
+}

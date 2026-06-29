@@ -1,0 +1,1354 @@
+/* =====================================================
+  ADMINATTENDANCE — PREMIUM FUTURISTIC THEME
+  (Extends layout.css global design system)
+  ===================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap");
+
+:root {
+  --at-glow: rgba(30, 99, 233, 0.13);
+  --at-glow-strong: rgba(30, 99, 233, 0.28);
+  --at-border: rgba(30, 99, 233, 0.11);
+  --at-surface: #ffffff;
+  --at-surface-alt: #f8faff;
+  --at-font-display: "Syne", sans-serif;
+  --at-font-body: "DM Sans", sans-serif;
+  --at-radius: 12px;
+  --at-radius-lg: 18px;
+  --at-transition: 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* =====================
+  SCAFFOLD: Hex-dot background
+  ===================== */
+.at-page {
+  font-family: var(--at-font-body);
+  position: relative;
+  min-height: 100vh;
+}
+
+.at-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(
+    circle,
+    rgba(30, 99, 233, 0.07) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 22px 22px;
+  background-position:
+    0 0,
+    11px 11px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* =====================
+  PAGE HEADER
+  ===================== */
+.at-page-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 1.6rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid var(--at-border);
+}
+
+.at-page-header::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 80px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--admin-primary), transparent);
+}
+
+.at-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.at-eyebrow {
+  font-family: var(--at-font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--admin-primary);
+  opacity: 0.75;
+}
+
+.at-page-title {
+  font-family: var(--at-font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--admin-text-dark);
+  line-height: 1.1;
+  margin: 0;
+  letter-spacing: -0.03em;
+}
+
+.at-subtitle {
+  font-size: 0.83rem;
+  color: var(--admin-text-muted);
+  margin-top: 3px;
+}
+
+/* =====================
+  STATS STRIP
+  ===================== */
+.at-stats-strip {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 1.4rem;
+}
+
+.at-stat-card {
+  background: var(--at-surface);
+  border: 1px solid var(--at-border);
+  border-radius: var(--at-radius);
+  padding: 0.9rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  transition: var(--at-transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.at-stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+}
+
+.at-stat-card:nth-child(1)::before {
+  background: var(--admin-primary);
+}
+.at-stat-card:nth-child(2)::before {
+  background: var(--admin-success);
+}
+.at-stat-card:nth-child(3)::before {
+  background: var(--admin-warning);
+}
+.at-stat-card:nth-child(4)::before {
+  background: #7c3aed;
+}
+
+.at-stat-card:hover {
+  box-shadow: 0 4px 18px var(--at-glow);
+  transform: translateY(-2px);
+}
+
+.at-stat-value {
+  font-family: var(--at-font-display);
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--admin-primary);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.at-stat-card:nth-child(2) .at-stat-value {
+  color: var(--admin-success);
+}
+.at-stat-card:nth-child(3) .at-stat-value {
+  color: var(--admin-warning);
+}
+.at-stat-card:nth-child(4) .at-stat-value {
+  color: #7c3aed;
+}
+
+.at-stat-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+}
+
+/* =====================
+  FILTER BAR
+  ===================== */
+.at-filter-bar {
+  position: relative;
+  z-index: 1;
+  background: var(--at-surface);
+  border: 1px solid var(--at-border);
+  border-radius: var(--at-radius-lg);
+  padding: 1.1rem 1.4rem;
+  margin-bottom: 1.6rem;
+  box-shadow: 0 4px 24px var(--at-glow);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.at-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 140px;
+}
+
+.at-filter-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+}
+
+.at-input,
+.at-select {
+  font-family: var(--at-font-body);
+  font-size: 0.875rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: var(--at-surface-alt);
+  color: var(--admin-text-dark);
+  transition: var(--at-transition);
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.at-input:focus,
+.at-select:focus {
+  border-color: var(--admin-primary);
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--at-glow);
+}
+
+.at-filter-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+/* =====================
+  HEATMAP CALENDAR STRIP
+  ===================== */
+.at-heatmap-wrap {
+  position: relative;
+  z-index: 1;
+  background: var(--at-surface);
+  border: 1px solid var(--at-border);
+  border-radius: var(--at-radius-lg);
+  padding: 1.2rem 1.4rem;
+  margin-bottom: 1.6rem;
+  box-shadow: 0 4px 20px var(--at-glow);
+  overflow-x: auto;
+}
+
+.at-heatmap-title {
+  font-family: var(--at-font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--admin-primary);
+  margin-bottom: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.at-heatmap-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--at-border);
+}
+
+.at-heatmap {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+
+.at-heatmap-day {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: #e2e8f0;
+  cursor: default;
+  transition: var(--at-transition);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.at-heatmap-day:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: 120%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1f2937;
+  color: white;
+  font-size: 0.65rem;
+  padding: 3px 7px;
+  border-radius: 5px;
+  white-space: nowrap;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.at-heatmap-day[data-level="1"] {
+  background: #bfdbfe;
+}
+.at-heatmap-day[data-level="2"] {
+  background: #93c5fd;
+}
+.at-heatmap-day[data-level="3"] {
+  background: #60a5fa;
+}
+.at-heatmap-day[data-level="4"] {
+  background: #3b82f6;
+}
+.at-heatmap-day[data-level="5"] {
+  background: var(--admin-primary);
+}
+
+.at-heatmap-legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 0.6rem;
+  font-size: 0.65rem;
+  color: var(--admin-text-muted);
+}
+
+.at-heatmap-legend-box {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* =====================
+  TABLE
+  ===================== */
+.at-table-wrap {
+  position: relative;
+  z-index: 1;
+  background: var(--at-surface);
+  border: 1px solid var(--at-border);
+  border-radius: var(--at-radius-lg);
+  overflow: hidden;
+  box-shadow: 0 4px 24px var(--at-glow);
+}
+
+.at-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.at-table thead {
+  background: var(--at-surface-alt);
+  border-bottom: 1px solid var(--at-border);
+}
+
+.at-table th {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+  white-space: nowrap;
+}
+
+.at-table td {
+  padding: 0.8rem 1rem;
+  border-top: 1px solid #f1f5f9;
+  color: var(--admin-text-dark);
+  vertical-align: middle;
+}
+
+.at-table tbody tr {
+  transition: var(--at-transition);
+}
+.at-table tbody tr:hover {
+  background: #f8faff;
+}
+
+.at-student-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.at-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--admin-primary), #7c3aed);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.55rem;
+  color: white;
+  font-weight: 700;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.at-student-name {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--admin-text-dark);
+}
+
+.at-student-handle {
+  font-size: 0.72rem;
+  color: var(--admin-text-muted);
+}
+
+/* Day-of-week badge */
+.at-day-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #eef2ff;
+  color: var(--admin-primary);
+  border: 1px solid rgba(30, 99, 233, 0.14);
+  margin-left: 6px;
+}
+
+/* =====================
+  EMPTY STATE
+  ===================== */
+.at-empty {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 3.5rem 2rem;
+  border: 1px dashed var(--at-border);
+  border-radius: var(--at-radius-lg);
+  background: var(--at-surface);
+}
+
+.at-empty-icon {
+  font-size: 2.2rem;
+  opacity: 0.35;
+  margin-bottom: 0.6rem;
+}
+.at-empty-text {
+  font-size: 0.875rem;
+  color: var(--admin-text-muted);
+}
+
+/* =====================
+  PAGINATION
+  ===================== */
+.at-pagination {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 1.4rem;
+  flex-wrap: wrap;
+}
+
+.at-page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 9px;
+  border: 1px solid var(--at-border);
+  background: var(--at-surface);
+  color: var(--admin-text-dark);
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: var(--at-transition);
+}
+
+.at-page-link:hover {
+  background: var(--admin-primary);
+  color: white;
+  border-color: var(--admin-primary);
+  box-shadow: 0 4px 12px var(--at-glow-strong);
+}
+
+.at-page-link.active {
+  background: var(--admin-primary);
+  color: white;
+  border-color: var(--admin-primary);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.at-page-link.disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* =====================
+  DELETE PAGE
+  ===================== */
+.at-delete-wrapper {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 65vh;
+}
+
+.at-delete-card {
+  background: var(--at-surface);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: var(--at-radius-lg);
+  padding: 2.4rem;
+  text-align: center;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(239, 68, 68, 0.07);
+  position: relative;
+  overflow: hidden;
+}
+
+.at-delete-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--admin-danger), #f97316, transparent);
+}
+
+.at-delete-icon {
+  width: 58px;
+  height: 58px;
+  background: #fee2e2;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  margin: 0 auto 1.2rem;
+}
+
+.at-delete-title {
+  font-family: var(--at-font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--admin-danger);
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.02em;
+}
+
+.at-delete-target {
+  font-family: var(--at-font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--admin-text-dark);
+  background: var(--at-surface-alt);
+  border: 1px solid var(--at-border);
+  border-radius: 10px;
+  padding: 0.7rem 1rem;
+  margin: 0.8rem 0 1.5rem;
+  text-align: left;
+}
+
+.at-delete-target small {
+  display: block;
+  font-family: var(--at-font-body);
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--admin-text-muted);
+  margin-top: 3px;
+}
+
+.at-delete-desc {
+  font-size: 0.84rem;
+  color: var(--admin-text-muted);
+  line-height: 1.6;
+  margin-bottom: 1.6rem;
+}
+
+.at-delete-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+/* =====================
+  FLASH MESSAGES
+  ===================== */
+.at-message {
+  position: relative;
+  z-index: 1;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: atFadeIn 0.3s ease;
+}
+
+@keyframes atFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.at-message.success {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+.at-message.error {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+/* =====================
+  BUTTON EXTENSION
+  ===================== */
+.btn-glow {
+  box-shadow: 0 4px 16px var(--at-glow-strong);
+}
+.btn-glow:hover {
+  box-shadow: 0 6px 24px var(--at-glow-strong);
+}
+
+/* =====================
+  BUG FIX: dot background tracks page, not viewport (prevents bleed on delete page)
+  ===================== */
+.at-page::before {
+  position: absolute;
+  z-index: 0;
+}
+
+.at-page {
+  overflow: hidden;
+}
+
+/* Delete wrapper: always tall enough to center card even on short viewports */
+.at-delete-wrapper {
+  min-height: calc(100vh - 6rem);
+  padding: 2rem 1rem;
+}
+
+/* =====================
+  RESPONSIVE — SINGLE UNIFIED SOURCE OF TRUTH
+  ===================== */
+
+/* -------- 992px: Tablet (sidebar collapses) -------- */
+@media (max-width: 992px) {
+  /* Push content clear of hamburger button */
+  .at-page-header {
+    padding-top: 0.5rem;
+  }
+
+  /* Filter bar: 2-col grid */
+  .at-filter-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+    padding: 1rem;
+  }
+
+  /* Search spans full width */
+  .at-filter-bar .at-filter-group:first-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Actions span full width, right-aligned */
+  .at-filter-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+
+  /* Stats: 4-col still fits on tablet, auto-fit handles it */
+
+  /* Bulk bar: allow wrap */
+  .at-bulk-bar {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .at-bulk-count {
+    margin-left: 0;
+  }
+
+  /* Group header badges: hide Absent badge on tablet to reduce
+     crowding — user can open the group to see details */
+  .at-badge-absent {
+    display: none;
+  }
+}
+
+/* -------- 768px: Large phones / tablet portrait -------- */
+@media (max-width: 768px) {
+  /* ── Page header ── */
+  .at-page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.8rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .at-page-title {
+    font-size: 1.6rem;
+  }
+  .at-subtitle {
+    font-size: 0.78rem;
+  }
+
+  /* ── Stats strip: 2×2 ── */
+  .at-stats-strip {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem;
+  }
+  .at-stat-value {
+    font-size: 1.35rem;
+  }
+
+  /* ── Heatmap: allow horizontal scroll ── */
+  .at-heatmap-wrap {
+    padding: 1rem;
+  }
+  .at-heatmap {
+    flex-wrap: nowrap;
+  }
+
+  /* ── Filter bar: single column ── */
+  .at-filter-bar {
+    grid-template-columns: 1fr;
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+  }
+
+  .at-filter-bar .at-filter-group:first-child {
+    grid-column: 1;
+  }
+
+  .at-filter-actions {
+    grid-column: 1;
+    flex-direction: row;
+    justify-content: stretch;
+  }
+
+  .at-filter-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* ── Bulk bar: tighter ── */
+  .at-bulk-bar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 0.65rem 0.9rem;
+    gap: 0.4rem;
+  }
+
+  .at-bulk-count {
+    margin-left: auto;
+  }
+
+  .at-bulk-delete-btn {
+    width: 100%;
+    justify-content: center;
+    margin-top: 0.2rem;
+  }
+
+  /* ── Group header: tighter padding, badges wrap ── */
+  .at-group-header {
+    padding: 0.85rem 1rem;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  /* Show both badges again (previously hidden at 992) */
+  .at-badge-absent {
+    display: inline-flex;
+  }
+
+  /* Badges sit on their own row under the date */
+  .at-group-badges {
+    width: 100%;
+    padding-left: calc(22px + 0.6rem); /* indent past chevron */
+  }
+
+  /* ── Table: horizontal scroll inside accordion body ── */
+  .at-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Hide Username column (col 4) to save width on 768px */
+  .at-table .at-th-username,
+  .at-table td.at-student-handle {
+    display: none;
+  }
+
+  .at-table {
+    font-size: 0.82rem;
+  }
+
+  .at-table th,
+  .at-table td {
+    padding: 0.65rem 0.75rem;
+  }
+
+  /* Student name: allow wrap */
+  .at-student-name {
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  /* ── Pagination ── */
+  .at-page-link {
+    min-width: 30px;
+    height: 30px;
+    font-size: 0.75rem;
+  }
+
+  /* ── Delete page ── */
+  .at-delete-card {
+    padding: 1.8rem 1.2rem;
+    border-radius: 14px;
+  }
+  .at-delete-actions {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .at-delete-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* -------- 480px: Small phones -------- */
+@media (max-width: 480px) {
+  .at-page-title {
+    font-size: 1.25rem;
+  }
+  .at-eyebrow {
+    font-size: 0.6rem;
+  }
+
+  /* Stats: keep 2×2, just tighter */
+  .at-stat-card {
+    padding: 0.7rem 0.75rem;
+  }
+  .at-stat-value {
+    font-size: 1.2rem;
+  }
+  .at-stat-label {
+    font-size: 0.62rem;
+  }
+
+  /* Filter bar */
+  .at-filter-bar {
+    padding: 0.75rem;
+    gap: 0.5rem;
+    border-radius: 12px;
+  }
+
+  /* Heatmap: smaller day squares on tiny phones */
+  .at-heatmap-day {
+    width: 11px;
+    height: 11px;
+  }
+
+  /* Group header: minimal padding */
+  .at-group-header {
+    padding: 0.7rem 0.85rem;
+  }
+
+  /* Group date text */
+  .at-group-date-main {
+    font-size: 0.82rem;
+  }
+
+  /* Table columns hidden at this size:
+     Keep: avatar + name (col 3), Status (col 5), Action (col 7)
+     Hide: checkbox col (col 1), # col (col 2), username (col 4), Time Marked (col 6) */
+  .at-table .at-th-check,
+  .at-table td.at-td-check,
+  .at-table .at-th-num,
+  .at-table td.at-row-num,
+  .at-table .at-th-username,
+  .at-table td.at-student-handle,
+  .at-table th:nth-child(6),
+  .at-table td.at-time-cell {
+    display: none;
+  }
+
+  .at-table {
+    font-size: 0.78rem;
+  }
+
+  .at-table th,
+  .at-table td {
+    padding: 0.55rem 0.5rem;
+  }
+
+  /* Avatar: slightly smaller */
+  .at-avatar {
+    width: 24px;
+    height: 24px;
+    font-size: 0.5rem;
+  }
+
+  /* Bulk bar: hide count label, just show delete btn */
+  .at-bulk-bar {
+    padding: 0.5rem 0.75rem;
+  }
+
+  /* Delete page */
+  .at-delete-wrapper {
+    padding: 1rem 0.75rem;
+  }
+  .at-delete-card {
+    padding: 1.3rem 1rem;
+  }
+  .at-delete-title {
+    font-size: 1.15rem;
+  }
+  .at-delete-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 1.1rem;
+  }
+
+  /* Pagination */
+  .at-pagination {
+    gap: 0.2rem;
+    margin-top: 1.2rem;
+  }
+  .at-page-link {
+    min-width: 28px;
+    height: 28px;
+    font-size: 0.7rem;
+    padding: 0 5px;
+  }
+}
+
+/* -------- 360px: Very small phones -------- */
+@media (max-width: 360px) {
+  /* Stats: single column so values have room */
+  .at-stats-strip {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+  }
+  .at-stat-value {
+    font-size: 1.1rem;
+  }
+
+  /* Group badges: stack vertically */
+  .at-group-badges {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .at-delete-target {
+    font-size: 0.82rem;
+    padding: 0.6rem 0.75rem;
+  }
+}
+/* =====================
+  REGISTER: DATE-GROUPED ACCORDION
+  ===================== */
+.at-register-groups {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.at-date-group {
+  border: 1px solid var(--at-border);
+  border-radius: var(--at-radius-lg);
+  background: var(--at-surface);
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  animation: atGroupIn 0.35s ease both;
+}
+
+@keyframes atGroupIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Cycling left-border accents for date groups */
+.at-date-group:nth-child(7n + 1) .at-group-header {
+  border-left: 3px solid #1e63e9;
+}
+.at-date-group:nth-child(7n + 2) .at-group-header {
+  border-left: 3px solid #7c3aed;
+}
+.at-date-group:nth-child(7n + 3) .at-group-header {
+  border-left: 3px solid #0891b2;
+}
+.at-date-group:nth-child(7n + 4) .at-group-header {
+  border-left: 3px solid #059669;
+}
+.at-date-group:nth-child(7n + 5) .at-group-header {
+  border-left: 3px solid #d97706;
+}
+.at-date-group:nth-child(7n + 6) .at-group-header {
+  border-left: 3px solid #db2777;
+}
+.at-date-group:nth-child(7n + 0) .at-group-header {
+  border-left: 3px solid #64748b;
+}
+
+.at-group-header {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.95rem 1.3rem;
+  cursor: pointer;
+  user-select: none;
+  transition: var(--at-transition);
+  border-bottom: 1px solid transparent;
+}
+
+.at-group-header:hover {
+  background: var(--at-surface-alt);
+}
+
+.at-group-header.open {
+  background: var(--at-surface-alt);
+  border-bottom-color: var(--at-border);
+}
+
+.at-group-chevron {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--at-surface-alt);
+  border: 1px solid var(--at-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--admin-primary);
+  transition: var(--at-transition);
+}
+
+.at-group-header.open .at-group-chevron {
+  transform: rotate(90deg);
+  background: var(--admin-primary);
+  color: white;
+  border-color: var(--admin-primary);
+}
+
+.at-group-date {
+  flex: 1;
+}
+
+.at-group-date-main {
+  font-family: var(--at-font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--admin-text-dark);
+  letter-spacing: -0.01em;
+}
+
+.at-group-badges {
+  display: flex;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+/* Present / Absent summary badges on group header */
+.at-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 3px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.at-badge-present {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.at-badge-absent {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+/* Collapsible group body */
+.at-group-body {
+  display: none;
+  animation: atFadeSlide 0.22s ease;
+}
+
+.at-group-body.open {
+  display: block;
+}
+
+@keyframes atFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =====================
+  TABLE (inside group body)
+  ===================== */
+.at-table-wrap {
+  position: relative;
+  z-index: 1;
+  background: var(--at-surface);
+  overflow-x: auto;
+}
+
+.at-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.at-table thead {
+  background: var(--at-surface-alt);
+  border-bottom: 1px solid var(--at-border);
+}
+
+.at-table th {
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+  white-space: nowrap;
+}
+
+.at-table td {
+  padding: 0.7rem 0.9rem;
+  border-top: 1px solid #f1f5f9;
+  color: var(--admin-text-dark);
+  vertical-align: middle;
+}
+
+.at-table tbody tr {
+  transition: var(--at-transition);
+}
+
+/* Row tinting for present/absent */
+.at-row-present:hover {
+  background: #f0fdf4;
+}
+.at-row-absent {
+  background: #fffbfb;
+}
+.at-row-absent:hover {
+  background: #fff1f2;
+}
+
+.at-row-num {
+  font-size: 0.72rem;
+  color: var(--admin-text-muted);
+  font-weight: 600;
+  width: 28px;
+}
+
+.at-time-cell {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--admin-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Status pill badges for present/absent */
+.at-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 3px 9px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.at-status-present {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.at-status-absent {
+  background: #f1f5f9;
+  color: #94a3b8;
+  border: 1px solid #e2e8f0;
+}
+
+/* =====================
+  BULK ACTION BAR
+  ===================== */
+.at-bulk-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--at-surface);
+  border: 1px solid var(--at-border);
+  border-radius: 12px;
+  padding: 0.65rem 1.2rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 2px 10px var(--at-glow);
+  flex-wrap: wrap;
+}
+
+.at-bulk-select-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--admin-text-dark);
+  cursor: pointer;
+  user-select: none;
+}
+
+.at-bulk-select-all input[type="checkbox"],
+.at-item-checkbox {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--admin-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.at-row-check-label {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.at-bulk-count {
+  font-size: 0.78rem;
+  color: var(--admin-text-muted);
+  font-weight: 500;
+  margin-left: auto;
+}
+
+.at-bulk-delete-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* =====================
+  TABLE COLUMN ALIGNMENT + DIVIDERS
+  ===================== */
+
+/* Fixed column widths for header/cell alignment */
+.at-th-check,
+.at-td-check {
+  width: 40px;
+  min-width: 40px;
+}
+.at-th-num,
+.at-row-num {
+  width: 40px;
+  min-width: 40px;
+  text-align: center;
+}
+.at-th-student,
+.at-td-student {
+  min-width: 180px;
+}
+.at-th-username {
+  min-width: 120px;
+}
+
+/* Vertical column divider for th and td */
+.at-th-divider {
+  border-left: 1px solid var(--at-border);
+}
+.at-td-divider {
+  border-left: 1px solid #f1f5f9;
+}
+
+/* Center align headings and cells */
+.at-th-center {
+  text-align: center;
+}
+.at-td-center {
+  text-align: center;
+  vertical-align: middle;
+}
+
+/* Dash placeholder for absent/no-data cells */
+.at-td-dash {
+  color: #cbd5e1;
+  font-size: 0.85rem;
+}
+
+/* Profile picture avatar styling */
+.at-avatar-img {
+  object-fit: cover;
+  background: #e2e8f0;
+  border: 1.5px solid var(--at-border);
+  /* width/height already set by .at-avatar (30x30) */
+}

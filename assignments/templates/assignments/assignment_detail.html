@@ -1,0 +1,358 @@
+{% extends "layout.html" %} {% load static %} {% block title %}{{
+assignment.title }} — Meged Academy{% endblock %} {% block extra_head %}
+<link rel="stylesheet" href="{% static 'assignments/styles.css' %}" />
+{% endblock %} {% block content %}
+<div class="asgn-detail-wrap">
+  <a href="{% url 'assignments:assignment_list' %}" class="asgn-back-link">
+    <svg
+      width="13"
+      height="13"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+    >
+      <polyline points="15 18 9 12 15 6" />
+    </svg>
+    All Assignments
+  </a>
+
+  <!-- Overdue banner — only shown if the deadline has passed AND
+       the student never submitted anything. A student who did
+       submit before the deadline doesn't need this warning. -->
+  {% if is_overdue and not submission %}
+  <div class="asgn-overdue-banner">
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" y1="8" x2="12" y2="12" />
+      <line x1="12" y1="16" x2="12.01" y2="16" />
+    </svg>
+    This assignment deadline has passed. Submissions are no longer accepted.
+  </div>
+  {% endif %}
+
+  <div class="asgn-detail-card">
+    <!-- Top banner switches to red ("overdue" class) once the
+         deadline has passed, regardless of submission status. -->
+    <div class="asgn-detail-banner {% if is_overdue %}overdue{% endif %}"></div>
+
+    <div class="asgn-detail-body">
+      <div class="asgn-detail-title">{{ assignment.title }}</div>
+
+      <!--
+        Meta strip
+        WHAT: Subject, due date, instructor, and — only while still
+              within the deadline — a live countdown.
+        NOTE: The countdown (#asgnCountdown) is only rendered when
+              NOT overdue; once overdue, the banner above already
+              communicates that, so showing a countdown of "0"
+              would be redundant.
+      -->
+      <div class="asgn-meta-strip">
+        <span class="asgn-meta-chip">
+          <svg
+            width="11"
+            height="11"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+          </svg>
+          {{ assignment.get_subject_display }}
+        </span>
+
+        {% if assignment.due_date %}
+        <span class="asgn-meta-chip {% if is_overdue %}overdue-chip{% endif %}">
+          <svg
+            width="11"
+            height="11"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          Due:&nbsp;
+          <!-- data-utc holds the raw UTC value; scripts.js rewrites
+               the visible text to the viewer's local time. -->
+          <span
+            class="utc-datetime"
+            data-utc="{{ assignment.due_date|date:'c' }}"
+          >
+            {{ assignment.due_date|date:"M j, Y H:i" }}
+          </span>
+          {% if is_overdue %}&nbsp;— <strong>Overdue</strong>{% endif %}
+        </span>
+        {% endif %} {% if assignment.posted_by %}
+        <span class="asgn-meta-chip">
+          <svg
+            width="11"
+            height="11"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          {{
+          assignment.posted_by.get_full_name|default:assignment.posted_by.username
+          }}
+        </span>
+        {% endif %} {% if not is_overdue %}
+        <!-- data-due feeds updateCountdown() in scripts.js, which
+             recalculates and updates #countdownText every minute. -->
+        <span
+          class="asgn-countdown"
+          id="asgnCountdown"
+          data-due="{{ assignment.due_date|date:'c' }}"
+        >
+          <svg
+            width="11"
+            height="11"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          <span id="countdownText">Calculating…</span>
+        </span>
+        {% endif %}
+      </div>
+
+      <!-- linebreaks turns plain newlines in the stored description
+           into proper paragraphs, so it displays the way it was
+           originally written rather than as one unbroken block. -->
+      {% if assignment.description %}
+      <div class="asgn-desc-block">{{ assignment.description|linebreaks }}</div>
+      {% endif %}
+
+      <!--
+        File actions
+        WHAT: View and Download buttons for the assignment's
+              attached file.
+        WHY:  View only appears for PDFs, since browsers can render
+              PDFs inline — Word/Excel/PowerPoint files can't be
+              displayed in a browser tab, so only Download is shown
+              for those. Both buttons appear together for PDFs.
+      -->
+      {% if assignment.file %}
+      <div class="asgn-file-actions">
+        {% with fname=assignment.file.name|lower %} {% if '.pdf' in fname %}
+        <a
+          href="{% url 'assignments:assignment_view' assignment.pk %}"
+          target="_blank"
+          class="btn btn-primary"
+        >
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          >
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          View File
+        </a>
+        {% endif %} {% endwith %}
+        <a
+          href="{% url 'assignments:assignment_download' assignment.pk %}"
+          class="btn btn-secondary"
+        >
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          >
+            <polyline points="8 17 12 21 16 17" />
+            <line x1="12" y1="12" x2="12" y2="21" />
+            <path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29" />
+          </svg>
+          Download
+        </a>
+      </div>
+      {% endif %}
+
+      <!--
+        Submission section
+        WHAT: Shows either the student's existing submission
+              (status, file, text, grade/feedback) or a prompt to
+              submit if they haven't yet.
+        HOW:  submission and can_submit are both calculated in
+              views.py (assignment_detail) — this template only
+              decides what to display based on those two values.
+      -->
+      {% if submission %}
+      <div class="asgn-section">
+        <div class="asgn-section-title">Your Submission</div>
+
+        <div class="asgn-submitted-meta">
+          <span class="asgn-status submitted">✓ Submitted</span>
+          {% if submission.submitted_at %}
+          <span class="asgn-submitted-date">
+            on
+            <span
+              class="utc-datetime"
+              data-utc="{{ submission.submitted_at|date:'c' }}"
+            >
+              {{ submission.submitted_at|date:"M j, Y H:i" }}
+            </span>
+          </span>
+          {% endif %}
+        </div>
+
+        {% if submission.file %}
+        <div class="asgn-submission-file">
+          <a
+            href="{{ submission.file.url }}"
+            target="_blank"
+            class="asgn-file-link"
+          >
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+              />
+              <polyline points="14 2 14 8 20 8" />
+            </svg>
+            Open submitted file
+          </a>
+        </div>
+        {% endif %} {% if submission.text_answer %}
+        <div class="asgn-submission-text">
+          {{ submission.text_answer|linebreaks }}
+        </div>
+        {% endif %}
+
+        <!-- Grade is None until an instructor marks it — that's how
+             the page tells "submitted, awaiting grading" apart from
+             "graded". -->
+        {% if submission.grade is not None %}
+        <div class="asgn-grade-block">
+          <div class="asgn-grade-label">Grade</div>
+          <div class="asgn-grade-display">
+            {{ submission.grade }}<span class="asgn-grade-denom">/100</span>
+          </div>
+          {% if submission.feedback %}
+          <div class="asgn-feedback">{{ submission.feedback }}</div>
+          {% endif %}
+        </div>
+        {% else %}
+        <div class="asgn-awaiting">Awaiting grading…</div>
+        {% endif %}
+
+        <!-- Edit option only shows if can_submit is True — i.e. the
+             deadline hasn't passed AND the submission hasn't been
+             graded yet (see views.py / forms.py for the full rule). -->
+        {% if can_submit %}
+        <div style="margin-top: 0.9rem">
+          <a
+            href="{% url 'assignments:assignment_submit' assignment.pk %}"
+            class="btn btn-sm btn-secondary"
+          >
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M12 20h9" />
+              <path
+                d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"
+              />
+            </svg>
+            Edit Submission
+          </a>
+        </div>
+        {% endif %}
+      </div>
+
+      {% else %}
+      <div class="asgn-section">
+        <div class="asgn-section-title">Submission</div>
+        {% if can_submit %}
+        <p class="asgn-not-submitted-hint">You haven't submitted yet.</p>
+        <a
+          href="{% url 'assignments:assignment_submit' assignment.pk %}"
+          class="btn btn-primary"
+        >
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          >
+            <line x1="22" y1="2" x2="11" y2="13" />
+            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+          </svg>
+          Submit Assignment
+        </a>
+        {% else %}
+        <div class="asgn-deadline-passed">
+          <div class="asgn-deadline-icon">⏰</div>
+          <div class="asgn-deadline-title">Deadline Passed</div>
+          <div class="asgn-deadline-desc">
+            The submission window for this assignment has closed.<br />
+            No further submissions are accepted.
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <div style="margin-top: 1.4rem">
+        <a
+          href="{% url 'assignments:assignment_list' %}"
+          class="btn btn-secondary"
+        >
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          >
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+          Back to Assignments
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_scripts %}
+<script src="{% static 'assignments/scripts.js' %}"></script>
+{% endblock %}

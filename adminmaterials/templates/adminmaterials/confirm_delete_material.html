@@ -1,0 +1,52 @@
+{% extends "layout_admin.html" %} {% load static %} {% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminmaterials/styles.css' %}" />
+{% endblock %} {% block content %}
+<div class="mat-page">
+  <div class="mat-delete-wrapper">
+    <div class="mat-delete-card">
+      <div class="mat-delete-icon">🗑️</div>
+
+      <h2 class="mat-delete-title">Delete Material</h2>
+
+      <!--
+        WHAT: A clear warning that this action permanently removes
+              the file and all download/access records linked to it.
+        WHY:  The GET request that renders this page is harmless —
+              the actual deletion only happens in delete_material_admin
+              (views.py) when the admin submits the POST form below.
+              This two-step pattern (GET = warn, POST = act) prevents
+              accidental deletion from a browser prefetch or
+              misclick on a link.
+      -->
+      <p class="mat-delete-desc">
+        This will permanently remove the file and all associated data. This
+        action <strong>cannot be undone</strong>.
+      </p>
+
+      <!-- Shows the material's title, uploader, and upload date so
+           the admin can confirm they're deleting the right file -->
+      <div class="mat-delete-material-name">
+        {{ material.title }}
+        <small>
+          {{ material.uploaded_by.username }} · {{ material.uploaded_at|date:"M j, Y" }}
+        </small>
+      </div>
+
+      <form method="POST">
+        {% csrf_token %}
+        <div class="mat-delete-actions">
+          <button type="submit" class="btn btn-danger">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2.5">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+            </svg>
+            Yes, Delete
+          </button>
+          <a href="{% url 'adminmaterials:material_list_admin' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

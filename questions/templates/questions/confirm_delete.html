@@ -1,0 +1,28 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'questions/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+<!--
+  WHAT: Confirmation step before permanently deleting a question.
+  HOW:  Visiting this page with GET only shows the warning — the
+        actual deletion only happens in delete_question (views.py)
+        when this form is submitted as a POST. This two-step
+        pattern prevents a question being deleted accidentally
+        (e.g. by a prefetch, a misclick, or a bot following links),
+        since deletion requires deliberately clicking the button below.
+-->
+<div class="form-card">
+  <h2>Delete Question</h2>
+  <p>Are you sure you want to delete: “{{ question.title }}”?</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-actions">
+      <button type="submit" class="btn danger">Yes, delete</button>
+      <a href="{% url 'question_list' %}" class="btn outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

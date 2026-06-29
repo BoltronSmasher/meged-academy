@@ -1,0 +1,242 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}Questions — Meged Academy{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'questions/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="q-page-header">
+  <div>
+    <div class="q-eyebrow">// Community Q&amp;A</div>
+    <h1 class="q-page-title">Questions</h1>
+  </div>
+  <a href="{% url 'ask_question' %}" class="btn primary">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
+    Ask a Question
+  </a>
+</div>
+
+<!-- Stats — all three values calculated in views.py, deliberately
+     unaffected by the filters below -->
+<div class="q-stats">
+  <div class="q-stat"><div class="q-stat-value">{{ total_questions }}</div><div class="q-stat-label">Total Questions</div></div>
+  <div class="q-stat"><div class="q-stat-value">{{ answered_count }}</div><div class="q-stat-label">Answered</div></div>
+  <div class="q-stat"><div class="q-stat-value">{{ my_questions_count }}</div><div class="q-stat-label">My Questions</div></div>
+</div>
+
+<!--
+  Filter bar
+  WHAT: Status (answered/unanswered), source (admin/student), and
+        date range filters.
+  HOW:  method="get" puts every selection into the URL, same
+        approach used across the rest of the project.
+-->
+<form method="get" class="q-filter-bar" id="qFilterForm">
+  <div class="q-filter-group">
+    <span class="q-filter-label">Status</span>
+    <select name="filter" class="q-input">
+      <option value="all"        {% if filter_option == 'all'        %}selected{% endif %}>All Questions</option>
+      <option value="answered"   {% if filter_option == 'answered'   %}selected{% endif %}>Answered Only</option>
+      <option value="unanswered" {% if filter_option == 'unanswered' %}selected{% endif %}>Unanswered Only</option>
+    </select>
+  </div>
+  <div class="q-filter-group">
+    <span class="q-filter-label">Source</span>
+    <select name="source" class="q-input">
+      <option value=""        {% if selected_source == ''        %}selected{% endif %}>Admin &amp; Students</option>
+      <option value="admin"   {% if selected_source == 'admin'   %}selected{% endif %}>Admin Only</option>
+      <option value="student" {% if selected_source == 'student' %}selected{% endif %}>Students Only</option>
+    </select>
+  </div>
+  <div class="q-filter-group">
+    <span class="q-filter-label">Date Range</span>
+    <select name="date_filter" class="q-input" id="qDateSelect">
+      <option value="">All Dates</option>
+      <option value="7_days"  {% if date_filter == '7_days'  %}selected{% endif %}>Last 7 Days</option>
+      <option value="30_days" {% if date_filter == '30_days' %}selected{% endif %}>Last 30 Days</option>
+      <option value="custom"  {% if date_filter == 'custom'  %}selected{% endif %}>Custom Range</option>
+    </select>
+  </div>
+  <div class="q-filter-actions">
+    <button type="submit" class="btn primary btn-sm">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      Apply
+    </button>
+    <a href="{% url 'question_list' %}" class="btn btn-sm btn-secondary">Reset</a>
+  </div>
+  <!-- Custom date range — only shown when "Custom Range" is
+       selected above, toggled instantly by scripts.js -->
+  <div id="q-date-range" class="q-date-range-row"
+       style="display:{% if date_filter == 'custom' %}flex{% else %}none{% endif %};">
+    <span class="q-filter-label">From</span>
+    <input type="date" name="date_from" value="{{ date_from }}" class="q-input" style="width:auto;">
+    <span class="q-filter-label">To</span>
+    <input type="date" name="date_to" value="{{ date_to }}" class="q-input" style="width:auto;">
+  </div>
+</form>
+
+<!--
+  Question cards
+  WHAT: One card per question — title, author/source/date meta,
+        a content preview, answer count, and edit/delete links
+        (only shown to the question's own author).
+-->
+<div class="q-list">
+  {% for question in page_obj %}
+  <div class="q-card {% if question.answers.exists %}answered{% endif %}">
+    <div class="q-card-body">
+      <div class="q-card-top">
+        <div>
+          <div class="q-title">
+            <a href="{% url 'question_detail' question.id %}">{{ question.title }}</a>
+          </div>
+          <div class="q-meta">
+            {% if question.author.profile_image %}
+              <img src="{{ question.author.profile_image.url }}" alt="{{ question.author.username }}"
+                   style="width:20px;height:20px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+            {% else %}
+              <span class="q-meta-avatar">{{ question.author.username|slice:":2"|upper }}</span>
+            {% endif %}
+            {{ question.author.username }}
+            {% if question.author.is_staff %}
+              <span class="q-source-badge admin">Admin</span>
+            {% else %}
+              <span class="q-source-badge student">Student</span>
+            {% endif %}
+            <span class="q-meta-dot"></span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            {{ question.created_at|date:"M j, Y · g:i a" }}
+          </div>
+        </div>
+        <!-- Edit/Delete links only shown to the question's author -->
+        {% if request.user == question.author %}
+        <div class="q-edit-actions">
+          <a href="{% url 'edit_question' question.id %}" class="q-small-link">Edit</a>
+          <a href="{% url 'delete_question' question.id %}" class="q-small-link danger">Delete</a>
+        </div>
+        {% endif %}
+      </div>
+      <div class="q-preview">{{ question.content|truncatewords:40 }}</div>
+    </div>
+
+    <div class="q-card-footer">
+      <span class="q-answer-count {% if question.answers.exists %}answered{% else %}unanswered{% endif %}">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        {{ question.answers.count }} answer{{ question.answers.count|pluralize }}
+      </span>
+      <div style="display:flex;gap:0.5rem;align-items:center;">
+        <button class="btn btn-sm btn-secondary q-toggle-answers"
+                data-target="q-preview-{{ question.id }}">
+          Quick View
+        </button>
+        <a href="{% url 'question_detail' question.id %}" class="btn btn-sm primary">
+          Full Discussion →
+        </a>
+      </div>
+    </div>
+
+    <!-- Quick View panel — shows LATEST 2 answers only.
+         Hidden until the "Quick View" button above is clicked
+         (handled by scripts.js, which toggles the .open class). -->
+    <div class="q-answers-preview" id="q-preview-{{ question.id }}">
+      {% if question.answers.exists %}
+        <!--
+          WHAT: Shows only the 2 most recently posted answers.
+          HOW:  Django template syntax does NOT support calling
+                .order_by() directly inside a template — that can
+                only be done in views.py. Since this Quick View
+                preview needs newest-first answers but the view
+                only passes the question itself (not a separately
+                pre-sorted answers list) for this part of the page,
+                the sorting is done here instead using two chained
+                filters: dictsortreversed:"created_at" re-sorts the
+                already-fetched answers queryset newest-first, then
+                slice:":2" keeps only the first two results.
+        -->
+        {% for answer in question.answers.all|dictsortreversed:"created_at"|slice:":2" %}
+        <div class="q-answer-item {% if answer.user.is_staff %}admin-answer{% else %}student-answer{% endif %}">
+          <div class="q-answer-author">
+            {% if answer.user.profile_image %}
+              <img src="{{ answer.user.profile_image.url }}" alt="{{ answer.user.username }}"
+                   style="width:18px;height:18px;border-radius:50%;object-fit:cover;">
+            {% else %}
+              <span class="q-meta-avatar" style="width:18px;height:18px;font-size:0.45rem;">
+                {{ answer.user.username|slice:":2"|upper }}
+              </span>
+            {% endif %}
+            {{ answer.user.username }}
+            {% if answer.user.is_staff %}<span class="admin-badge">Admin</span>{% endif %}
+          </div>
+          {{ answer.content|truncatewords:25 }}
+        </div>
+        {% endfor %}
+        <!-- "+ N more answers" link, only shown if there are more
+             than the 2 already displayed above -->
+        {% if question.answers.count > 2 %}
+        <div style="font-size:0.75rem;color:var(--fe-text-muted);text-align:center;padding:0.4rem 0;">
+          <a href="{% url 'question_detail' question.id %}" style="color:var(--fe-primary);font-weight:600;">
+            + {{ question.answers.count|add:"-2" }} more answer{{ question.answers.count|add:"-2"|pluralize }} → Full Discussion
+          </a>
+        </div>
+        {% endif %}
+      {% else %}
+        <div style="font-size:0.82rem;color:var(--fe-text-muted);text-align:center;padding:0.5rem 0;">
+          No answers yet. Be the first to answer.
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+  {% empty %}
+  <div style="text-align:center;padding:3rem;background:var(--fe-surface);
+              border:1px dashed var(--fe-border);border-radius:var(--fe-radius-lg);
+              color:var(--fe-text-muted);">
+    <div style="font-size:2.5rem;margin-bottom:.5rem;">🙋</div>
+    No questions found. Be the first to ask!
+  </div>
+  {% endfor %}
+</div>
+
+<!--
+  Pagination
+  NOTE: Same pattern issue as myattempts/my_attempts.html — these
+        page links are built manually and only carry filter,
+        source, and date_filter. date_from/date_to are NOT
+        included, so navigating to page 2 while a Custom Range
+        filter is active will silently drop the chosen dates.
+        Worth fixing with the qs_prefix pattern used in the
+        announcements/assignments/materials apps.
+-->
+{% if page_obj.has_other_pages %}
+<nav class="pagination" style="margin-top:1.4rem;">
+  {% if page_obj.has_previous %}
+    <a class="page-link" href="?filter={{ filter_option }}&source={{ selected_source }}&date_filter={{ date_filter }}&page={{ page_obj.previous_page_number }}">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+    </a>
+  {% endif %}
+  <span class="page-info">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+    <a class="page-link" href="?filter={{ filter_option }}&source={{ selected_source }}&date_filter={{ date_filter }}&page={{ page_obj.next_page_number }}">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+  {% endif %}
+</nav>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'questions/scripts.js' %}"></script>
+{% endblock %}

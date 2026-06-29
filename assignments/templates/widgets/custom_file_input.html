@@ -1,0 +1,29 @@
+{% comment %}
+  assignments/templates/widgets/custom_file_input.html
+
+  WHAT: Custom rendering for the submission form's file input,
+        used in place of Django's default ClearableFileInput template.
+  HOW:  Set as the widget's template_name in forms.py
+        (SubmissionForm.__init__). Django renders this file whenever
+        the file field is output in assignment_submit.html.
+  WHY:  Django's default ClearableFileInput shows a "Currently:
+        <filename> | Clear" line above the input whenever a file
+        was previously uploaded. That line doesn't fit the custom
+        drag-and-drop drop zone styling used on the submit page, so
+        this stripped-down version renders the raw <input> only.
+  NOTE: The "Currently: View uploaded file" block below is kept so
+        the existing-file link still works if widget.is_initial is
+        ever True, but it's hidden via CSS in assignment_submit.html
+        (.asgn-file-zone .clearablefileinput a { display: none }) —
+        the existing submitted file is instead shown separately on
+        the assignment_detail page.
+{% endcomment %}
+<input type="file" name="{{ widget.name }}" class="{{ widget.attrs.class|default:'form-control' }}"{% include "django/forms/widgets/attrs.html" %}>
+
+{% if widget.is_initial %}
+  <br>
+  <small>
+    Currently:
+    <a href="{{ widget.value.url }}" target="_blank">View uploaded file</a>
+  </small>
+{% endif %}

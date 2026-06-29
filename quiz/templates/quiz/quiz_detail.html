@@ -1,0 +1,116 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}{{ quiz.title }} — Meged Academy{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'quiz/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="quiz-detail-wrap">
+
+  <!-- Breadcrumb: quick link back to the full list -->
+  <div style="margin-bottom:1.2rem;">
+    <a href="{% url 'quiz:quiz_list' %}" style="font-size:0.8rem;color:var(--fe-text-muted);text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:0.2s ease;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      All Quizzes
+    </a>
+  </div>
+
+  <div class="quiz-detail-card">
+    <div class="quiz-detail-banner"></div>
+    <div class="quiz-detail-body">
+
+      <div class="quiz-detail-title">{{ quiz.title }}</div>
+
+      {% if quiz.description %}
+      <div class="quiz-detail-desc">{{ quiz.description }}</div>
+      {% endif %}
+
+      <!-- Meta chips: subject, attempts allowed, and any required video -->
+      <div class="quiz-meta-strip">
+        <span class="quiz-meta-chip">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          {{ quiz.get_subject_display }}
+        </span>
+        {% if quiz.max_attempts %}
+        <span class="quiz-meta-chip">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          {{ quiz.max_attempts }} attempt{{ quiz.max_attempts|pluralize }} allowed
+        </span>
+        {% else %}
+        <span class="quiz-meta-chip">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          Unlimited attempts
+        </span>
+        {% endif %}
+        {% if quiz.required_video %}
+        <span class="quiz-meta-chip">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          Required: {{ quiz.required_video.title|truncatechars:30 }}
+        </span>
+        {% endif %}
+      </div>
+
+      <!--
+        Attempts bar
+        WHAT: Visual progress bar showing how many attempts have
+              been used out of the limit. Only rendered when
+              max_attempts is set — there's nothing meaningful to
+              show a progress bar for if attempts are unlimited.
+        HOW:  {% widthratio attempt_count quiz.max_attempts 100 %}
+              converts "attempt_count out of max_attempts" into a
+              percentage (0–100), used directly as the fill bar's width.
+      -->
+      {% if quiz.max_attempts %}
+      <div class="quiz-attempts-bar">
+        <div class="quiz-attempts-label">Attempts Used</div>
+        <div class="quiz-attempts-track">
+          <div class="quiz-attempts-fill"
+               style="width: {% widthratio attempt_count quiz.max_attempts 100 %}%"></div>
+        </div>
+        <div class="quiz-attempts-text">{{ attempt_count }} / {{ quiz.max_attempts }} used</div>
+      </div>
+      {% endif %}
+
+      <!--
+        Actions
+        WHAT: Exactly one of three possible states is shown —
+              locked (must watch video first), available (Start/
+              Retake), or exhausted (no attempts remaining).
+        HOW:  is_locked and attempt_count are both calculated once
+              in quiz_detail (views.py); this template only decides
+              which button to show based on those two values, all
+              the actual rule logic lives in the view.
+      -->
+      <div class="quiz-detail-actions">
+        {% if is_locked %}
+          <a href="{% url 'video_detail' quiz.required_video.id %}" class="btn primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            Watch Required Video
+          </a>
+          <span style="font-size:0.82rem;color:var(--fe-text-muted);align-self:center;">to unlock this quiz</span>
+        {% elif not quiz.max_attempts or attempt_count < quiz.max_attempts %}
+          <a href="{% url 'quiz:take_quiz' quiz.id %}" class="btn primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            {% if attempt_count > 0 %}Retake Quiz{% else %}Start Quiz{% endif %}
+          </a>
+        {% else %}
+          <span class="quiz-status-badge locked" style="font-size:0.82rem;padding:6px 14px;">
+            No attempts remaining
+          </span>
+        {% endif %}
+
+        <a href="{% url 'quiz:quiz_list' %}" class="btn btn-secondary">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          Back
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}

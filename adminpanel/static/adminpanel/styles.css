@@ -1,0 +1,1047 @@
+/* =============================================
+   ADMINDASHBOARD — MISSION CONTROL
+   adminpanel/static/adminpanel/styles.css
+
+   WHAT: Full stylesheet for the "Mission Control" admin dashboard —
+         the dark command-centre aesthetic covering the topbar, KPI
+         cards, bar chart, activity feed, quick-nav tiles, mini
+         tables, due-soon list, and footer.
+   HOW:  Uses local CSS variables (--db-*) defined in :root for all
+         colours, fonts, radii, and transitions. These are separate
+         from the global admin tokens (--admin-*) used in the other
+         admin apps because the dashboard has its own dark-mode design
+         system that differs from the lighter admin panel aesthetic.
+   WHY:  Keeping dashboard styles in their own file means the heavy
+         dark-background rules don't leak into any other admin page,
+         and the dashboard can be restyled independently.
+   ============================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap");
+
+/* =============================================
+   ROOT TOKENS
+   WHAT: All design values in one place.
+   WHY:  Centralising here means a colour or spacing change updates
+         everywhere at once rather than requiring a search-and-replace
+         across hundreds of individual rules.
+   ============================================= */
+:root {
+  --db-bg:         #0a0f1e;
+  --db-surface:    #0f1629;
+  --db-surface-2:  #151d35;
+  --db-surface-3:  #1a2340;
+  --db-border:     rgba(99, 153, 255, 0.12);
+  --db-border-glow: rgba(99, 153, 255, 0.28);
+
+  --db-primary:      #1e63e9;
+  --db-primary-lt:   #4f8bff;
+  --db-primary-glow: rgba(30, 99, 233, 0.35);
+
+  --db-cyan:   #06b6d4;
+  --db-purple: #8b5cf6;
+  --db-green:  #10b981;
+  --db-amber:  #f59e0b;
+  --db-rose:   #f43f5e;
+
+  --db-text:      #e2e8f0;
+  --db-text-muted: #64748b;
+  --db-text-dim:  #334155;
+
+  --db-font-display: "Syne", sans-serif;
+  --db-font-mono:    "JetBrains Mono", monospace;
+  --db-font-body:    "DM Sans", sans-serif;
+
+  --db-radius:    12px;
+  --db-radius-lg: 18px;
+  --db-radius-xl: 24px;
+
+  --db-transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* =============================================
+   GLOBAL RESET FOR DASHBOARD
+   WHAT: Scopes box-sizing and font-family to .db-page and all its
+         descendants so dashboard rules don't inherit conflicting
+         values from the layout stylesheet.
+   ============================================= */
+.db-page,
+.db-page * {
+  font-family: var(--db-font-body);
+  box-sizing: border-box;
+}
+
+/* =============================================
+   PAGE SCAFFOLD
+   WHAT: The outer .db-page wrapper that fills the full viewport with
+         the dark background, decorative radial glows, and a fine
+         dot grid overlay.
+   HOW:  The glows and grid are painted on ::before and ::after
+         pseudo-elements with position: fixed so they cover the
+         viewport and don't scroll with the content.
+         pointer-events: none ensures they never block interactions.
+         .db-inner sits above them at z-index: 1.
+   WHY:  Using pseudo-elements avoids adding non-semantic HTML for
+         purely decorative backgrounds.
+   ============================================= */
+.db-page {
+  background: var(--db-bg);
+  color: var(--db-text);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Three-layer radial glow — blue top-left, purple bottom-right,
+   faint cyan centre */
+.db-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% -10%, rgba(30, 99, 233, 0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 110%, rgba(139, 92, 246, 0.08) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(6, 182, 212, 0.04) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Fine repeating dot grid — reinforces the "Mission Control" aesthetic */
+.db-page::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(99, 153, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99, 153, 255, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Content wrapper — sits above the decorative backgrounds */
+.db-inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* =============================================
+   TOP BAR
+   WHAT: Brand title + live clock + "All Systems Online" pill at the
+         top of the dashboard.
+   HOW:  flexbox space-between pushes the brand left and the controls
+         right. A ::after pseudo-element draws a short gradient accent
+         line along the bottom border.
+   ============================================= */
+.db-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.4rem 0 1.8rem;
+  border-bottom: 1px solid var(--db-border);
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+/* Short primary-coloured accent line under the topbar border */
+.db-topbar::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 120px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--db-primary), transparent);
+}
+
+.db-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.db-brand-eyebrow {
+  font-family: var(--db-font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--db-primary-lt);
+  opacity: 0.8;
+}
+
+.db-brand-title {
+  font-family: var(--db-font-display);
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--db-text);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* "Control" in the title renders in the primary blue */
+.db-brand-title span { color: var(--db-primary-lt); }
+
+.db-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* ── Live clock ──
+   WHAT: HH:MM:SS display updated every second by startClock() in
+         scripts.js. Uses a monospace font so the digits don't shift
+         width as they change. */
+.db-clock {
+  font-family: var(--db-font-mono);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--db-text);
+  background: var(--db-surface-2);
+  border: 1px solid var(--db-border);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  letter-spacing: 0.05em;
+}
+
+/* ── Status pill ──
+   WHAT: "All Systems Online" indicator with a pulsing green dot.
+   WHY:  Provides a quick at-a-glance confirmation that all systems
+         are operational without requiring the admin to check any logs. */
+.db-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--db-green);
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  padding: 5px 12px;
+  border-radius: 20px;
+}
+
+.db-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--db-green);
+  animation: dbPulse 2s ease-in-out infinite;
+}
+
+@keyframes dbPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.5; transform: scale(0.8); }
+}
+
+/* =============================================
+   SECTION LABEL
+   WHAT: Small monospace all-caps label with an extending horizontal
+         line — used to divide the dashboard into named zones.
+   HOW:  flex:1 on the ::after pseudo-element draws the line from the
+         end of the text to the right edge of the container.
+   ============================================= */
+.db-section-label {
+  font-family: var(--db-font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--db-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+
+.db-section-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--db-border);
+}
+
+/* =============================================
+   KPI STAT CARDS
+   WHAT: Top row of metric cards — one per key platform statistic.
+   HOW:  auto-fit / minmax grid creates as many columns as fit at
+         ≥ 180 px each, so the row adapts between 4 and 8 columns
+         without breakpoint rules.
+         Each card has:
+           ::before — thin coloured accent line across the top
+           ::after  — subtle coloured corner glow
+         Both change opacity on hover via var(--db-transition).
+   WHY:  Using data-color attribute selectors rather than individual
+         BEM modifier classes keeps the HTML clean — the template just
+         sets data-color="blue" and CSS handles the rest.
+   ============================================= */
+.db-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.db-kpi-card {
+  background: var(--db-surface);
+  border: 1px solid var(--db-border);
+  border-radius: var(--db-radius-lg);
+  padding: 1.3rem 1.4rem;
+  position: relative;
+  overflow: hidden;
+  transition: var(--db-transition);
+  cursor: default;
+  animation: dbCardIn 0.5s ease both;
+}
+
+/* Staggered entrance animation — each card appears slightly later */
+.db-kpi-card:nth-child(1) { animation-delay: 0.06s; }
+.db-kpi-card:nth-child(2) { animation-delay: 0.12s; }
+.db-kpi-card:nth-child(3) { animation-delay: 0.18s; }
+.db-kpi-card:nth-child(4) { animation-delay: 0.24s; }
+.db-kpi-card:nth-child(5) { animation-delay: 0.30s; }
+.db-kpi-card:nth-child(6) { animation-delay: 0.36s; }
+.db-kpi-card:nth-child(7) { animation-delay: 0.42s; }
+.db-kpi-card:nth-child(8) { animation-delay: 0.48s; }
+
+@keyframes dbCardIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.db-kpi-card:hover {
+  border-color: var(--db-border-glow);
+  box-shadow: 0 0 30px var(--db-primary-glow);
+  transform: translateY(-3px);
+}
+
+/* ── Per-colour top accent line ── */
+.db-kpi-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  transition: var(--db-transition);
+  opacity: 0.7;
+}
+
+.db-kpi-card:hover::before { opacity: 1; }
+
+.db-kpi-card[data-color="blue"]::before   { background: linear-gradient(90deg, var(--db-primary), var(--db-primary-lt)); }
+.db-kpi-card[data-color="cyan"]::before   { background: linear-gradient(90deg, var(--db-cyan), #67e8f9); }
+.db-kpi-card[data-color="purple"]::before { background: linear-gradient(90deg, var(--db-purple), #c4b5fd); }
+.db-kpi-card[data-color="green"]::before  { background: linear-gradient(90deg, var(--db-green), #6ee7b7); }
+.db-kpi-card[data-color="amber"]::before  { background: linear-gradient(90deg, var(--db-amber), #fcd34d); }
+.db-kpi-card[data-color="rose"]::before   { background: linear-gradient(90deg, var(--db-rose), #fda4af); }
+
+/* ── Per-colour corner glow ──
+   WHY: A subtle radial highlight in the card's accent colour adds
+        depth and reinforces the category colour at a glance, without
+        being distracting at its default 6% opacity. */
+.db-kpi-card::after {
+  content: "";
+  position: absolute;
+  top: -30px; right: -30px;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  opacity: 0.06;
+  transition: var(--db-transition);
+}
+
+.db-kpi-card:hover::after { opacity: 0.14; }
+
+.db-kpi-card[data-color="blue"]::after   { background: var(--db-primary); }
+.db-kpi-card[data-color="cyan"]::after   { background: var(--db-cyan); }
+.db-kpi-card[data-color="purple"]::after { background: var(--db-purple); }
+.db-kpi-card[data-color="green"]::after  { background: var(--db-green); }
+.db-kpi-card[data-color="amber"]::after  { background: var(--db-amber); }
+.db-kpi-card[data-color="rose"]::after   { background: var(--db-rose); }
+
+/* ── Icon container ── tinted to match the card's colour */
+.db-kpi-icon {
+  width: 34px; height: 34px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.9rem;
+  flex-shrink: 0;
+}
+
+.db-kpi-card[data-color="blue"]   .db-kpi-icon { background: rgba(30, 99, 233, 0.15);  color: var(--db-primary-lt); }
+.db-kpi-card[data-color="cyan"]   .db-kpi-icon { background: rgba(6, 182, 212, 0.15);  color: var(--db-cyan); }
+.db-kpi-card[data-color="purple"] .db-kpi-icon { background: rgba(139, 92, 246, 0.15); color: var(--db-purple); }
+.db-kpi-card[data-color="green"]  .db-kpi-icon { background: rgba(16, 185, 129, 0.15); color: var(--db-green); }
+.db-kpi-card[data-color="amber"]  .db-kpi-icon { background: rgba(245, 158, 11, 0.15); color: var(--db-amber); }
+.db-kpi-card[data-color="rose"]   .db-kpi-icon { background: rgba(244, 63, 94, 0.15);  color: var(--db-rose); }
+
+/* ── KPI number — large, display-font, tight tracking */
+.db-kpi-value {
+  font-family: var(--db-font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--db-text);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.db-kpi-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--db-text-muted);
+}
+
+/* Sub-line — "X this week", "X overdue", etc.
+   .up colours it green; .down colours it rose (red). */
+.db-kpi-sub {
+  font-size: 0.7rem;
+  color: var(--db-text-muted);
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.db-kpi-sub.up   { color: var(--db-green); }
+.db-kpi-sub.down { color: var(--db-rose); }
+
+/* ── Sparkline ──
+   WHAT: Small SVG line graph overlaid in the bottom-right of the
+         Students KPI card, generated in views.py (_sparkline_points).
+   WHY:  Rendered at low opacity so it decorates without distracting. */
+.db-sparkline {
+  position: absolute;
+  bottom: 0; right: 0;
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+/* =============================================
+   MAIN GRID — 2-column: chart left, feed right
+   ============================================= */
+.db-main-grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 1.2rem;
+  margin-bottom: 1.2rem;
+}
+
+/* =============================================
+   PANEL — shared surface card used across the page
+   (bar chart, activity feed, mini tables, due-soon)
+   ============================================= */
+.db-panel {
+  background: var(--db-surface);
+  border: 1px solid var(--db-border);
+  border-radius: var(--db-radius-lg);
+  padding: 1.4rem;
+  animation: dbCardIn 0.5s ease both;
+  position: relative;
+  overflow: hidden;
+}
+
+.db-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.2rem;
+}
+
+.db-panel-title {
+  font-family: var(--db-font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--db-text);
+  letter-spacing: -0.01em;
+}
+
+/* Small monospace badge next to the panel title — e.g. "Recent" */
+.db-panel-badge {
+  font-family: var(--db-font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: var(--db-surface-2);
+  color: var(--db-text-muted);
+  border: 1px solid var(--db-border);
+  letter-spacing: 0.05em;
+}
+
+/* =============================================
+   BAR CHART — "Content by Subject"
+   WHAT: Horizontal bar chart showing total content (materials +
+         videos + quizzes) per subject, sorted by total descending.
+   HOW:  Each .db-bar-fill starts at width: 0% in the HTML.
+         revealBars() in scripts.js sets the real width via
+         data-width, and the CSS transition animates it.
+   WHY:  Starting at 0% means bars animate in on load rather than
+         appearing at full width instantly, which draws the eye.
+   ============================================= */
+.db-bar-chart { display: flex; flex-direction: column; gap: 0.7rem; }
+
+.db-bar-row {
+  display: grid;
+  grid-template-columns: 90px 1fr 40px;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.db-bar-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--db-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.db-bar-track {
+  background: var(--db-surface-2);
+  border-radius: 4px;
+  height: 8px;
+  overflow: hidden;
+}
+
+.db-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 0;   /* WHY: starts at 0 so the CSS transition animates the reveal */
+}
+
+.db-bar-fill[data-color="blue"]   { background: linear-gradient(90deg, var(--db-primary), var(--db-primary-lt)); }
+.db-bar-fill[data-color="cyan"]   { background: linear-gradient(90deg, var(--db-cyan), #67e8f9); }
+.db-bar-fill[data-color="purple"] { background: linear-gradient(90deg, var(--db-purple), #c4b5fd); }
+.db-bar-fill[data-color="green"]  { background: linear-gradient(90deg, var(--db-green), #6ee7b7); }
+.db-bar-fill[data-color="amber"]  { background: linear-gradient(90deg, var(--db-amber), #fcd34d); }
+
+.db-bar-val {
+  font-family: var(--db-font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--db-text-muted);
+  text-align: right;
+}
+
+/* =============================================
+   ACTIVITY FEED — "Live Activity"
+   WHAT: Scrollable list of recent cross-app events with colour-coded
+         dots identifying the event type.
+   HOW:  max-height + overflow-y: auto keeps the feed panel a fixed
+         height on the page. Custom scrollbar styles hide the default
+         browser scrollbar on supporting browsers.
+   WHY:  A fixed height prevents the feed from pushing other panels
+         down when there are many events.
+   ============================================= */
+.db-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-height: 420px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--db-surface-3) transparent;
+}
+
+/* Webkit scrollbar customisation */
+.db-feed::-webkit-scrollbar       { width: 4px; }
+.db-feed::-webkit-scrollbar-track { background: transparent; }
+.db-feed::-webkit-scrollbar-thumb { background: var(--db-surface-3); border-radius: 4px; }
+
+.db-feed-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--db-border);
+  animation: dbFeedIn 0.3s ease both;
+}
+
+.db-feed-item:last-child { border-bottom: none; }
+
+@keyframes dbFeedIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ── Colour-coded event dot ──
+   WHY: Each event type (announcement, material, video, submission,
+        question, quiz) gets a distinct colour so the admin can scan
+        the feed by colour before reading the text. The box-shadow
+        glow reinforces the dark-theme aesthetic. */
+.db-feed-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.db-feed-dot.blue   { background: var(--db-primary-lt); box-shadow: 0 0 6px var(--db-primary-lt); }
+.db-feed-dot.cyan   { background: var(--db-cyan);       box-shadow: 0 0 6px var(--db-cyan); }
+.db-feed-dot.purple { background: var(--db-purple);     box-shadow: 0 0 6px var(--db-purple); }
+.db-feed-dot.green  { background: var(--db-green);      box-shadow: 0 0 6px var(--db-green); }
+.db-feed-dot.amber  { background: var(--db-amber);      box-shadow: 0 0 6px var(--db-amber); }
+.db-feed-dot.rose   { background: var(--db-rose);       box-shadow: 0 0 6px var(--db-rose); }
+
+.db-feed-body {
+  flex: 1;
+  min-width: 0;   /* WHY: prevents long event text from overflowing the flex container */
+}
+
+.db-feed-text {
+  font-size: 0.8rem;
+  color: var(--db-text);
+  line-height: 1.4;
+  margin-bottom: 2px;
+}
+
+/* Usernames in feed text are highlighted in the primary blue */
+.db-feed-text strong { color: var(--db-primary-lt); font-weight: 600; }
+
+.db-feed-time {
+  font-family: var(--db-font-mono);
+  font-size: 0.63rem;
+  color: var(--db-text-muted);
+  letter-spacing: 0.04em;
+}
+
+/* =============================================
+   QUICK NAV TILES
+   WHAT: Grid of clickable tiles linking to each admin section.
+   HOW:  auto-fill / minmax creates as many columns as fit at ≥ 130 px,
+         so the grid adjusts from 8 to 4 to 2 columns automatically
+         as the viewport narrows.
+         Each tile has a ::after "→" arrow that slides right on hover.
+   WHY:  Showing live counts (e.g. "3 unanswered") on each tile gives
+         the admin an at-a-glance overview without opening each section.
+   ============================================= */
+.db-quicknav {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 1.2rem;
+}
+
+.db-nav-tile {
+  background: var(--db-surface);
+  border: 1px solid var(--db-border);
+  border-radius: var(--db-radius);
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  text-decoration: none;
+  transition: var(--db-transition);
+  position: relative;
+  overflow: hidden;
+  animation: dbCardIn 0.5s ease both;
+}
+
+/* Staggered entrance — tiles appear after the KPI cards */
+.db-nav-tile:nth-child(1) { animation-delay: 0.55s; }
+.db-nav-tile:nth-child(2) { animation-delay: 0.60s; }
+.db-nav-tile:nth-child(3) { animation-delay: 0.65s; }
+.db-nav-tile:nth-child(4) { animation-delay: 0.70s; }
+.db-nav-tile:nth-child(5) { animation-delay: 0.75s; }
+.db-nav-tile:nth-child(6) { animation-delay: 0.80s; }
+.db-nav-tile:nth-child(7) { animation-delay: 0.85s; }
+.db-nav-tile:nth-child(8) { animation-delay: 0.90s; }
+
+.db-nav-tile:hover {
+  border-color: var(--db-border-glow);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3), 0 0 20px var(--db-primary-glow);
+}
+
+.db-nav-tile-icon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.db-nav-tile-label {
+  font-family: var(--db-font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--db-text);
+  line-height: 1.2;
+}
+
+.db-nav-tile-count {
+  font-family: var(--db-font-mono);
+  font-size: 0.65rem;
+  color: var(--db-text-muted);
+  letter-spacing: 0.04em;
+}
+
+/* "→" arrow: visible in the bottom-right corner, slides right on hover */
+.db-nav-tile::after {
+  content: "→";
+  position: absolute;
+  bottom: 0.9rem; right: 0.9rem;
+  font-size: 0.75rem;
+  color: var(--db-text-dim);
+  transition: var(--db-transition);
+}
+
+.db-nav-tile:hover::after {
+  color: var(--db-primary-lt);
+  transform: translateX(3px);
+}
+
+/* =============================================
+   BOTTOM ROW — 3-column: submissions | questions | due-soon
+   ============================================= */
+.db-bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1.2rem;
+  margin-bottom: 1.2rem;
+}
+
+/* =============================================
+   MINI TABLE — Recent Submissions & Open Questions
+   WHAT: Compact table used in the bottom panels.
+   HOW:  Thin row separators (5% opacity) rather than the standard
+         border colour keep the table lightweight on the dark surface.
+   ============================================= */
+.db-mini-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.db-mini-table th {
+  font-family: var(--db-font-mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--db-text-muted);
+  padding: 0 0 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--db-border);
+}
+
+.db-mini-table td {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid rgba(99, 153, 255, 0.05);
+  font-size: 0.78rem;
+  color: var(--db-text);
+  vertical-align: middle;
+}
+
+.db-mini-table tr:last-child td { border-bottom: none; }
+
+/* ── User avatar ── initials variant (gradient background) */
+.db-mini-avatar {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--db-primary), var(--db-purple));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.5rem;
+  color: white;
+  font-weight: 700;
+  text-transform: uppercase;
+  vertical-align: middle;
+  margin-right: 5px;
+  flex-shrink: 0;
+}
+
+/* ── User avatar ── profile photo variant
+   WHAT: Overrides the gradient background when a real photo is present.
+   HOW:  Applied alongside .db-mini-avatar so width/height/border-radius
+         are already set — this class only changes background and adds
+         object-fit and a subtle border. */
+.db-mini-avatar-img {
+  object-fit: cover;
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  vertical-align: middle;
+}
+
+/* ── Status badge ── graded / pending / answered / open */
+.db-mini-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+
+.db-mini-badge.graded   { background: rgba(16, 185, 129, 0.15); color: var(--db-green); }
+.db-mini-badge.pending  { background: rgba(245, 158, 11, 0.15);  color: var(--db-amber); }
+.db-mini-badge.answered { background: rgba(30, 99, 233, 0.15);   color: var(--db-primary-lt); }
+.db-mini-badge.open     { background: rgba(244, 63, 94, 0.12);   color: var(--db-rose); }
+
+/* =============================================
+   DONUT CHART (reserved — not currently rendered in the template
+   but styled here for future use or optional activation)
+   ============================================= */
+.db-donut-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.db-donut-svg { overflow: visible; }
+
+.db-donut-center-text {
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.db-donut-legend { display: flex; flex-direction: column; gap: 0.4rem; width: 100%; }
+
+.db-donut-legend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+}
+
+.db-donut-legend-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-right: 6px;
+}
+
+.db-donut-legend-label { color: var(--db-text-muted); display: flex; align-items: center; gap: 0; flex: 1; }
+.db-donut-legend-val   { font-family: var(--db-font-mono); font-size: 0.72rem; font-weight: 600; color: var(--db-text); }
+
+/* =============================================
+   ASSIGNMENT DUE SOON LIST
+   WHAT: Vertical list of upcoming and overdue assignments in the
+         third bottom panel.
+   HOW:  Each item shows the assignment title, subject, and a
+         countdown badge colour-coded by urgency:
+           .urgent → rose (overdue or < 24 h)
+           .soon   → amber (< 3 days)
+           .ok     → green (≥ 3 days)
+         Urgency classes are computed in views.py (_countdown_label).
+   ============================================= */
+.db-due-list { display: flex; flex-direction: column; gap: 0.6rem; }
+
+.db-due-item {
+  background: var(--db-surface-2);
+  border: 1px solid var(--db-border);
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  transition: var(--db-transition);
+}
+
+.db-due-item:hover { border-color: var(--db-border-glow); }
+
+.db-due-item-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--db-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
+}
+
+.db-due-item-meta { font-size: 0.68rem; color: var(--db-text-muted); margin-top: 1px; }
+
+.db-due-countdown {
+  font-family: var(--db-font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.db-due-countdown.urgent { background: rgba(244, 63, 94, 0.15); color: var(--db-rose); }
+.db-due-countdown.soon   { background: rgba(245, 158, 11, 0.15); color: var(--db-amber); }
+.db-due-countdown.ok     { background: rgba(16, 185, 129, 0.12); color: var(--db-green); }
+
+/* =============================================
+   FOOTER BAR
+   WHAT: Bottom strip with the admin's name, today's date, and
+         quick links to key admin sections.
+   ============================================= */
+.db-footer {
+  border-top: 1px solid var(--db-border);
+  padding-top: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.db-footer-text {
+  font-family: var(--db-font-mono);
+  font-size: 0.65rem;
+  color: var(--db-text-muted);
+  letter-spacing: 0.05em;
+}
+
+.db-footer-links { display: flex; gap: 1rem; }
+
+.db-footer-link {
+  font-size: 0.72rem;
+  color: var(--db-text-muted);
+  text-decoration: none;
+  transition: var(--db-transition);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.db-footer-link:hover { color: var(--db-primary-lt); }
+
+/* =============================================
+   COUNTER ANIMATION
+   WHAT: .db-counter elements are targeted by animateCounter() in
+         scripts.js. inline-block is needed so the text node is
+         measurable for width-based transitions if ever added.
+   ============================================= */
+.db-counter { display: inline-block; }
+
+/* =============================================
+   RESPONSIVE
+   WHAT: Four breakpoints that progressively simplify the layout
+         from a wide desktop down to very small phones.
+   HOW:  1100px collapses the main grid to 1 column and the bottom
+         grid to 2 columns. 992px handles tablet sidebar collapse.
+         768px switches to 2-column KPIs and 1-column bottom panels.
+         480px and 360px tighten everything for phones.
+   ============================================= */
+
+/* ── 1100px — Tablet landscape / small desktop ── */
+@media (max-width: 1100px) {
+  /* Main grid: chart and feed stack vertically */
+  .db-main-grid { grid-template-columns: 1fr; }
+  /* Bottom grid: 2 columns instead of 3 */
+  .db-bottom-grid { grid-template-columns: 1fr 1fr; }
+  /* Bar label column can be narrower since the panel is wider now */
+  .db-bar-row { grid-template-columns: 80px 1fr 36px; }
+}
+
+/* ── 992px — Tablet (sidebar collapses via layout.css) ── */
+@media (max-width: 992px) {
+  /* WHY: Push inner canvas down so content doesn't hide under the
+     hamburger menu button that appears when the sidebar collapses. */
+  .db-inner { padding-top: 3.2rem; }
+
+  /* Topbar: stack brand and controls vertically */
+  .db-topbar { flex-direction: column; align-items: flex-start; gap: 0.75rem; padding-bottom: 1.2rem; }
+  .db-topbar-right { width: 100%; justify-content: space-between; }
+  .db-brand-title { font-size: 1.45rem; }
+
+  /* KPI: 3 per row on tablet */
+  .db-kpi-grid { grid-template-columns: repeat(3, 1fr); }
+
+  /* Quick nav: 4 per row on tablet */
+  .db-quicknav { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ── 768px — Tablet portrait / large phone ── */
+@media (max-width: 768px) {
+  /* Bottom panels: single column */
+  .db-bottom-grid { grid-template-columns: 1fr; }
+
+  /* KPI: 2 per row */
+  .db-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .db-kpi-card { padding: 1.1rem; }
+  .db-kpi-value { font-size: 1.7rem; }
+
+  /* Quick nav: 3 per row */
+  .db-quicknav { grid-template-columns: repeat(3, 1fr); }
+
+  /* Bar chart label column shrinks */
+  .db-bar-row { grid-template-columns: 70px 1fr 32px; gap: 0.5rem; }
+  .db-bar-label { font-size: 0.7rem; }
+
+  /* WHY: Mini tables need horizontal scroll on narrow panels so column
+     content isn't clipped. -webkit-overflow-scrolling enables momentum
+     scrolling on iOS. */
+  .db-mini-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Remove hardcoded max-widths that clip on narrow panels */
+  .db-mini-table td:nth-child(2) { max-width: none; }
+  .db-due-item-title { max-width: none; }
+
+  .db-panel { padding: 1.1rem; }
+
+  /* Due items wrap on narrow panels */
+  .db-due-item { flex-wrap: wrap; gap: 0.4rem; }
+  .db-due-countdown { align-self: flex-start; }
+
+  /* Footer: stack vertically */
+  .db-footer { flex-direction: column; align-items: flex-start; gap: 0.6rem; }
+  .db-footer-links { flex-wrap: wrap; gap: 0.6rem; }
+}
+
+/* ── 480px — Small phones ── */
+@media (max-width: 480px) {
+  .db-inner { padding-top: 3.5rem; }
+
+  .db-brand-title { font-size: 1.2rem; }
+  .db-brand-eyebrow { font-size: 0.55rem; }
+  .db-topbar-right { flex-wrap: wrap; gap: 0.5rem; }
+
+  /* WHY: Clock takes up valuable horizontal space on tiny screens and
+     adds little value when the phone already shows the time. */
+  .db-clock { display: none; }
+
+  /* KPI: 2 per row even on small phones — 1 column is too wasteful */
+  .db-kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 0.65rem; }
+  .db-kpi-card { padding: 1rem; }
+  .db-kpi-value { font-size: 1.5rem; }
+  .db-kpi-icon { width: 28px; height: 28px; margin-bottom: 0.6rem; }
+
+  /* Quick nav: 2 tiles per row so labels remain readable */
+  .db-quicknav { grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
+  .db-nav-tile { padding: 0.9rem; }
+
+  /* Bar chart: tighter columns */
+  .db-bar-row { grid-template-columns: 60px 1fr 28px; gap: 0.4rem; }
+  .db-bar-label { font-size: 0.65rem; }
+  .db-bar-val { font-size: 0.65rem; }
+
+  .db-panel { padding: 0.9rem; }
+  .db-panel-title { font-size: 0.85rem; }
+
+  .db-mini-table th, .db-mini-table td { font-size: 0.72rem; padding: 0.45rem 0; }
+
+  .db-bottom-grid { gap: 0.8rem; }
+  .db-due-item { padding: 0.6rem 0.75rem; }
+  .db-due-item-title { font-size: 0.75rem; }
+  .db-due-countdown { font-size: 0.6rem; }
+  .db-section-label { font-size: 0.58rem; }
+  .db-footer-text { font-size: 0.6rem; }
+  .db-footer-link { font-size: 0.65rem; }
+}
+
+/* ── 360px — Very small phones (Galaxy A series etc.) ── */
+@media (max-width: 360px) {
+  /* KPI: 1 per row — anything smaller would make numbers unreadable */
+  .db-kpi-grid { grid-template-columns: 1fr; }
+  .db-quicknav { grid-template-columns: repeat(2, 1fr); }
+  .db-kpi-value { font-size: 1.35rem; }
+}

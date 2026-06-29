@@ -1,0 +1,63 @@
+/* =============================================
+   BASE.CSS — Absolute globals only
+   Loaded on EVERY page (front + back end).
+   Keep this minimal. App-specific and
+   admin-specific styles live elsewhere.
+   ============================================= */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  margin: 0;
+  padding: 0;
+  color: #333;
+  line-height: 1.6;
+}
+
+img, video { max-width: 100%; height: auto; display: block; }
+
+a { color: inherit; }
+
+/* =============================================
+   UTILITY CLASSES
+   ============================================= */
+.hidden      { display: none !important; }
+.text-center { text-align: center; }
+.text-right  { text-align: right; }
+.text-muted  { color: #6b7280; }
+
+/* =============================================
+   GLOBAL MESSAGE STYLES (frontend pages)
+   Admin messages use the equivalent rules in
+   static/backend/layout.css instead — kept
+   separate since the two layouts use different
+   widths and don't share a parent container.
+   ============================================= */
+.messages {
+  list-style: none;
+  padding: 0;
+  margin: 1em auto;
+  width: 90%;
+  max-width: 640px;
+}
+
+.messages li {
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.messages .success { background: #27ae60; color: white; }
+.messages .error   { background: #e74c3c; color: white; }
+.messages .warning { background: #f59e0b; color: white; }
+.messages .info    { background: #3b82f6; color: white; }
+
+/* NOTE: responsive rules for the admin layout live in
+   static/backend/layout.css, and each frontend app keeps its own
+   responsive rules in its own stylesheet — base.css stays
+   breakpoint-free since it's shared by both. */

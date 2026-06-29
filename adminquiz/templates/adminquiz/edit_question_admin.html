@@ -1,0 +1,128 @@
+{% extends "layout_admin.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminquiz/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="qz-page">
+
+  <!--
+    Breadcrumb
+    WHAT: Back-link to the parent quiz's detail page.
+    HOW:  question.quiz.id provides the parent quiz's ID without
+          requiring a separate URL parameter — the question object
+          carries the FK reference.
+  -->
+  <div style="margin-bottom:1.4rem; position:relative; z-index:1;">
+    <a href="{% url 'adminquiz:quiz_detail_admin' question.quiz.id %}" style="font-size:0.8rem; color:var(--admin-text-muted); text-decoration:none; display:inline-flex; align-items:center; gap:5px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to Quiz
+    </a>
+  </div>
+
+  <div class="qz-form-wrapper" style="max-width:720px;">
+    <div class="qz-form-card">
+
+      <h2 class="qz-form-title">Edit Question</h2>
+      <!-- Parent quiz title as subtitle so the admin knows which quiz this belongs to -->
+      <p class="qz-form-subtitle">{{ question.quiz.title }}</p>
+
+      <!--
+        Combined question + choices edit form
+        WHAT: Updates the question text and its answer choices, including
+              adding new choices and deleting existing ones.
+        HOW:  Uses two Django form objects:
+                q_form  — QuestionForm pre-populated with the question's text
+                formset — EditChoiceFormSet pre-populated with all existing choices
+              Both must validate before either is saved.
+        NOTE: EditChoiceFormSet has can_delete=True. Django requires that
+              the DELETE field for each existing choice row is present in
+              the POST data; the template renders it as a hidden <div> to
+              satisfy this requirement while letting JS handle the visual
+              remove interaction instead of showing a raw checkbox.
+      -->
+      <form method="POST" id="question-form">
+        {% csrf_token %}
+
+        <!-- ── Question text section ── -->
+        <div class="qz-form-section-label">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Question
+        </div>
+        {{ q_form.as_p }}
+
+        <!-- ── Answer choices section ── -->
+        <div class="qz-form-section-label" style="margin-top:1.4rem;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Answer Choices
+        </div>
+
+        {{ formset.management_form }}
+
+        <!--
+          Formset container
+          WHAT: Holds all existing and any newly added choice rows.
+          HOW:  For each choice form, hidden fields (the PK and FK) are
+                rendered first via form.hidden_fields so Django can identify
+                which DB row to update. The DELETE field is kept but visually
+                hidden inside a display:none div — JS calls removeChoiceForm()
+                to tick it when the admin clicks "Remove", rather than showing
+                a raw checkbox.
+          WHY:  Hiding the DELETE checkbox keeps the UI clean while still
+                satisfying Django's formset protocol, which requires the field
+                to be present in the POST data even if it isn't checked.
+        -->
+        <div id="formset-container">
+          {% for form in formset %}
+          <div class="qz-choice-form" data-index="{{ forloop.counter0 }}">
+            {# Render hidden fields (pk, question FK) so Django can match the row #}
+            {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+            <div class="qz-choice-form-inner">
+              {% for field in form.visible_fields %}
+                {% if field.name != 'DELETE' %}
+                  <p>{{ field.label_tag }} {{ field }}</p>
+                {% else %}
+                  {# DELETE stays in the DOM but is hidden — JS ticks it on remove #}
+                  <div style="display:none;">{{ field }}</div>
+                {% endif %}
+              {% endfor %}
+            </div>
+            <button type="button" class="btn btn-danger btn-sm qz-remove-choice" onclick="removeChoiceForm(this)">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              Remove
+            </button>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!--
+          "Add Choice" button
+          WHAT: Appends a new blank choice row without a page reload.
+          HOW:  addChoiceForm() in scripts.js clones the first row,
+                re-indexes its fields, and increments TOTAL_FORMS.
+        -->
+        <button type="button" class="btn btn-secondary" id="add-choice-btn" onclick="addChoiceForm()" style="margin-top:0.6rem;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Choice
+        </button>
+
+        <div class="qz-form-actions">
+          <button type="submit" class="btn btn-primary btn-glow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Update Question
+          </button>
+          <a href="{% url 'adminquiz:quiz_detail_admin' question.quiz.id %}" class="qz-cancel-link">Cancel</a>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'adminquiz/scripts.js' %}"></script>
+{% endblock %}

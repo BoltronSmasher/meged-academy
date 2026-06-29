@@ -1,0 +1,82 @@
+<!-- ===================== confirm_delete_answer.html =====================
+     WHAT: Confirmation page shown before a single reply is permanently
+           deleted.
+     HOW:  A GET request to the delete-answer URL renders this page.
+           A POST request (from the "Yes, Delete" button) triggers the
+           deletion in views.py and redirects back to the parent
+           question's detail page.
+     WHY:  Same two-step GET→POST safety pattern as confirm_delete.html —
+           the admin must explicitly confirm before the reply is removed.
+     NOTE: Deleting a reply does not affect the parent question or any
+           other replies.
+     ===================================================================== -->
+{% extends 'layout_admin.html' %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminquestions/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="aq-page">
+
+  <!--
+    Delete card
+    WHAT: Centred confirmation card with a red accent, a warning icon,
+          the reply preview, and the Confirm/Cancel buttons.
+    WHY:  Reuses the same .aq-delete-card layout as confirm_delete.html
+          for visual consistency — both pages carry out a permanent
+          deletion and should look and feel the same.
+  -->
+  <div class="aq-delete-wrapper">
+    <div class="aq-delete-card">
+
+      <div class="aq-delete-icon">🗑️</div>
+      <h2 class="aq-delete-title">Delete Reply</h2>
+      <p class="aq-delete-desc">Are you sure you want to permanently delete this reply?</p>
+
+      <!--
+        Delete target box
+        WHAT: Shows a truncated preview of the reply and its author/date
+              so the admin can confirm they are deleting the right one.
+        HOW:  |truncatechars:120 keeps the preview short enough to fit
+              comfortably inside the card without overflowing.
+      -->
+      <div class="aq-delete-target">
+        {{ answer.content|truncatechars:120 }}
+        <small>by {{ answer.user.username }} · {{ answer.created_at|date:"M j, Y" }}</small>
+      </div>
+
+      <!--
+        Confirmation form
+        WHAT: POSTing this form triggers the deletion in views.py.
+        NOTE: {% csrf_token %} is required — Django rejects the POST
+              with a 403 Forbidden response if the token is missing.
+      -->
+      <form method="post">
+        {% csrf_token %}
+        <div class="aq-delete-actions">
+          <button type="submit" class="btn btn-danger">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            </svg>
+            Yes, Delete
+          </button>
+          <!--
+            Cancel returns to the question list without deleting.
+            An <a> tag is used so it does not submit the form.
+            NOTE: Ideally this would link back to the parent question's
+                  detail page, but the template does not have access to
+                  answer.question.pk without the view passing it
+                  explicitly. Linking to the list is a safe fallback.
+          -->
+          <a href="{% url 'adminquestions:question_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

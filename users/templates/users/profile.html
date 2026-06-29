@@ -1,0 +1,363 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}My Profile — Meged Academy{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'users/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+
+  <!--
+    Hero
+    WHAT: Avatar, name, username, and meta pills (role, join date, email).
+    HOW:  The avatar has a three-level fallback chain: (1) the
+          student's own uploaded profile_image if set, (2) a default
+          illustration image, (3) if even that image fails to load
+          (onerror=), a plain initials circle as the final fallback —
+          so something always renders even if static files are missing.
+  -->
+  <div class="profile-hero fade-in">
+    <div class="profile-avatar-wrap">
+      {% if user.profile_image %}
+        <!-- User's own uploaded photo -->
+        <img src="{{ user.profile_image.url }}"
+             alt="Profile picture"
+             class="profile-avatar"
+             id="heroAvatar">
+      {% else %}
+        <!--
+          Default: AI-generated profile.png (person silhouette on navy circle).
+          Falls back further to the initials placeholder if image fails.
+          Place at: static/images/profile.png
+        -->
+        <img src="{% static 'images/profile.png' %}"
+             alt="Default avatar"
+             class="profile-avatar"
+             id="heroAvatar"
+             onerror="this.style.display='none';document.getElementById('heroAvatarFallback').style.display='flex';">
+        <div class="profile-avatar-placeholder"
+             id="heroAvatarFallback"
+             style="display:none;">
+          {{ user.username|slice:":1"|upper }}
+        </div>
+      {% endif %}
+
+      <!-- Edit-pencil icon — clicking it scrolls to and expands
+           the Profile Picture panel below (handled in profile.js) -->
+      <div class="profile-avatar-edit" id="scrollToAvatarBtn" title="Update photo">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M12 20h9"/>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="profile-hero-info">
+      <div class="profile-name">{{ user.get_full_name|default:user.username }}</div>
+      <div class="profile-username">@{{ user.username }}</div>
+      <div class="profile-meta-pills">
+        <span class="profile-pill role-student">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          Student
+        </span>
+        <span class="profile-pill">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Joined {{ user.date_joined|date:"M Y" }}
+        </span>
+        {% if user.email %}
+        <span class="profile-pill">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          {{ user.email }}
+        </span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats — all four values calculated in views.py -->
+  <div class="profile-stats">
+    <div class="profile-stat-card">
+      <div class="profile-stat-value">{{ attendance_count }}</div>
+      <div class="profile-stat-label">Days Attended</div>
+    </div>
+    <div class="profile-stat-card">
+      <div class="profile-stat-value">{{ quiz_attempts.count }}</div>
+      <div class="profile-stat-label">Quizzes Taken</div>
+    </div>
+    <div class="profile-stat-card">
+      <div class="profile-stat-value">{{ questions.count }}</div>
+      <div class="profile-stat-label">Questions Asked</div>
+    </div>
+    <div class="profile-stat-card">
+      <!-- "Last Score" reads the FIRST attempt in quiz_attempts —
+           valid because views.py already orders quiz_attempts by
+           -attempted_at, so .first is the most recent one, not
+           necessarily the highest scoring one -->
+      <div class="profile-stat-value">
+        {% with latest=quiz_attempts.first %}
+          {% if latest %}{{ latest.score }}{% else %}—{% endif %}
+        {% endwith %}%
+      </div>
+      <div class="profile-stat-label">Last Score</div>
+    </div>
+  </div>
+
+  <!-- ── Main grid ── -->
+  <div class="profile-grid">
+
+    <!--
+      Account Info
+      WHAT: Read-only display of the student's details, with an
+            Edit toggle revealing the editable form below it.
+      HOW:  Both the read-only view AND the edit form render at the
+            same time in the HTML — the edit form just starts
+            hidden (.profile-panel-body--collapsed), toggled open
+            by the Edit button via profile.js, rather than the
+            server needing to render two different versions of this
+            page depending on whether editing is active.
+    -->
+    <div class="profile-panel">
+      <div class="profile-panel-header">
+        <span class="profile-panel-title">Account Info</span>
+        <button class="profile-panel-toggle" data-panel="editInfoBody">Edit</button>
+      </div>
+      <div class="profile-panel-body">
+        <div class="profile-info-row"><span class="profile-info-label">Username</span><span class="profile-info-value">{{ user.username }}</span></div>
+        <div class="profile-info-row"><span class="profile-info-label">Full Name</span><span class="profile-info-value">{{ user.get_full_name|default:"Not set" }}</span></div>
+        <div class="profile-info-row"><span class="profile-info-label">Email</span><span class="profile-info-value">{{ user.email|default:"Not set" }}</span></div>
+        <div class="profile-info-row"><span class="profile-info-label">Role</span><span class="profile-info-value">{{ user.role|title }}</span></div>
+        <div class="profile-info-row"><span class="profile-info-label">Member Since</span><span class="profile-info-value">{{ user.date_joined|date:"F j, Y" }}</span></div>
+        {% if last_attended %}
+        <div class="profile-info-row"><span class="profile-info-label">Last Attended</span><span class="profile-info-value">{{ last_attended|date:"M j, Y" }}</span></div>
+        {% endif %}
+      </div>
+      <!-- Edit panel — collapsed by default.
+           WHAT: Posts back to this same view with the
+           edit_profile=1 marker, matched by the
+           "if 'edit_profile' in request.POST" branch in
+           profile_view (views.py). -->
+      <div class="profile-panel-body profile-panel-body--collapsed" id="editInfoBody">
+        <form method="POST" action="{% url 'profile' %}">
+          {% csrf_token %}
+          <input type="hidden" name="edit_profile" value="1">
+          {% for field in edit_form %}
+          <div class="pw-field">
+            <label class="pw-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<div class="pw-strength-text" style="color:#dc2626;">{{ field.errors.0 }}</div>{% endif %}
+          </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-sm primary" style="margin-top:0.5rem;">Save Changes</button>
+        </form>
+      </div>
+    </div>
+
+    <!--
+      Quiz History
+      WHAT: The student's 6 most recent quiz attempts, with a
+            colour-coded score pill and a "Best" star if applicable.
+      HOW:  quiz_attempts is already sorted newest-first in
+            views.py — |slice:":6" here just trims it down to the
+            first 6 for display, the same ordering is used for the
+            "Last Score" stat above.
+    -->
+    <div class="profile-panel">
+      <div class="profile-panel-header">
+        <span class="profile-panel-title">Quiz History</span>
+        <a href="{% url 'myattempts:my_attempts' %}" class="profile-panel-toggle">View all →</a>
+      </div>
+      <div class="profile-panel-body">
+        {% if quiz_attempts %}
+        <table class="quiz-history-table">
+          <thead><tr><th>Quiz</th><th>Score</th><th>Date</th></tr></thead>
+          <tbody>
+            {% for attempt in quiz_attempts|slice:":6" %}
+            <tr>
+              <td class="quiz-title-cell">
+                {{ attempt.quiz.title }}
+                {% if attempt.is_best %}<span class="best-star">⭐ Best</span>{% endif %}
+              </td>
+              <td>
+                <span class="score-pill {% if attempt.score >= 70 %}high{% elif attempt.score >= 40 %}medium{% else %}low{% endif %}">
+                  {{ attempt.score }}%
+                </span>
+              </td>
+              <td class="quiz-date-cell">{{ attempt.attempted_at|date:"M j" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="profile-empty">
+          No quizzes taken yet.
+          <a href="{% url 'quiz:quiz_list' %}">Browse quizzes →</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!--
+      Profile Picture upload
+      WHAT: The drag-and-drop / click-to-browse upload zone, with
+            Save Photo and Remove buttons.
+      HOW:  enctype="multipart/form-data" is REQUIRED on this form
+            specifically (and not the others on this page) because
+            this is the only form on the page that uploads an
+            actual file — without it, the browser would send the
+            file's name as plain text instead of its actual binary content.
+      NOTE: removeFlag is a hidden input that exists but isn't
+            actually wired up to the "Remove" button's current
+            behaviour — see profile.js's removeAvatarBtn handler,
+            which only clears the local file selection/preview and
+            deliberately does NOT submit this form at all. The
+            server-side picture removal (views.py's 'remove_image'
+            branch) isn't triggered from this particular button in
+            the current implementation.
+    -->
+    <div class="profile-panel" id="avatarSection">
+      <div class="profile-panel-header">
+        <span class="profile-panel-title">Profile Picture</span>
+        <button class="profile-panel-toggle" data-panel="avatarBody">Edit</button>
+      </div>
+      <div class="profile-panel-body profile-panel-body--collapsed" id="avatarBody">
+        <form method="POST" action="{% url 'profile' %}" enctype="multipart/form-data" id="avatarForm">
+          {% csrf_token %}
+          <input type="hidden" name="update_image" value="1">
+          <input type="hidden" name="remove_image" value="" id="removeFlag">
+
+          <div class="avatar-upload-zone" id="dropZone">
+            <input type="file" name="profile_image" id="avatarFile"
+                   accept="image/png,image/jpeg,image/webp">
+            <div class="avatar-upload-icon">🖼️</div>
+            <div class="avatar-upload-hint">
+              <strong>Click to upload</strong> or drag &amp; drop<br>
+              PNG, JPG, WebP — max 2MB
+            </div>
+            <img id="avatar-preview" alt="Preview">
+          </div>
+
+          <div class="profile-form-actions">
+            <button type="submit" class="btn btn-sm primary">Save Photo</button>
+            <button type="button" class="btn btn-sm btn-secondary" id="removeAvatarBtn">Remove</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!--
+      Change Password
+      WHAT: Old password + new password (twice) form, with a live
+            strength meter and match indicator.
+      HOW:  Posts back to this view with change_password=1,
+            matched by profile_view's 'change_password' branch in
+            views.py, which also calls update_session_auth_hash so
+            the student stays logged in after changing their own password.
+    -->
+    <div class="profile-panel">
+      <div class="profile-panel-header">
+        <span class="profile-panel-title">Change Password</span>
+        <button class="profile-panel-toggle" data-panel="pwBody">Change</button>
+      </div>
+      <div class="profile-panel-body profile-panel-body--collapsed" id="pwBody">
+        <form method="POST" action="{% url 'profile' %}">
+          {% csrf_token %}
+          <input type="hidden" name="change_password" value="1">
+
+          <div class="pw-field">
+            <label class="pw-label">Current Password</label>
+            <div class="pw-input-wrap">
+              <input class="pw-input" type="password" name="old_password" placeholder="••••••••" required>
+              <button type="button" class="pw-toggle" data-toggle-pw>👁</button>
+            </div>
+          </div>
+
+          <div class="pw-field">
+            <label class="pw-label">New Password</label>
+            <div class="pw-input-wrap">
+              <input class="pw-input" type="password" name="new_password1" id="newPw" placeholder="••••••••" required>
+              <button type="button" class="pw-toggle" data-toggle-pw>👁</button>
+            </div>
+            <div class="pw-strength"><div class="pw-strength-bar" id="pwBar"></div></div>
+            <div class="pw-strength-text" id="pwStrengthText"></div>
+          </div>
+
+          <div class="pw-field">
+            <label class="pw-label">Confirm New Password</label>
+            <div class="pw-input-wrap">
+              <input class="pw-input" type="password" name="new_password2" id="confirmPw" placeholder="••••••••" required>
+              <button type="button" class="pw-toggle" data-toggle-pw>👁</button>
+            </div>
+            <div class="pw-strength-text" id="pwMatchText"></div>
+          </div>
+
+          <button type="submit" class="btn btn-sm primary">Update Password</button>
+        </form>
+      </div>
+    </div>
+
+    <!--
+      Questions
+      WHAT: The student's own questions, only shown if they've
+            asked at least one ({ if questions } — an empty list
+            hides this whole panel rather than showing an empty state).
+      HOW:  q.answer_count comes from the Count('answers')
+            annotation added in profile_view (views.py), avoiding a
+            separate query per question to count its answers.
+    -->
+    {% if questions %}
+    <div class="profile-panel profile-panel--full">
+      <div class="profile-panel-header">
+        <span class="profile-panel-title">My Questions ({{ questions.count }})</span>
+        <a href="{% url 'question_list' %}" class="profile-panel-toggle">Browse all →</a>
+      </div>
+      <div class="profile-panel-body">
+        <div class="profile-questions-list">
+          {% for q in questions|slice:":5" %}
+          <div class="profile-question-row">
+            <div>
+              <a href="{% url 'question_detail' q.id %}" class="profile-question-title">
+                {{ q.title|truncatechars:60 }}
+              </a>
+              <div class="profile-question-meta">{{ q.answer_count }} answer{{ q.answer_count|pluralize }}</div>
+            </div>
+            {% if q.answer_count > 0 %}
+              <span class="badge badge-success">Answered</span>
+            {% else %}
+              <span class="badge badge-warning">Open</span>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<!-- Toast — shown/filled by profile.js -->
+<div class="profile-toast" id="profileToast"></div>
+
+<!--
+  Data bridge to JavaScript
+  WHAT: Serialises every active Django message into one
+        data-messages string, read by profile.js to populate the
+        toast above on page load.
+  HOW:  Same hidden-element-with-data-attribute pattern used
+        elsewhere in the project (e.g. dashboard's #dashUsername,
+        attendance's #attendedDates) — Django messages only exist
+        server-side at render time, so they're encoded into the
+        HTML here for JavaScript to read after the fact.
+-->
+<div id="profileMessages"
+     {% if messages %}data-messages="{% for m in messages %}{{ m.tags }}:{{ m }}{% if not forloop.last %}|||{% endif %}{% endfor %}"{% endif %}
+     style="display:none;"></div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'users/profile.js' %}"></script>
+{% endblock %}

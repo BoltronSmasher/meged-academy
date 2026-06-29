@@ -1,0 +1,46 @@
+{% extends "layout_admin.html" %}
+{% load static %}
+{% block title %}Edit Announcement{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminannouncement/styles.css' %}">
+{% endblock %}
+{% block content %}
+<div class="ann-page">
+
+  <div style="margin-bottom: 1.5rem; position: relative; z-index: 1">
+    <a href="{% url 'adminannouncement:announcement_list_admin' %}"
+       style="font-size:0.8rem;color:var(--admin-text-muted);text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:0.2s ease;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      Back to Announcements
+    </a>
+  </div>
+
+  <div class="ann-form-wrapper">
+    <div class="ann-form-card">
+      <h2 class="ann-form-title">Edit Announcement</h2>
+      <p class="ann-form-subtitle">Update the content and details of this announcement</p>
+
+      <!-- Same form/template as create_announcement.html — the
+           form is pre-filled because views.py passes
+           AnnouncementForm(instance=ann) on GET. -->
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="ann-form-actions">
+          <button type="submit" class="btn btn-primary btn-glow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+            Save Changes
+          </button>
+          <a href="{% url 'adminannouncement:announcement_list_admin' %}" class="ann-cancel-link">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

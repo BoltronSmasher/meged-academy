@@ -1,0 +1,212 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}{{ question.title }} — Meged Academy{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'questions/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="q-detail-wrap">
+
+  <!-- Breadcrumb: quick link back to the full list -->
+  <div style="margin-bottom:1.2rem;">
+    <a href="{% url 'question_list' %}"
+       style="font-size:0.8rem;color:var(--fe-text-muted);text-decoration:none;
+              display:inline-flex;align-items:center;gap:5px;transition:0.2s ease;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      All Questions
+    </a>
+  </div>
+
+  <!--
+    Question card
+    WHAT: The full question — title, author/source/date, answer
+          count, and edit/delete links (only for the question's author).
+  -->
+  <div class="q-detail-card">
+    <div class="q-detail-banner"></div>
+    <div class="q-detail-body">
+
+      <!-- Title + meta -->
+      <div class="q-detail-title">{{ question.title }}</div>
+
+      <div class="q-detail-meta">
+        <!-- Author avatar — photo if set, otherwise initials -->
+        {% if question.author.profile_image %}
+          <img src="{{ question.author.profile_image.url }}"
+               alt="{{ question.author.username }}"
+               class="q-detail-avatar-img">
+        {% else %}
+          <div class="q-meta-avatar">{{ question.author.username|slice:":2"|upper }}</div>
+        {% endif %}
+
+        <strong style="font-size:0.85rem;">{{ question.author.username }}</strong>
+
+        {% if question.author.is_staff %}
+          <span class="q-source-badge admin">Admin</span>
+        {% else %}
+          <span class="q-source-badge student">Student</span>
+        {% endif %}
+
+        <span class="q-meta-dot"></span>
+
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span style="font-size:0.75rem;">{{ question.created_at|date:"M j, Y · g:i a" }}</span>
+
+        <span class="q-meta-dot"></span>
+        <span style="font-size:0.75rem;color:var(--fe-text-muted);">
+          {{ question.answers.count }} answer{{ question.answers.count|pluralize }}
+        </span>
+
+        <!-- Edit/Delete links only shown to the question's own author -->
+        {% if request.user == question.author %}
+        <div class="q-edit-actions" style="margin-left:auto;">
+          <a href="{% url 'edit_question' question.id %}" class="q-small-link">Edit</a>
+          <a href="{% url 'delete_question' question.id %}" class="q-small-link danger">Delete</a>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Content: linebreaks turns plain newlines into proper
+           paragraphs so the question displays the way it was
+           originally written -->
+      <div class="q-detail-content">{{ question.content|linebreaks }}</div>
+
+    </div>
+  </div>
+
+  <!--
+    Answers section
+    WHAT: Every full answer to this question, newest first,
+          paginated 8 per page (set in views.py).
+    HOW:  answers_page comes already sorted and paginated from
+          views.py — this template only renders what it's given,
+          no sorting logic happens here (unlike the Quick View
+          preview on the list page, which has to re-sort in the
+          template since it only receives the raw question object).
+  -->
+  <div class="q-answers-section">
+    <div class="q-answers-heading">
+      {{ answers_page.paginator.count }} Answer{{ answers_page.paginator.count|pluralize }}
+    </div>
+
+    {% for answer in answers_page %}
+    <div class="q-answer-card {% if answer.user.is_staff %}admin-answer{% else %}student-answer{% endif %}">
+      <div class="q-answer-card-meta">
+        <div style="display:flex;align-items:center;gap:6px;">
+
+          <!-- Profile picture of answerer -->
+          {% if answer.user.profile_image %}
+            <img src="{{ answer.user.profile_image.url }}"
+                 alt="{{ answer.user.username }}"
+                 class="q-detail-avatar-img">
+          {% else %}
+            <div class="q-meta-avatar">{{ answer.user.username|slice:":2"|upper }}</div>
+          {% endif %}
+
+          <strong style="font-size:0.82rem;">{{ answer.user.username }}</strong>
+          {% if answer.user.is_staff %}<span class="admin-badge">Admin</span>{% endif %}
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px;font-size:0.72rem;">
+          <span>{{ answer.created_at|date:"M j, Y · g:i a" }}</span>
+          <!-- Edit/Delete links only shown to the answer's own author -->
+          {% if request.user == answer.user %}
+          <a href="{% url 'edit_answer' answer.pk %}" class="q-small-link">Edit</a>
+          <a href="{% url 'delete_answer' answer.pk %}" class="q-small-link danger">Delete</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="q-answer-card-text">{{ answer.content|linebreaks }}</div>
+    </div>
+    {% empty %}
+    <div style="text-align:center;padding:2rem;background:var(--fe-bg);
+                border:1px dashed var(--fe-border);border-radius:var(--fe-radius);
+                color:var(--fe-text-muted);font-size:0.85rem;">
+      No answers yet. Be the first to answer below!
+    </div>
+    {% endfor %}
+
+    <!--
+      Answer pagination
+      WHAT: Previous/Next links for the answers list specifically.
+      HOW:  Uses ?apage= rather than ?page= — a deliberately
+            different query parameter name from the question list's
+            own pagination, since this same name (?page=) is what
+            the question_list page uses for ITS pagination. Using
+            apage here avoids any naming collision if this pattern
+            were ever combined with another paginated section on
+            the same page.
+    -->
+    {% if answers_page.has_other_pages %}
+    <nav class="pagination" style="margin-top:1rem;">
+      {% if answers_page.has_previous %}
+        <a class="page-link" href="?apage={{ answers_page.previous_page_number }}">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        </a>
+      {% endif %}
+      <span class="page-info">{{ answers_page.number }} / {{ answers_page.paginator.num_pages }}</span>
+      {% if answers_page.has_next %}
+        <a class="page-link" href="?apage={{ answers_page.next_page_number }}">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
+      {% endif %}
+    </nav>
+    {% endif %}
+  </div>
+
+  <!--
+    Post answer
+    WHAT: The answer-submission form, only shown to logged-in
+          users — logged-out visitors see a "Log in to answer"
+          prompt instead.
+    HOW:  Submits back to this same page as a POST request,
+          handled by the POST branch of question_detail in views.py.
+  -->
+  {% if request.user.is_authenticated %}
+  <div class="q-post-answer">
+    <div class="q-post-heading">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+           style="margin-right:5px;vertical-align:middle;">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      Post Your Answer
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <textarea name="content" class="q-post-textarea" rows="4"
+                placeholder="Write a clear and helpful answer…" required></textarea>
+      <div style="display:flex;gap:0.6rem;margin-top:0.8rem;align-items:center;">
+        <button type="submit" class="btn primary">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+          Post Answer
+        </button>
+        <a href="{% url 'question_list' %}" class="btn btn-secondary">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          Back
+        </a>
+      </div>
+    </form>
+  </div>
+  {% else %}
+  <div class="q-post-answer" style="text-align:center;">
+    <a href="{% url 'login' %}" class="btn primary">Log in to answer</a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'questions/scripts.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,592 @@
+/* =============================================
+   ATTENDANCE — Meged Academy  (premium)
+   attendance/static/attendance/styles.css
+   ============================================= */
+
+/* ─────────────────────────────────────────────
+   PAGE HEADER
+───────────────────────────────────────────── */
+.att-page-header {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  margin: 1.5rem 0 1.4rem; padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--fe-border); position: relative;
+}
+
+.att-page-header::after {
+  content: ""; position: absolute; bottom: -1px; left: 0;
+  width: 60px; height: 2px;
+  background: linear-gradient(90deg, var(--fe-primary), transparent);
+}
+
+.att-eyebrow {
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--fe-primary); margin-bottom: 4px;
+}
+
+.att-page-title {
+  font-family: var(--fe-font-display); font-size: 1.9rem; font-weight: 800;
+  color: var(--fe-text); letter-spacing: -0.02em; line-height: 1.1; margin: 0;
+}
+
+/* ─────────────────────────────────────────────
+   STATS STRIP
+───────────────────────────────────────────── */
+.att-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.7rem; margin-bottom: 1.4rem;
+}
+
+.att-stat {
+  background: var(--fe-surface); border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius); padding: 0.9rem 1.1rem;
+  box-shadow: var(--fe-shadow); transition: var(--fe-transition);
+}
+
+.att-stat:hover { transform: translateY(-2px); box-shadow: var(--fe-shadow-lg); }
+
+.att-stat-value {
+  font-family: var(--fe-font-display); font-size: 1.6rem; font-weight: 700;
+  color: var(--fe-primary); letter-spacing: -0.03em; line-height: 1; margin-bottom: 3px;
+}
+
+.att-stat-label {
+  font-size: 0.67rem; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--fe-text-muted);
+}
+
+/* ─────────────────────────────────────────────
+   MARK ATTENDANCE HERO
+───────────────────────────────────────────── */
+.att-mark-hero {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius-xl);
+  padding: 2rem 1.8rem;
+  margin-bottom: 1.4rem;
+  box-shadow: var(--fe-shadow-lg);
+  animation: attFadeIn 0.45s ease both;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Subtle warm glow in background */
+.att-mark-hero::before {
+  content: "";
+  position: absolute; top: -60px; right: -60px;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(224,123,42,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ── Prompt (not yet marked) ── */
+.att-mark-prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.att-mark-prompt-label {
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--fe-primary); margin-bottom: 2px;
+}
+
+.att-mark-prompt-date {
+  font-family: var(--fe-font-display); font-size: 1.1rem; font-weight: 700;
+  color: var(--fe-text); letter-spacing: -0.01em;
+}
+
+/* ── The big mark button ── */
+.att-mark-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 160px; height: 160px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(145deg, var(--fe-primary), #c96a1a);
+  box-shadow:
+    0 8px 32px rgba(224,123,42,0.35),
+    0 2px 8px rgba(224,123,42,0.2),
+    inset 0 1px 1px rgba(255,255,255,0.2);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden;
+  outline: none;
+}
+
+.att-mark-btn:hover {
+  transform: scale(1.05);
+  box-shadow:
+    0 14px 40px rgba(224,123,42,0.45),
+    0 4px 12px rgba(224,123,42,0.3),
+    inset 0 1px 1px rgba(255,255,255,0.2);
+}
+
+.att-mark-btn:active { transform: scale(0.97); }
+
+.att-mark-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+  transform: none;
+}
+
+/* Pulse ring animation */
+.att-mark-btn::before,
+.att-mark-btn::after {
+  content: "";
+  position: absolute; inset: -6px;
+  border-radius: 50%;
+  border: 2px solid rgba(224,123,42,0.3);
+  animation: markPulse 2.4s ease infinite;
+}
+
+.att-mark-btn::after {
+  inset: -14px;
+  border-color: rgba(224,123,42,0.15);
+  animation-delay: 0.8s;
+}
+
+@keyframes markPulse {
+  0%   { transform: scale(1);    opacity: 1; }
+  70%  { transform: scale(1.15); opacity: 0; }
+  100% { transform: scale(1.15); opacity: 0; }
+}
+
+.att-mark-btn.loading::before,
+.att-mark-btn.loading::after { animation: none; }
+
+.att-mark-btn-inner {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 6px; position: relative; z-index: 1;
+}
+
+.att-mark-btn-icon { color: white; }
+
+.att-mark-btn-text {
+  font-family: var(--fe-font-display);
+  font-size: 0.85rem; font-weight: 700;
+  color: white; letter-spacing: 0.04em;
+}
+
+/* Ripple */
+.att-mark-btn-ripple {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.25) 0%, transparent 70%);
+  opacity: 0; transition: opacity 0.3s ease;
+}
+
+.att-mark-btn:active .att-mark-btn-ripple { opacity: 1; }
+
+.att-mark-hint {
+  font-size: 0.78rem; color: var(--fe-text-muted); margin: 0;
+  line-height: 1.6;
+}
+
+.att-mark-hint span { font-size: 0.72rem; opacity: 0.7; }
+
+/* ── Already-marked (done) state ── */
+.att-mark-done {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+}
+
+.att-mark-done--animate .att-check-circle,
+.att-mark-done--animate .att-check-tick {
+  animation: checkIn 0.5s ease both;
+}
+
+@keyframes checkIn {
+  from { stroke-dashoffset: 200; opacity: 0; }
+  to   { stroke-dashoffset: 0;   opacity: 1; }
+}
+
+.att-mark-done-ring {
+  width: 72px; height: 72px; flex-shrink: 0;
+}
+
+.att-check-svg { width: 100%; height: 100%; }
+
+.att-check-circle {
+  stroke: #16a34a; stroke-width: 3;
+  stroke-dasharray: 200;
+  stroke-dashoffset: 0;
+}
+
+.att-check-tick {
+  stroke: #16a34a; stroke-width: 4;
+  stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 60; stroke-dashoffset: 0;
+}
+
+.att-mark-done-title {
+  font-family: var(--fe-font-display); font-size: 1.1rem; font-weight: 800;
+  color: var(--fe-text); letter-spacing: -0.01em; margin-bottom: 3px;
+}
+
+.att-mark-done-date {
+  font-size: 0.8rem; color: var(--fe-text-muted);
+}
+
+/* ─────────────────────────────────────────────
+   STREAK CARD
+───────────────────────────────────────────── */
+.att-streak-card {
+  background: linear-gradient(135deg, rgba(224,123,42,0.07) 0%, rgba(255,107,61,0.05) 100%);
+  border: 1px solid rgba(224,123,42,0.18);
+  border-radius: var(--fe-radius-lg); padding: 1.2rem 1.4rem;
+  display: flex; align-items: center; gap: 1rem;
+  margin-bottom: 1.4rem; animation: attFadeIn 0.4s ease 0.1s both;
+}
+
+.att-streak-icon { font-size: 2rem; }
+
+.att-streak-value {
+  font-family: var(--fe-font-display); font-size: 2.2rem; font-weight: 800;
+  color: var(--fe-primary); letter-spacing: -0.04em; line-height: 1;
+}
+
+.att-streak-label {
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--fe-text-muted);
+}
+
+.att-streak-message {
+  flex: 1; font-size: 0.82rem; color: var(--fe-text-muted);
+}
+
+/* ─────────────────────────────────────────────
+   PREMIUM CALENDAR
+───────────────────────────────────────────── */
+.att-calendar-card {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius-xl);
+  padding: 1.6rem 1.5rem 1.2rem;
+  box-shadow: var(--fe-shadow-lg);
+  margin-bottom: 1.4rem;
+  animation: attFadeIn 0.4s ease 0.15s both;
+}
+
+@keyframes attFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Header */
+.att-cal-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 1.2rem;
+}
+
+.att-cal-title {
+  font-family: var(--fe-font-display); font-size: 1.25rem; font-weight: 800;
+  color: var(--fe-text); letter-spacing: -0.02em; line-height: 1.2;
+}
+
+.att-cal-subtitle {
+  font-size: 0.72rem; color: var(--fe-text-muted); margin-top: 2px;
+  font-weight: 500;
+}
+
+.att-cal-nav {
+  display: flex; gap: 4px; align-items: center;
+}
+
+.att-cal-nav-btn {
+  width: 32px; height: 32px; border-radius: 10px;
+  border: 1px solid var(--fe-border);
+  background: var(--fe-bg-alt);
+  color: var(--fe-text);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: var(--fe-transition);
+}
+
+.att-cal-nav-btn:hover {
+  background: var(--fe-primary); color: white;
+  border-color: var(--fe-primary);
+  transform: scale(1.05);
+}
+
+.att-cal-nav-today {
+  height: 32px; padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--fe-border);
+  background: var(--fe-bg-alt);
+  color: var(--fe-primary);
+  cursor: pointer;
+  font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.06em;
+  transition: var(--fe-transition);
+}
+
+.att-cal-nav-today:hover {
+  background: var(--fe-primary); color: white;
+  border-color: var(--fe-primary);
+}
+
+/* Day-of-week labels */
+.att-cal-day-labels {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 6px;
+}
+
+.att-cal-day-labels span {
+  text-align: center; font-size: 0.62rem; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--fe-text-muted); padding: 0 0 6px;
+}
+
+/* Grid */
+.att-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+/* Individual cells */
+.att-cal-cell {
+  position: relative;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  cursor: default;
+  transition: transform 0.15s ease;
+}
+
+.att-cal-cell.empty { visibility: hidden; }
+
+.att-cal-cell:not(.empty):not(.future):hover { transform: scale(1.1); }
+
+/* The ring element (behind the number) */
+.att-cell-ring {
+  position: absolute; inset: 0;
+  border-radius: 10px;
+  transition: background 0.2s ease, border 0.2s ease;
+}
+
+/* The number */
+.att-cell-num {
+  position: relative; z-index: 1;
+  font-size: 0.82rem; font-weight: 500;
+  color: var(--fe-text-muted);
+  line-height: 1;
+}
+
+/* ── Present state ── rich green fill */
+.att-cal-cell.present .att-cell-ring {
+  background: linear-gradient(145deg, #dcfce7, #bbf7d0);
+  border: 1px solid #86efac;
+  box-shadow: 0 2px 8px rgba(34,197,94,0.2);
+}
+
+.att-cal-cell.present .att-cell-num {
+  color: #15803d; font-weight: 700;
+}
+
+/* ── Today state ── amber outline */
+.att-cal-cell.today .att-cell-ring {
+  border: 2px solid var(--fe-primary);
+  background: rgba(224,123,42,0.06);
+}
+
+.att-cal-cell.today .att-cell-num {
+  color: var(--fe-primary); font-weight: 800;
+}
+
+/* ── Today + Present ── amber fill */
+.att-cal-cell.today.present .att-cell-ring {
+  background: linear-gradient(145deg, rgba(224,123,42,0.15), rgba(224,123,42,0.08));
+  border-color: var(--fe-primary);
+  box-shadow: 0 2px 12px rgba(224,123,42,0.25);
+}
+
+.att-cal-cell.today.present .att-cell-num { color: var(--fe-primary); }
+
+/* ── Absent (past, not present) ── faint dot */
+.att-cal-cell.absent .att-cell-num {
+  color: var(--fe-text-light, #ccc); opacity: 0.55;
+}
+
+/* ── Future days ── very faint */
+.att-cal-cell.future .att-cell-num {
+  color: var(--fe-text-light, #ccc); opacity: 0.3;
+}
+
+/* ── Legend ── */
+.att-cal-legend {
+  display: flex; gap: 1.2rem; margin-top: 1.1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--fe-border);
+}
+
+.att-leg-item {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 0.7rem; color: var(--fe-text-muted); font-weight: 500;
+}
+
+.att-leg-dot {
+  width: 12px; height: 12px; border-radius: 4px; flex-shrink: 0;
+}
+
+.att-leg-dot.present { background: #dcfce7; border: 1px solid #86efac; }
+.att-leg-dot.today   { background: rgba(224,123,42,0.1); border: 2px solid var(--fe-primary); }
+.att-leg-dot.absent  { background: var(--fe-bg-alt); border: 1px solid var(--fe-border); opacity: 0.5; }
+
+/* =============================================
+   RESPONSIVE — replace the existing
+   @media (max-width: 640px) block at the
+   bottom of attendance/styles.css with this.
+   4 breakpoints: 992 / 768 / 480 / 360px
+   ============================================= */
+
+/* ── 992px: sidebar collapses ── */
+@media (max-width: 992px) {
+  .att-stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ── 768px: tablet portrait ── */
+@media (max-width: 768px) {
+
+  .att-page-header {
+    margin: 1.2rem 0 1.2rem;
+  }
+
+  .att-page-title { font-size: 1.55rem; }
+
+  .att-stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem;
+  }
+
+  .att-mark-hero {
+    padding: 1.6rem 1.3rem;
+  }
+
+  .att-mark-btn { width: 140px; height: 140px; }
+
+  .att-streak-card {
+    padding: 1rem 1.1rem;
+    gap: 0.8rem;
+  }
+
+  .att-streak-value { font-size: 1.8rem; }
+  .att-streak-icon  { font-size: 1.6rem; }
+  .att-streak-message { font-size: 0.78rem; }
+
+  .att-calendar-card {
+    padding: 1.3rem 1.1rem 1rem;
+  }
+
+  .att-cal-title { font-size: 1.1rem; }
+}
+
+/* ── 480px: small phones ── */
+@media (max-width: 480px) {
+
+  .att-eyebrow { font-size: 0.6rem; }
+  .att-page-title { font-size: 1.25rem; }
+
+  .att-stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .att-stat { padding: 0.75rem 0.9rem; }
+  .att-stat-value { font-size: 1.3rem; }
+  .att-stat-label { font-size: 0.6rem; }
+
+  /* Mark hero */
+  .att-mark-hero {
+    padding: 1.3rem 1rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .att-mark-btn { width: 115px; height: 115px; }
+  .att-mark-btn-text { font-size: 0.75rem; }
+  .att-mark-btn-icon { width: 18px; height: 18px; }
+
+  .att-mark-prompt-date { font-size: 1rem; }
+  .att-mark-hint { font-size: 0.72rem; }
+
+  /* Done state: stack on small phones */
+  .att-mark-done {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.8rem;
+  }
+
+  .att-mark-done-ring { width: 60px; height: 60px; }
+  .att-mark-done-title { font-size: 1rem; }
+
+  /* Streak */
+  .att-streak-card {
+    flex-direction: column;
+    text-align: center;
+    padding: 1rem;
+    gap: 0.5rem;
+  }
+
+  /* Calendar */
+  .att-calendar-card {
+    padding: 1.1rem 0.85rem 0.9rem;
+  }
+
+  .att-cal-header {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .att-cal-title { font-size: 1rem; }
+  .att-cal-subtitle { font-size: 0.68rem; }
+
+  .att-cal-nav-btn,
+  .att-cal-nav-today { height: 28px; }
+  .att-cal-nav-btn { width: 28px; }
+
+  .att-cal-day-labels span { font-size: 0.58rem; }
+
+  .att-cal-grid { gap: 4px; }
+  .att-cal-cell { border-radius: 7px; }
+  .att-cell-ring { border-radius: 7px; }
+  .att-cell-num { font-size: 0.72rem; }
+
+  /* Legend wraps */
+  .att-cal-legend {
+    flex-wrap: wrap;
+    gap: 0.7rem;
+  }
+
+  .att-leg-item { font-size: 0.66rem; }
+}
+
+/* ── 360px: very small phones ── */
+@media (max-width: 360px) {
+
+  .att-page-title { font-size: 1.1rem; }
+
+  .att-stats { gap: 0.4rem; }
+  .att-stat  { padding: 0.65rem 0.7rem; }
+  .att-stat-value { font-size: 1.1rem; }
+
+  .att-mark-hero { padding: 1.1rem 0.85rem; }
+  .att-mark-btn  { width: 100px; height: 100px; }
+  .att-mark-btn-text { font-size: 0.68rem; }
+
+  .att-streak-value { font-size: 1.6rem; }
+
+  .att-calendar-card { padding: 0.95rem 0.7rem 0.8rem; }
+  .att-cell-num { font-size: 0.66rem; }
+  .att-cal-day-labels span { font-size: 0.54rem; }
+}

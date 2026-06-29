@@ -1,0 +1,67 @@
+{% extends "layout_admin.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminvideos/styles.css' %}">
+{% endblock %}
+
+{% block title %}Upload Video{% endblock %}
+
+{% block content %}
+<div class="vid-page">
+
+  <!--
+    Breadcrumb
+    WHAT: Back-link to the video list, placed above the form card.
+    WHY:  Gives the admin a clear escape route if they opened this
+          page by mistake, without relying on the browser's back button.
+  -->
+  <div style="margin-bottom:1.5rem; position:relative; z-index:1;">
+    <a href="{% url 'adminvideos:video_list_admin' %}" style="font-size:0.8rem; color:var(--admin-text-muted); text-decoration:none; display:inline-flex; align-items:center; gap:5px; transition:0.2s ease;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to Videos
+    </a>
+  </div>
+
+  <div class="vid-form-wrapper">
+    <div class="vid-form-card">
+
+      <h2 class="vid-form-title">Upload Video</h2>
+      <p class="vid-form-subtitle">Add a new academic video to the media library</p>
+
+      <div class="vid-section-label">Video Details</div>
+
+      <!--
+        Upload form
+        WHAT: Submits the AdminVideoForm fields (title, description,
+              subject, video_file) to create a new Video record.
+        HOW:  enctype="multipart/form-data" is mandatory for file uploads
+              — without it, the browser sends only the text fields and the
+              video_file field arrives at the server as empty, causing
+              validation to fail even when a file was selected.
+              {% csrf_token %} is required for Django to accept the POST.
+        NOTE: uploaded_by is NOT a form field. The upload_video_admin view
+              sets it to request.user after the form validates, so the admin
+              cannot attribute the upload to someone else.
+      -->
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="vid-form-actions">
+          <button type="submit" class="btn btn-primary btn-glow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+            Save Video
+          </button>
+          <a href="{% url 'adminvideos:video_list_admin' %}" class="vid-cancel-link">Cancel</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'adminvideos/scripts.js' %}"></script>
+{% endblock %}

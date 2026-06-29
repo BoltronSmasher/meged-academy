@@ -1,0 +1,84 @@
+{% extends 'layout_admin.html' %}
+{% load static %}
+
+<!-- ===================== ask_question.html =====================
+     WHAT: Form page where an admin posts a new question to the
+           student discussion board.
+     HOW:  Renders QuestionForm via {{ form.as_p }}, submits via
+           POST, and redirects to the question list on success.
+           A back link above the card and a Cancel link inside it
+           both return to the list without saving anything.
+     WHY:  Admins may need to seed the board with FAQ-style questions
+           or discussion prompts, so this form reuses the same
+           QuestionForm (and the same Question model) as the student-
+           facing question page rather than a separate admin-only type.
+     ============================================================ -->
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminquestions/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="aq-page">
+
+  <!--
+    Breadcrumb
+    WHAT: Back link above the form card so the admin can return to
+          the list without filling in or cancelling the form.
+  -->
+  <div style="margin-bottom:1.4rem; position:relative; z-index:1;">
+    <a href="{% url 'adminquestions:question_list' %}"
+       style="font-size:0.8rem; color:var(--admin-text-muted); text-decoration:none; display:inline-flex; align-items:center; gap:5px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      Back to Questions
+    </a>
+  </div>
+
+  <!--
+    Form card
+    WHAT: Centred card containing the question form — title, subtitle,
+          a section label, the rendered form fields, and the submit/
+          cancel controls.
+    HOW:  Django renders QuestionForm as <p> tags via {{ form.as_p }}.
+          CSS in styles.css (`.aq-form-card form p` and related rules)
+          overrides the browser defaults to match the admin design system.
+    NOTE: {% csrf_token %} is required by Django's CSRF middleware —
+          omitting it would cause every POST to be rejected with a
+          403 Forbidden response.
+  -->
+  <div class="aq-form-wrapper">
+    <div class="aq-form-card">
+
+      <h2 class="aq-form-title">Ask a Question</h2>
+      <p class="aq-form-subtitle">Submit a new question for discussion</p>
+
+      <div class="aq-form-section-label">Question Details</div>
+
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="aq-form-actions">
+          <button type="submit" class="btn btn-primary btn-glow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+            Submit Question
+          </button>
+          <!--
+            Cancel link
+            WHY: An <a> tag (not a button) is used deliberately —
+                 clicking it navigates away without submitting the form,
+                 whereas a button inside the form would trigger submission.
+          -->
+          <a href="{% url 'adminquestions:question_list' %}" class="aq-cancel-link">Cancel</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

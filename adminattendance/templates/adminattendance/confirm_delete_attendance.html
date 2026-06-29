@@ -1,0 +1,44 @@
+{% extends "layout_admin.html" %}
+{% load static %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminattendance/styles.css' %}">
+{% endblock %}
+{% block content %}
+<div class="at-page">
+
+  <!-- Confirmation step before the actual delete — views.py only
+       deletes on POST, this GET page just asks "are you sure". -->
+  <div class="at-delete-wrapper">
+    <div class="at-delete-card">
+      <div class="at-delete-icon">🗑️</div>
+
+      <h2 class="at-delete-title">Delete Record</h2>
+      <p class="at-delete-desc">
+        Are you sure you want to permanently remove this attendance record?
+        This cannot be undone.
+      </p>
+
+      <div class="at-delete-target">
+        {{ record.user.get_full_name|default:record.user.username }}
+        <small>
+          @{{ record.user.username }} &nbsp;·&nbsp; {{ record.date|date:"l, M d, Y" }}
+        </small>
+      </div>
+
+      <form method="POST">
+        {% csrf_token %}
+        <div class="at-delete-actions">
+          <button type="submit" class="btn btn-danger">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            </svg>
+            Yes, Delete
+          </button>
+          <a href="{% url 'adminattendance:attendance_list_admin' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

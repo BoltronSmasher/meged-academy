@@ -1,0 +1,1152 @@
+/* =============================================
+   QUIZ APP — Meged Academy
+   quiz/static/quiz/styles.css
+
+   WHAT: Layout, colour, and animation for every quiz page —
+         list (page header, stats, filter bar, quiz cards), detail
+         (quiz info, attempts progress bar), take-quiz (questions,
+         timer, calculator), and results (animated score ring,
+         question breakdown).
+   HOW:  Reuses the project's shared CSS variables (e.g.
+         --fe-primary), the same approach used across every other app.
+   ============================================= */
+
+/* ── Page header ──
+   WHAT: Title block at the top of the list page. */
+.quiz-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin: 1.5rem 0 1.4rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--fe-border);
+  position: relative;
+}
+
+.quiz-page-header::after {
+  content: "";
+  position: absolute;
+  bottom: -1px; left: 0;
+  width: 60px; height: 2px;
+  background: linear-gradient(90deg, var(--fe-primary), transparent);
+}
+
+.quiz-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fe-primary);
+  margin-bottom: 4px;
+}
+
+.quiz-page-title {
+  font-family: var(--fe-font-display);
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--fe-text);
+  letter-spacing: -0.02em;
+  margin: 0;
+  line-height: 1.1;
+}
+
+/* ── Filter bar ──
+   WHAT: Search/subject/instructor/category/date filter row, plus
+         the hidden custom date range (toggled by scripts.js).
+   NOTE: #quiz-date-range.hide / .show classes below are defined
+         but the actual toggle in scripts.js sets
+         el.style.display directly rather than adding/removing
+         these classes — these two rules may be leftover from an
+         earlier version of the toggle approach. */
+.quiz-filter-bar {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius-lg);
+  padding: 1.1rem 1.3rem;
+  margin-bottom: 1.6rem;
+  box-shadow: var(--fe-shadow);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.7rem;
+  animation: qFadeIn 0.4s ease both;
+}
+
+@keyframes qFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.quiz-filter-group { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 4px; 
+  flex: 1; 
+  min-width: 130px; 
+}
+
+.quiz-filter-label {
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fe-text-muted);
+}
+
+.quiz-input {
+  font-family: var(--fe-font-body);
+  font-size: 0.875rem;
+  padding: 0.52rem 0.85rem;
+  border: 1.5px solid var(--fe-border);
+  border-radius: 9px;
+  background: var(--fe-bg);
+  color: var(--fe-text);
+  outline: none;
+  transition: var(--fe-transition);
+  width: 100%;
+  cursor: pointer;
+}
+
+.quiz-input:focus {
+  border-color: var(--fe-primary);
+  background: var(--fe-surface);
+  box-shadow: 0 0 0 3px var(--fe-glow);
+}
+
+.quiz-filter-actions { display: flex; gap: 0.5rem; align-items: flex-end; }
+
+#quiz-date-range.hide {
+  display: none;
+}
+
+#quiz-date-range.show {
+  display: flex;
+}
+
+/* ── Stats strip ──
+   WHAT: Total Quizzes / My Attempts / Unlocked cards. */
+.quiz-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.7rem;
+  margin-bottom: 1.4rem;
+}
+
+.quiz-stat {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius);
+  padding: 0.8rem 1rem;
+  text-align: center;
+  box-shadow: var(--fe-shadow);
+  transition: var(--fe-transition);
+}
+
+.quiz-stat:hover { transform: translateY(-2px); box-shadow: var(--fe-shadow-lg); }
+
+.quiz-stat-value {
+  font-family: var(--fe-font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--fe-primary);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin-bottom: 3px;
+}
+
+.quiz-stat-label {
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fe-text-muted);
+}
+
+/* ── Subject section heading ──
+   WHAT: The small "MATHEMATICS", "ENGLISH LANGUAGE" etc. label
+         above each subject's row of quiz cards. */
+.quiz-subject-heading {
+  font-family: var(--fe-font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--fe-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 1.4rem 0 0.8rem;
+}
+
+.quiz-subject-heading::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--fe-border);
+}
+
+/* ── Quiz cards grid ──
+   WHAT: The grid of quiz cards within a subject's section.
+   HOW:  Locked cards get a grey top accent and reduced opacity
+         instead of the usual orange gradient and hover lift,
+         making locked quizzes visually distinct at a glance. */
+.quiz-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.quiz-card {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius-lg);
+  padding: 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  transition: var(--fe-transition);
+  position: relative;
+  overflow: hidden;
+  animation: qFadeIn 0.4s ease both;
+  text-decoration: none;
+  color: inherit;
+}
+
+.quiz-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  opacity: 0.6;
+  transition: var(--fe-transition);
+}
+
+.quiz-card.unlocked::before { background: linear-gradient(90deg, var(--fe-primary), var(--fe-accent)); }
+.quiz-card.locked::before   { background: linear-gradient(90deg, #94a3b8, #cbd5e1); }
+
+.quiz-card:hover {
+  border-color: var(--fe-border-warm);
+  box-shadow: var(--fe-shadow-lg);
+  transform: translateY(-3px);
+}
+
+.quiz-card:hover::before { opacity: 1; }
+
+.quiz-card.locked { opacity: 0.75; }
+.quiz-card.locked:hover { border-color: var(--fe-border); box-shadow: var(--fe-shadow); }
+
+/* Lock overlay
+   NOTE: Defined here but not currently referenced by any of the
+   quiz templates — quiz_list.html instead shows lock status using
+   the .quiz-status-badge.locked pill (with an inline lock SVG
+   icon), not this separate icon box. May be unused, or intended
+   for a different lock-display style. */
+.quiz-lock-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.quiz-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+
+.quiz-card-title {
+  font-family: var(--fe-font-display);
+  font-size: 0.97rem;
+  font-weight: 700;
+  color: var(--fe-text);
+  line-height: 1.35;
+  flex: 1;
+}
+
+.quiz-card-title a { text-decoration: none; color: inherit; }
+.quiz-card-title a:hover { color: var(--fe-primary); }
+
+.quiz-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 20px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.quiz-status-badge.unlocked { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+.quiz-status-badge.locked   { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+
+.qz-category-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 20px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1.4;
+}
+
+/* One colour per category value */
+.qz-cat-exam {
+  background: #fff1f2;
+  color: #be123c;
+  border-color: #fecdd3;
+}
+.qz-cat-test {
+  background: #fff7ed;
+  color: #c2410c;
+  border-color: #fed7aa;
+}
+.qz-cat-classwork {
+  background: #f0fdf4;
+  color: #166534;
+  border-color: #bbf7d0;
+}
+
+.quiz-card-desc {
+  font-size: 0.82rem;
+  color: var(--fe-text-muted);
+  line-height: 1.55;
+  flex: 1;
+}
+
+.quiz-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  color: var(--fe-text-light);
+  flex-wrap: wrap;
+}
+
+.quiz-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--fe-border);
+  margin-top: auto;
+}
+
+/* ── Empty state ──
+   WHAT: Shown when no quizzes match the active filters. */
+.quiz-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 3rem 2rem;
+  background: var(--fe-surface);
+  border: 1px dashed var(--fe-border);
+  border-radius: var(--fe-radius-lg);
+  color: var(--fe-text-muted);
+  font-size: 0.875rem;
+}
+
+/* ── Detail page ──
+   WHAT: Layout for the single-quiz info view — centred card,
+         title/description, meta chips, the attempts-used progress
+         bar, and the Start/Retake/Locked action row. */
+.quiz-detail-wrap { max-width: 700px; margin: 0 auto; padding: 1rem 0 3rem; }
+
+.quiz-detail-card {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius-xl);
+  overflow: hidden;
+  box-shadow: var(--fe-shadow-lg);
+  animation: qFadeIn 0.4s ease both;
+}
+
+.quiz-detail-banner {
+  height: 5px;
+  background: linear-gradient(90deg, var(--fe-primary), var(--fe-accent), transparent);
+}
+
+.quiz-detail-body { padding: 2rem; }
+
+.quiz-detail-title {
+  font-family: var(--fe-font-display);
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--fe-text);
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  margin-bottom: 0.6rem;
+}
+
+.quiz-detail-desc {
+  font-size: 0.9rem;
+  color: var(--fe-text-muted);
+  line-height: 1.65;
+  margin-bottom: 1.2rem;
+}
+
+.quiz-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.4rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--fe-border);
+}
+
+.quiz-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: var(--fe-bg-alt);
+  border: 1px solid var(--fe-border);
+  color: var(--fe-text-muted);
+}
+
+/* Attempts bar
+   HOW: .quiz-attempts-fill's width is set inline by the template
+   using {% widthratio %} (e.g. width: 40%), not by this CSS — this
+   class only styles the bar's appearance, not its fill amount. */
+.quiz-attempts-bar {
+  background: var(--fe-bg-alt);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius);
+  padding: 1rem 1.2rem;
+  margin-bottom: 1.4rem;
+}
+
+.quiz-attempts-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fe-text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.quiz-attempts-track {
+  background: var(--fe-border);
+  border-radius: 4px;
+  height: 6px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+
+.quiz-attempts-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--fe-primary), var(--fe-accent));
+  transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+}
+
+.quiz-attempts-text {
+  font-size: 0.75rem;
+  color: var(--fe-text-muted);
+  font-weight: 500;
+}
+
+.quiz-detail-actions {
+  display: flex;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+/* ── Take quiz ──
+   WHAT: Layout for the quiz-taking page — the sticky-feeling
+         header (title, answer-progress badge, timer), each
+         question block, and the submit bar at the bottom. */
+.take-quiz-wrap { max-width: 760px; margin: 0 auto; padding: 1rem 0 3rem; }
+
+.take-quiz-header {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius-lg);
+  padding: 1.3rem 1.5rem;
+  margin-bottom: 1.4rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: var(--fe-shadow);
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.take-quiz-title {
+  font-family: var(--fe-font-display);
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--fe-text);
+  letter-spacing: -0.02em;
+}
+
+.take-quiz-meta {
+  font-size: 0.78rem;
+  color: var(--fe-text-muted);
+  margin-top: 3px;
+}
+
+/* Question blocks
+   WHAT: Each individual question card, including its answer
+         choices and the radio-button styling. */
+.question-block {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius-lg);
+  padding: 1.4rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--fe-shadow);
+  animation: qFadeIn 0.4s ease both;
+  transition: var(--fe-transition);
+}
+
+.question-block:hover { border-color: var(--fe-border-warm); }
+
+.question-number {
+  font-family: var(--fe-font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--fe-primary);
+  margin-bottom: 0.5rem;
+}
+
+.question-text {
+  font-family: var(--fe-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--fe-text);
+  line-height: 1.45;
+  margin-bottom: 1rem;
+}
+
+.choices-list { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.choice-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0.65rem 0.9rem;
+  border: 1.5px solid var(--fe-border);
+  border-radius: 9px;
+  cursor: pointer;
+  transition: var(--fe-transition);
+  font-size: 0.875rem;
+  color: var(--fe-text);
+  background: var(--fe-bg);
+  user-select: none;
+}
+
+.choice-label:hover {
+  border-color: var(--fe-primary);
+  background: rgba(224,123,42,0.04);
+}
+
+.choice-label input[type="radio"] {
+  width: 16px; height: 16px;
+  accent-color: var(--fe-primary);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* HOW: :has(input:checked) lets the whole label box re-style
+   itself the moment its own radio button becomes selected,
+   without scripts.js needing to add or remove any class manually
+   — this is done purely in CSS using the relatively new :has()
+   relational selector. */
+.choice-label:has(input:checked) {
+  border-color: var(--fe-primary);
+  background: rgba(224,123,42,0.08);
+  font-weight: 600;
+  color: var(--fe-primary-dk);
+}
+
+/* Submit bar
+   WHAT: The sticky-feeling footer holding the live "answered"
+         progress message and the Submit Quiz button. */
+.take-quiz-submit {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius-lg);
+  padding: 1.2rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  box-shadow: var(--fe-shadow);
+  flex-wrap: wrap;
+}
+
+.take-quiz-progress-text {
+  font-size: 0.8rem;
+  color: var(--fe-text-muted);
+  font-weight: 500;
+}
+
+/* ── Calculator ──
+   WHAT: The floating toggle button and the draggable calculator
+         window it opens — drag behaviour and button logic live in
+         scripts.js, this only handles appearance/positioning. */
+.calc-toggle-btn {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 500;
+  background: var(--fe-surface);
+  border: 1.5px solid var(--fe-border);
+  border-radius: 12px;
+  padding: 0.6rem 1rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--fe-text);
+  cursor: pointer;
+  box-shadow: var(--fe-shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: var(--fe-transition);
+  font-family: var(--fe-font-body);
+}
+
+.calc-toggle-btn:hover {
+  border-color: var(--fe-primary);
+  color: var(--fe-primary);
+  box-shadow: 0 6px 24px var(--fe-glow);
+}
+
+.calculator-box {
+  position: fixed;
+  bottom: 5rem;
+  right: 1.5rem;
+  z-index: 600;
+  width: 280px;
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius-lg);
+  box-shadow: var(--fe-shadow-lg);
+  overflow: hidden;
+  display: none;
+  animation: qFadeIn 0.25s ease;
+  user-select: none;
+}
+
+.calc-drag-handle {
+  background: var(--fe-bg-alt);
+  padding: 0.6rem 0.9rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fe-text-muted);
+  cursor: grab;
+  border-bottom: 1px solid var(--fe-border);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.calc-drag-handle:active { cursor: grabbing; }
+
+.calc-display {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 1.3rem;
+  font-weight: 600;
+  text-align: right;
+  border: none;
+  border-bottom: 1px solid var(--fe-border);
+  background: var(--fe-bg);
+  color: var(--fe-text);
+  outline: none;
+}
+
+.calc-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--fe-border);
+  padding: 1px;
+}
+
+.calc-buttons button {
+  background: var(--fe-surface);
+  border: none;
+  padding: 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--fe-text);
+  cursor: pointer;
+  transition: 0.15s ease;
+  font-family: var(--fe-font-body);
+}
+
+.calc-buttons button:hover { background: var(--fe-bg-alt); color: var(--fe-primary); }
+.calc-buttons button:active { transform: scale(0.94); }
+
+.calc-buttons button[data-fn] {
+  font-size: 0.72rem;
+  color: var(--fe-text-muted);
+  background: var(--fe-bg-alt);
+}
+
+.calc-buttons button[data-fn]:hover { color: var(--fe-primary); }
+
+#calc-equals {
+  background: var(--fe-primary);
+  color: white;
+}
+
+#calc-equals:hover { background: var(--fe-primary-dk); }
+
+#calc-clear {
+  background: #fee2e2;
+  color: #dc2626;
+  grid-column: span 4;
+}
+
+#calc-clear:hover { background: #fecaca; }
+
+.calc-buttons button.zero { grid-column: span 1; }
+
+/* ── Results page ──
+   WHAT: Layout for the score hero (animated ring, verdict badge,
+         summary stats, actions) and the question-by-question
+         breakdown below it. */
+.results-wrap { max-width: 760px; margin: 0 auto; padding: 1rem 0 3rem; }
+
+/* Score hero
+   HOW: The ring is drawn with two overlapping SVG circles — one
+   grey background circle (always full) and one coloured "fill"
+   circle whose visible portion is controlled by
+   stroke-dasharray/stroke-dashoffset (animated by scripts.js).
+   transform: rotate(-90deg) starts the fill at the 12 o'clock
+   position instead of SVG's default 3 o'clock start point, so it
+   fills clockwise from the top like a typical progress ring. */
+.results-score-hero {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius-xl);
+  padding: 2.4rem;
+  text-align: center;
+  margin-bottom: 1.2rem;
+  box-shadow: var(--fe-shadow-lg);
+  animation: qFadeIn 0.5s ease both;
+  position: relative;
+  overflow: hidden;
+}
+
+.results-score-hero::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--fe-primary), var(--fe-accent), transparent);
+}
+
+.results-score-ring {
+  width: 110px; height: 110px;
+  margin: 0 auto 1rem;
+  position: relative;
+}
+
+.results-score-ring svg { transform: rotate(-90deg); }
+
+.results-score-ring-bg  { fill: none; stroke: var(--fe-bg-alt); stroke-width: 8; }
+.results-score-ring-fill {
+  fill: none;
+  stroke: var(--fe-primary);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 283;
+  stroke-dashoffset: 283;
+  transition: stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1);
+}
+
+.results-score-ring-fill.animate { stroke-dashoffset: var(--dash-offset, 283); }
+
+.results-score-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.results-score-pct {
+  font-family: var(--fe-font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--fe-text);
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.results-score-label {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fe-text-muted);
+}
+
+.results-quiz-title {
+  font-family: var(--fe-font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--fe-text);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.4rem;
+}
+
+.results-summary {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+.results-stat {
+  text-align: center;
+}
+
+.results-stat-value {
+  font-family: var(--fe-font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--fe-primary);
+  letter-spacing: -0.03em;
+}
+
+.results-stat-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fe-text-muted);
+}
+
+/* Result verdict
+   WHAT: The "🏆 Excellent!" / "👍 Good Job!" etc. badge — which
+   message and colour is shown is decided in quiz_result.html based
+   on the score thresholds, this only styles the four variants. */
+.results-verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 14px;
+  border-radius: 20px;
+  margin-top: 0.8rem;
+}
+
+.results-verdict.excellent { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+.results-verdict.good      { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+.results-verdict.average   { background: #fef9c3; color: #713f12; border: 1px solid #fef08a; }
+.results-verdict.poor      { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+/* Results actions
+   WHAT: Retake/My Attempts/All Quizzes button row below the score hero. */
+.results-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  margin-top: 1.4rem;
+}
+
+/* Breakdown section
+   WHAT: The "Question Breakdown" label above the list of
+   per-question result cards. */
+.results-breakdown-heading {
+  font-family: var(--fe-font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--fe-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 1rem;
+}
+
+.results-breakdown-heading::after {
+  content: ""; flex: 1; height: 1px; background: var(--fe-border);
+}
+
+.result-question-card {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius-lg);
+  padding: 1.2rem;
+  margin-bottom: 0.8rem;
+  animation: qFadeIn 0.35s ease both;
+  box-shadow: var(--fe-shadow);
+}
+
+.result-q-text {
+  font-family: var(--fe-font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--fe-text);
+  margin-bottom: 0.8rem;
+  line-height: 1.4;
+}
+
+.result-choices { display: flex; flex-direction: column; gap: 0.4rem; }
+
+.result-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.5rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  border: 1px solid transparent;
+  background: var(--fe-bg-alt);
+  color: var(--fe-text-muted);
+}
+
+.result-choice.correct {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+  font-weight: 600;
+}
+
+.result-choice.incorrect {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+.result-choice-icon { flex-shrink: 0; font-size: 0.8rem; }
+
+.result-choice-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 5px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.result-choice.correct   .result-choice-label { background: rgba(22,163,74,0.15); color: #166534; }
+.result-choice.incorrect .result-choice-label { background: rgba(153,27,27,0.1);  color: #991b1b; }
+
+/* =============================================
+   RESPONSIVE BREAKPOINTS
+
+   WHAT: Layout adjustments at four screen widths, applied across
+         all four quiz pages (list, detail, take-quiz, results).
+   HOW:  992px — filter bar 2-column grid, quiz cards 2-column,
+                 take-quiz header wraps
+         768px — tablet portrait: filter bar/cards single column,
+                 detail/take-quiz/results actions stack vertically
+         480px — small phones: further size/spacing reductions
+                 across every page, calculator shrinks
+         360px — very small phones: final size reductions
+   ============================================= */
+
+/* ── 992px: sidebar collapses ── */
+@media (max-width: 992px) {
+
+  /* Filter bar: 2-col grid */
+  .quiz-filter-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+    padding: 1rem 1.1rem;
+  }
+
+  .quiz-filter-bar .quiz-filter-group:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .quiz-filter-actions { grid-column: 1 / -1; justify-content: flex-end; }
+
+  /* Cards: 2 columns on tablet */
+  .quiz-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Stats: 3 across still fits */
+  .quiz-stats { grid-template-columns: repeat(3, 1fr); }
+
+  /* Take quiz: header wraps */
+  .take-quiz-header {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+}
+
+/* ── 768px: tablet portrait ── */
+@media (max-width: 768px) {
+
+  .quiz-page-header { margin: 1.2rem 0 1.2rem; }
+  .quiz-page-title  { font-size: 1.55rem; }
+
+  /* Stats: 3 across (only 3 items) */
+  .quiz-stats { grid-template-columns: repeat(3, 1fr); }
+
+  /* Filter bar: single column */
+  .quiz-filter-bar {
+    grid-template-columns: 1fr;
+    padding: 0.9rem 1rem;
+    border-radius: 12px;
+    gap: 0.6rem;
+  }
+
+  .quiz-filter-bar .quiz-filter-group:first-child { grid-column: 1; }
+  .quiz-filter-actions { grid-column: 1; }
+
+  .quiz-filter-actions .btn,
+  .quiz-filter-actions a {
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* Cards: single column */
+  .quiz-cards-grid { grid-template-columns: 1fr; }
+
+  /* Detail page */
+  .quiz-detail-wrap { padding: 0.8rem 0 2rem; }
+  .quiz-detail-body { padding: 1.3rem 1.1rem; }
+  .quiz-detail-title { font-size: 1.4rem; }
+
+  .quiz-detail-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .quiz-detail-actions .btn { justify-content: center; }
+
+  /* Take quiz */
+  .take-quiz-wrap   { padding: 0 0 2rem; }
+  .take-quiz-header { padding: 0.9rem 1rem; }
+  .take-quiz-title  { font-size: 1rem; }
+
+  .question-block { padding: 1.1rem; }
+
+  .take-quiz-submit {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+  }
+
+  .take-quiz-submit .btn { width: 100%; justify-content: center; }
+
+  /* Results */
+  .results-wrap        { padding: 0.8rem 0 2rem; }
+  .results-score-hero  { padding: 1.6rem 1.2rem; }
+  .results-quiz-title  { font-size: 1.1rem; }
+
+  .results-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .results-actions .btn { justify-content: center; }
+}
+
+/* ── 480px: small phones ── */
+@media (max-width: 480px) {
+
+  .quiz-eyebrow    { font-size: 0.6rem; }
+  .quiz-page-title { font-size: 1.25rem; }
+
+  .quiz-stats {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .quiz-stat       { padding: 0.65rem 0.5rem; }
+  .quiz-stat-value { font-size: 1.2rem; }
+  .quiz-stat-label { font-size: 0.58rem; }
+
+  .quiz-filter-bar {
+    padding: 0.75rem;
+    gap: 0.5rem;
+    border-radius: 10px;
+  }
+
+  /* Cards */
+  .quiz-card       { padding: 1rem; }
+  .quiz-card-title { font-size: 0.9rem; }
+  .quiz-card-desc  { font-size: 0.78rem; }
+  .quiz-card-meta  { font-size: 0.68rem; }
+
+  /* Detail */
+  .quiz-detail-body  { padding: 1.1rem 1rem; }
+  .quiz-detail-title { font-size: 1.2rem; }
+  .quiz-meta-chip    { font-size: 0.72rem; }
+
+  /* Attempts bar */
+  .quiz-attempts-bar { padding: 0.75rem 0; }
+
+  /* Take quiz */
+  .take-quiz-header { padding: 0.8rem 0.9rem; gap: 0.5rem; }
+  .take-quiz-title  { font-size: 0.92rem; }
+  .take-quiz-meta   { font-size: 0.72rem; }
+
+  .question-block   { padding: 1rem 0.9rem; margin-bottom: 0.75rem; }
+  .question-text    { font-size: 0.88rem; }
+  .choice-label     { padding: 0.6rem 0.85rem; font-size: 0.82rem; }
+
+  /* Calculator: smaller on phones */
+  .calculator-box   { width: 260px; }
+  .calc-toggle-btn  { bottom: 1rem; right: 1rem; font-size: 0.75rem; padding: 0.5rem 0.8rem; }
+
+  /* Results */
+  .results-score-hero  { padding: 1.3rem 1rem; }
+  .results-score-ring  { width: 90px; height: 90px; }
+  .results-score-pct   { font-size: 1.25rem; }
+  .results-quiz-title  { font-size: 1rem; }
+  .results-summary     { gap: 1rem; }
+  .results-stat-value  { font-size: 1.1rem; }
+
+  .result-question-card { padding: 1rem; }
+  .result-q-text        { font-size: 0.85rem; }
+  .result-choice        { font-size: 0.78rem; padding: 0.45rem 0.75rem; }
+}
+
+/* ── 360px: very small phones ── */
+@media (max-width: 360px) {
+
+  .quiz-page-title { font-size: 1.1rem; }
+
+  .quiz-stats { gap: 0.4rem; }
+  .quiz-stat  { padding: 0.55rem 0.4rem; }
+  .quiz-stat-value { font-size: 1.05rem; }
+  .quiz-stat-label { font-size: 0.54rem; }
+
+  .quiz-filter-bar { padding: 0.65rem 0.75rem; }
+
+  .quiz-card { padding: 0.85rem; }
+
+  .quiz-detail-body  { padding: 0.9rem 0.85rem; }
+  .quiz-detail-title { font-size: 1.05rem; }
+
+  .take-quiz-header  { padding: 0.7rem 0.8rem; }
+  .question-block    { padding: 0.85rem 0.8rem; }
+  .choice-label      { padding: 0.55rem 0.75rem; font-size: 0.78rem; }
+
+  .results-score-hero { padding: 1.1rem 0.85rem; }
+  .results-score-ring { width: 80px; height: 80px; }
+  .results-summary    { gap: 0.8rem; }
+}

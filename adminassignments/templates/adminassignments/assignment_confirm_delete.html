@@ -1,0 +1,41 @@
+{% extends "layout_admin.html" %}
+{% load static %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminassignments/styles.css' %}">
+{% endblock %}
+{% block content %}
+<div class="as-page">
+
+  <!-- Confirmation step before the actual delete — views.py only
+       deletes on POST, this GET page just asks "are you sure". -->
+  <div class="as-delete-wrapper">
+    <div class="as-delete-card">
+      <div class="as-delete-icon">🗑️</div>
+      <h2 class="as-delete-title">Delete Assignment</h2>
+      <p class="as-delete-desc">
+        This will permanently remove the assignment and
+        <strong>all student submissions</strong>. This cannot be undone.
+      </p>
+
+      <div class="as-delete-target">
+        {{ assignment.title }}
+        <small>{{ assignment.get_subject_display }} · Due {{ assignment.due_date|date:"M j, Y H:i" }}</small>
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="as-delete-actions">
+          <button type="submit" class="btn btn-danger">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            </svg>
+            Yes, Delete
+          </button>
+          <a href="{% url 'adminassignments:assignment_list_admin' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,1253 @@
+/* =============================================
+   ADMINQUESTIONS — Meged Academy
+   styles.css
+
+   WHAT: Layout, colour, and spacing for every page in the
+         adminquestions app — the question list, question detail
+         thread, ask/edit forms, and the delete confirmation pages.
+   HOW:  Uses local CSS variables (--aq-*) for app-specific values
+         (glow, border, radius) alongside the global admin design
+         tokens (--admin-primary, --admin-text-dark, etc.) defined
+         in the project's shared layout stylesheet.
+   WHY:  Mixing app-specific variables with global ones keeps this
+         app visually consistent with the rest of the admin panel
+         while still allowing it to have its own accent colours and
+         spacing without touching shared files.
+   ============================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap");
+
+/* ── Design tokens ──
+   WHAT: App-level CSS variables shared across every rule below.
+   WHY:  Centralising values here means a colour or radius tweak
+         updates everywhere at once instead of requiring a find-
+         and-replace across hundreds of rules. */
+:root {
+  --aq-glow:         rgba(30, 99, 233, 0.15);
+  --aq-glow-strong:  rgba(30, 99, 233, 0.3);
+  --aq-border:       rgba(30, 99, 233, 0.13);
+  --aq-surface:      #ffffff;
+  --aq-surface-alt:  #f8faff;
+  --aq-font-display: "Syne", sans-serif;
+  --aq-font-body:    "DM Sans", sans-serif;
+  --aq-radius:       14px;
+  --aq-radius-lg:    18px;
+  --aq-transition:   0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* =============================================
+   PAGE SCAFFOLD
+   WHAT: Outer wrapper applied to every page in this app.
+         Sets the body font and adds a subtle two-tone radial
+         gradient as a decorative background.
+   HOW:  The gradient is painted on a ::before pseudo-element
+         with pointer-events: none so it never blocks clicks.
+         position: fixed pins it to the viewport so it doesn't
+         scroll with the page content.
+   WHY:  A fixed decorative background gives the admin panel a
+         premium feel without adding any extra HTML elements.
+   ============================================= */
+.aq-page {
+  font-family: var(--aq-font-body);
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.aq-page::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at 110% -10%,
+      rgba(30, 99, 233, 0.05) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at -10% 110%,
+      rgba(124, 58, 237, 0.04) 0%,
+      transparent 55%
+    );
+  pointer-events: none;
+}
+
+/* =============================================
+   PAGE HEADER
+   WHAT: Title row at the top of the list and detail pages —
+         holds the eyebrow label, h1, optional subtitle, and any
+         right-aligned action buttons.
+   HOW:  flexbox space-between pushes the title left and the
+         action button right. A ::after pseudo-element draws a
+         short accent line under the border to match the project-
+         wide header style.
+   ============================================= */
+.aq-page-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 1.8rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid var(--aq-border);
+}
+
+/* Short decorative accent line under the header border */
+.aq-page-header::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 80px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--admin-primary), transparent);
+}
+
+.aq-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Small all-caps label that sits above the main page title */
+.aq-eyebrow {
+  font-family: var(--aq-font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--admin-primary);
+  opacity: 0.75;
+}
+
+.aq-page-title {
+  font-family: var(--aq-font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--admin-text-dark);
+  line-height: 1.1;
+  margin: 0;
+  letter-spacing: -0.03em;
+}
+
+.aq-subtitle {
+  font-size: 0.83rem;
+  color: var(--admin-text-muted);
+  margin-top: 3px;
+}
+
+/* =============================================
+   FILTER BAR
+   WHAT: The search/filter row shown above the question list —
+         text search, answered/unanswered toggle, date range
+         dropdown, and a hidden custom date-range row.
+   HOW:  flex-wrap lets the inputs reflow to multiple lines on
+         narrow screens without breaking the layout.
+         The custom date row is shown/hidden by toggleAqDateRange()
+         in scripts.js, not by CSS alone.
+   WHY:  Keeping filters in a visually distinct card (elevated
+         surface, shadow) makes it instantly clear to the admin
+         that this row controls what appears below.
+   ============================================= */
+.aq-filter-bar {
+  position: relative;
+  z-index: 1;
+  background: var(--aq-surface);
+  border: 1px solid var(--aq-border);
+  border-radius: var(--aq-radius-lg);
+  padding: 1.1rem 1.4rem;
+  margin-bottom: 1.8rem;
+  box-shadow: 0 4px 24px var(--aq-glow);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.aq-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 140px;
+}
+
+/* Tiny all-caps label that sits above each filter input */
+.aq-filter-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+}
+
+/* Shared styles for text inputs and select dropdowns in the filter bar */
+.aq-input,
+.aq-select {
+  font-family: var(--aq-font-body);
+  font-size: 0.875rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: var(--aq-surface-alt);
+  color: var(--admin-text-dark);
+  transition: var(--aq-transition);
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Focus ring applied via box-shadow rather than outline to support
+   custom border-radius without clipping. */
+.aq-input:focus,
+.aq-select:focus {
+  border-color: var(--admin-primary);
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--aq-glow);
+}
+
+.aq-filter-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+/* ── Custom date row ──
+   WHAT: The From/To date inputs shown only when "Custom Range"
+         is selected in the Date Range dropdown.
+   HOW:  Shown/hidden by toggleAqDateRange() in scripts.js via
+         inline style. The aqFadeIn animation provides a gentle
+         reveal instead of a sudden pop.
+   WHY:  Hiding these fields until they're needed keeps the filter
+         bar uncluttered for the common date-range options. */
+.aq-date-range-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--aq-border);
+  animation: aqFadeIn 0.22s ease;
+}
+
+@keyframes aqFadeIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* =============================================
+   STATUS BADGES
+   WHAT: Small pill labels that indicate whether a question has
+         been answered or not — shown on both the list and detail
+         pages.
+   WHY:  Colour-coding (green = answered, amber = unanswered)
+         lets an admin scan the list and spot gaps without reading
+         every card.
+   ============================================= */
+.aq-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 3px 9px;
+  border-radius: 20px;
+}
+
+.aq-badge-answered {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.aq-badge-unanswered {
+  background: #fef9c3;
+  color: #713f12;
+  border: 1px solid #fef08a;
+}
+
+/* =============================================
+   QUESTION LIST
+   WHAT: Vertical stack of question cards on the main list page.
+         Each card has a reply-count pill on the left, the question
+         body in the centre, and action buttons on the right.
+   HOW:  flex column layout with a fixed-width left column for the
+         reply count, a flex:1 middle column for the body, and a
+         flex-shrink:0 right column for action buttons.
+         aqCardIn keyframe adds a staggered fade-and-rise on load.
+   ============================================= */
+.aq-list {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.aq-question-card {
+  background: var(--aq-surface);
+  border: 1px solid var(--aq-border);
+  border-radius: var(--aq-radius);
+  padding: 1.2rem 1.4rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  transition: var(--aq-transition);
+  position: relative;
+  overflow: hidden;
+  animation: aqCardIn 0.35s ease both;
+  text-decoration: none;
+  color: inherit;
+}
+
+/* WHY: Each card animates in slightly later than the one before
+   it so cards appear one after another rather than all at once. */
+.aq-question-card:nth-child(1) { animation-delay: 0.04s; }
+.aq-question-card:nth-child(2) { animation-delay: 0.08s; }
+.aq-question-card:nth-child(3) { animation-delay: 0.12s; }
+.aq-question-card:nth-child(4) { animation-delay: 0.16s; }
+.aq-question-card:nth-child(5) { animation-delay: 0.20s; }
+
+@keyframes aqCardIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.aq-question-card:hover {
+  border-color: rgba(30, 99, 233, 0.28);
+  box-shadow: 0 6px 26px var(--aq-glow);
+  transform: translateY(-2px);
+}
+
+/* ── Reply count pill ──
+   WHAT: The small box on the left of each card showing the number
+         of replies and the "reply/replies" label beneath it.
+   WHY:  Surfacing the reply count at a glance helps admins
+         immediately spot unanswered or over-discussed questions. */
+.aq-reply-count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--aq-surface-alt);
+  border: 1px solid var(--aq-border);
+  flex-shrink: 0;
+  gap: 1px;
+}
+
+.aq-reply-count-num {
+  font-family: var(--aq-font-display);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--admin-primary);
+  line-height: 1;
+}
+
+.aq-reply-count-label {
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+}
+
+/* Centre column — expands to fill remaining width */
+.aq-question-body {
+  flex: 1;
+  min-width: 0;     /* WHY: prevents overflow from breaking flex layout */
+}
+
+/* ── Question title ──
+   WHAT: Single-line truncated title.
+   WHY:  Capping to one line with ellipsis keeps all cards the
+         same height, which makes the list easier to scan. */
+.aq-question-title {
+  font-family: var(--aq-font-display);
+  font-size: 0.97rem;
+  font-weight: 700;
+  color: var(--admin-text-dark);
+  margin-bottom: 0.3rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Content preview ──
+   WHAT: Two-line clamp of the question body shown below the title.
+   HOW:  -webkit-line-clamp is the standard cross-browser technique
+         for multi-line ellipsis; the unprefixed line-clamp mirrors
+         it for spec-compliant browsers. */
+.aq-question-preview {
+  font-size: 0.81rem;
+  color: var(--admin-text-muted);
+  line-height: 1.5;
+  margin-bottom: 0.6rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── Meta row ── author avatar/photo, date, and status badge */
+.aq-question-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+/* Initials avatar — used when the user has no profile photo */
+.aq-meta-avatar {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--admin-primary), #7c3aed);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.5rem;
+  color: white;
+  font-weight: 700;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+/* Small circular separator dot between meta items */
+.aq-meta-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #cbd5e1;
+}
+
+/* Right column — View and Delete buttons, stacked vertically */
+.aq-question-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  align-items: flex-end;
+}
+
+/* =============================================
+   PAGINATION
+   WHAT: Page-number links centred below the question list and the
+         answer list on the detail page.
+   HOW:  Each link has the same fixed size (34 × 34 px) so the row
+         stays aligned regardless of how many digits a page number has.
+         .active disables pointer-events so the current page can't be
+         re-clicked. .disabled does the same for the prev/next arrows
+         at the start or end of the range.
+   ============================================= */
+.aq-pagination {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 1.8rem;
+  flex-wrap: wrap;
+}
+
+.aq-page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 9px;
+  border: 1px solid var(--aq-border);
+  background: var(--aq-surface);
+  color: var(--admin-text-dark);
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: var(--aq-transition);
+}
+
+.aq-page-link:hover {
+  background: var(--admin-primary);
+  color: white;
+  border-color: var(--admin-primary);
+  box-shadow: 0 4px 12px var(--aq-glow-strong);
+}
+
+/* Current page: filled primary colour, no pointer so it can't be clicked */
+.aq-page-link.active {
+  background: var(--admin-primary);
+  color: white;
+  border-color: var(--admin-primary);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* Disabled prev/next arrows at the boundaries of the page range */
+.aq-page-link.disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* =============================================
+   QUESTION DETAIL PAGE
+   WHAT: Layout for the single-question thread view — the question
+         card, the replies list, and the post-a-reply form.
+   ============================================= */
+
+/* ── Question card ── the full question body and meta row */
+.aq-detail-card {
+  position: relative;
+  z-index: 1;
+  background: var(--aq-surface);
+  border: 1px solid var(--aq-border);
+  border-radius: var(--aq-radius-lg);
+  padding: 1.6rem;
+  margin-bottom: 1.8rem;
+  box-shadow: 0 4px 20px var(--aq-glow);
+}
+
+.aq-detail-title {
+  font-family: var(--aq-font-display);
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--admin-text-dark);
+  margin: 0 0 0.6rem;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.aq-detail-content {
+  font-size: 0.9rem;
+  color: var(--admin-text-dark);
+  line-height: 1.7;
+  margin-bottom: 1rem;
+}
+
+/* Meta row (author, date, status badge) below the question body */
+.aq-detail-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  padding-top: 0.8rem;
+  border-top: 1px solid #f1f5f9;
+}
+
+/* ── Section heading ──
+   WHAT: Labelled horizontal rule used to divide the replies section
+         from the "Post a Reply" form.
+   HOW:  The ::after pseudo-element draws the line that extends to
+         the right of the label text using flex: 1 on a 1px-tall div. */
+.aq-section-heading {
+  position: relative;
+  z-index: 1;
+  font-family: var(--aq-font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--admin-primary);
+  margin: 0 0 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.aq-section-heading::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--aq-border);
+}
+
+/* ── Reply cards ──
+   WHAT: One card per answer in the thread, with the avatar on the
+         left and the reply body on the right.
+   HOW:  Same aqCardIn keyframe as the question list cards for a
+         consistent fade-and-rise on page load.
+   ============================================= */
+.aq-replies {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-bottom: 1.8rem;
+}
+
+.aq-reply-card {
+  background: var(--aq-surface);
+  border: 1px solid var(--aq-border);
+  border-radius: var(--aq-radius);
+  padding: 1.1rem 1.3rem;
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+  transition: var(--aq-transition);
+  animation: aqCardIn 0.3s ease both;
+}
+
+.aq-reply-card:hover {
+  box-shadow: 0 4px 18px var(--aq-glow);
+}
+
+/* Initials avatar for reply authors who have no profile photo */
+.aq-reply-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--admin-primary), #7c3aed);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--aq-font-display);
+  font-size: 0.65rem;
+  color: white;
+  font-weight: 700;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+/* Right column of the reply card — expands to fill remaining width */
+.aq-reply-body { flex: 1; }
+
+.aq-reply-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.4rem;
+  gap: 0.5rem;
+}
+
+.aq-reply-author {
+  font-family: var(--aq-font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--admin-text-dark);
+}
+
+.aq-reply-date {
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.aq-reply-content {
+  font-size: 0.85rem;
+  color: var(--admin-text-dark);
+  line-height: 1.6;
+}
+
+/* Edit/Delete buttons shown below each reply */
+.aq-reply-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+/* =============================================
+   POST ANSWER FORM CARD
+   WHAT: The card at the bottom of the detail page where an admin
+         types and submits a new reply.
+   HOW:  Django renders the AnswerForm as <p> tags via {{ form.as_p }},
+         so the form p / label / textarea selectors below override the
+         browser defaults to match the admin design system.
+   ============================================= */
+.aq-answer-form-card {
+  position: relative;
+  z-index: 1;
+  background: var(--aq-surface);
+  border: 1px solid var(--aq-border);
+  border-radius: var(--aq-radius-lg);
+  padding: 1.5rem;
+  box-shadow: 0 4px 20px var(--aq-glow);
+}
+
+.aq-answer-form-card form p {
+  margin: 0 0 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.aq-answer-form-card form label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+}
+
+.aq-answer-form-card form textarea,
+.aq-answer-form-card form input[type="text"] {
+  font-family: var(--aq-font-body);
+  font-size: 0.88rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: var(--aq-surface-alt);
+  color: var(--admin-text-dark);
+  transition: var(--aq-transition);
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 100px;
+  resize: vertical;    /* WHY: lets the admin make the box taller for long replies */
+}
+
+.aq-answer-form-card form textarea:focus,
+.aq-answer-form-card form input:focus {
+  border-color: var(--admin-primary);
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--aq-glow);
+}
+
+/* =============================================
+   FORM PAGES — ASK A QUESTION / EDIT ANSWER
+   WHAT: Centred card layout used by the ask_question and
+         edit_answer pages.
+   HOW:  max-width: 640px keeps the form comfortably readable on
+         wide screens; it auto-expands on narrower viewports.
+         A decorative radial glow on ::after adds depth without
+         extra markup.
+   WHY:  A narrow form is easier to fill in quickly than one that
+         stretches edge-to-edge on a large monitor.
+   ============================================= */
+.aq-form-wrapper {
+  position: relative;
+  z-index: 1;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.aq-form-card {
+  background: var(--aq-surface);
+  border: 1px solid var(--aq-border);
+  border-radius: var(--aq-radius-lg);
+  padding: 2.4rem;
+  box-shadow: 0 8px 40px var(--aq-glow);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decorative soft glow in the top-right corner of the form card */
+.aq-form-card::after {
+  content: "";
+  position: absolute;
+  top: -50px;
+  right: -50px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(30, 99, 233, 0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.aq-form-title {
+  font-family: var(--aq-font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--admin-text-dark);
+  margin: 0 0 0.35rem;
+  letter-spacing: -0.03em;
+}
+
+.aq-form-subtitle {
+  font-size: 0.83rem;
+  color: var(--admin-text-muted);
+  margin-bottom: 1.8rem;
+}
+
+/* ── Form section label ──
+   WHAT: Small all-caps rule that labels a group of fields inside
+         the form, with a horizontal line extending to its right.
+   HOW:  Same technique as .aq-section-heading — flex:1 on ::after
+         draws the extending line. */
+.aq-form-section-label {
+  font-family: var(--aq-font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--admin-primary);
+  margin: 0 0 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.aq-form-section-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--aq-border);
+}
+
+/* Django renders form fields as <p> tags via form.as_p —
+   these rules override browser defaults to match the design. */
+.aq-form-card form p {
+  margin: 0 0 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.aq-form-card form label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+}
+
+.aq-form-card form input[type="text"],
+.aq-form-card form textarea,
+.aq-form-card form select {
+  font-family: var(--aq-font-body);
+  font-size: 0.88rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: var(--aq-surface-alt);
+  color: var(--admin-text-dark);
+  transition: var(--aq-transition);
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.aq-form-card form textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.aq-form-card form input:focus,
+.aq-form-card form textarea:focus,
+.aq-form-card form select:focus {
+  border-color: var(--admin-primary);
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--aq-glow);
+}
+
+/* Row of submit/cancel controls at the bottom of the form card,
+   separated from the fields by a top border */
+.aq-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.6rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--aq-border);
+}
+
+.aq-cancel-link {
+  font-size: 0.85rem;
+  color: var(--admin-text-muted);
+  text-decoration: none;
+  font-weight: 500;
+  transition: var(--aq-transition);
+}
+
+.aq-cancel-link:hover {
+  color: var(--admin-text-dark);
+}
+
+/* =============================================
+   DELETE CONFIRMATION PAGES
+   WHAT: Layout for the confirm_delete and confirm_delete_answer
+         pages — a centred card with a red accent, icon, warning
+         text, the item being deleted, and confirm/cancel buttons.
+   HOW:  min-height: 65vh (overridden by the bug-fix below to
+         calc(100vh - 6rem)) vertically centres the card without
+         needing absolute positioning.
+   WHY:  A visually distinct red-tinted card makes it immediately
+         clear that this action is destructive and irreversible.
+   ============================================= */
+.aq-delete-wrapper {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100vh - 6rem);  /* bug-fix: tracks .aq-page, not the viewport */
+  padding: 2rem 1rem;
+}
+
+.aq-delete-card {
+  background: var(--aq-surface);
+  border: 1px solid rgba(239, 68, 68, 0.2);   /* subtle red border */
+  border-radius: var(--aq-radius-lg);
+  padding: 2.4rem;
+  text-align: center;
+  max-width: 440px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(239, 68, 68, 0.07);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Red-to-orange accent stripe across the top of the delete card */
+.aq-delete-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--admin-danger), #f97316, transparent);
+}
+
+/* Circular red icon container centred above the title */
+.aq-delete-icon {
+  width: 58px;
+  height: 58px;
+  background: #fee2e2;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  margin: 0 auto 1.2rem;
+}
+
+.aq-delete-title {
+  font-family: var(--aq-font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--admin-danger);
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.02em;
+}
+
+/* ── Delete target box ──
+   WHAT: Shows the title/content of the item about to be deleted
+         so the admin can confirm they have the right one.
+   WHY:  Without this, an admin might confirm a deletion without
+         realising they had the wrong question or answer open. */
+.aq-delete-target {
+  font-family: var(--aq-font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--admin-text-dark);
+  background: var(--aq-surface-alt);
+  border: 1px solid var(--aq-border);
+  border-radius: 10px;
+  padding: 0.7rem 1rem;
+  margin: 0.8rem 0 0.5rem;
+  text-align: left;
+  line-height: 1.4;
+}
+
+/* Muted sub-line inside the target box (author + date) */
+.aq-delete-target small {
+  display: block;
+  font-family: var(--aq-font-body);
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--admin-text-muted);
+  margin-top: 4px;
+}
+
+.aq-delete-desc {
+  font-size: 0.84rem;
+  color: var(--admin-text-muted);
+  line-height: 1.6;
+  margin-bottom: 1.6rem;
+}
+
+/* Confirm / Cancel buttons centred side by side */
+.aq-delete-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+/* =============================================
+   EMPTY STATE
+   WHAT: Shown inside the question list or reply list when no
+         items match the active filters.
+   ============================================= */
+.aq-empty {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 3.5rem 2rem;
+  border: 1px dashed var(--aq-border);
+  border-radius: var(--aq-radius-lg);
+  background: var(--aq-surface);
+}
+
+.aq-empty-icon {
+  font-size: 2.2rem;
+  opacity: 0.35;
+  margin-bottom: 0.6rem;
+}
+
+.aq-empty-text {
+  font-size: 0.875rem;
+  color: var(--admin-text-muted);
+}
+
+/* ── Button glow extension ──
+   WHAT: Adds a coloured drop shadow to primary action buttons.
+   WHY:  The .btn-glow class is applied to the main Submit/Post
+         buttons to give them extra visual weight compared to
+         secondary buttons. */
+.btn-glow {
+  box-shadow: 0 4px 16px var(--aq-glow-strong);
+}
+.btn-glow:hover {
+  box-shadow: 0 6px 24px var(--aq-glow-strong);
+}
+
+/* ── Profile photo — question list meta row ──
+   WHAT: Circular photo shown next to the author name on each card.
+         Falls back to .aq-meta-avatar (initials) when not present. */
+.aq-meta-photo {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1.5px solid var(--aq-border, rgba(30, 99, 233, 0.15));
+  vertical-align: middle;
+}
+
+/* ── Profile photo — reply cards on the detail page ──
+   WHAT: Larger circular photo next to each reply author.
+         Falls back to .aq-reply-avatar (initials) when not present. */
+.aq-reply-photo {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid var(--aq-border, rgba(30, 99, 233, 0.15));
+}
+
+/* =============================================
+   RESPONSIVE — SINGLE UNIFIED SOURCE OF TRUTH
+   WHAT: Three breakpoints that progressively simplify the layout
+         for tablet, phone, and very small phone screens.
+   HOW:  992px collapses to a 2-column filter grid.
+         768px collapses to single-column and stacks card internals.
+         480px reduces font sizes and padding across the board.
+         360px handles the smallest phones (card actions stack, etc.).
+   WHY:  Admin users sometimes manage questions from a tablet or
+         phone, so the interface must be usable at every size.
+   ============================================= */
+
+/* ── 992px — Tablet (sidebar collapses) ── */
+@media (max-width: 992px) {
+  .aq-page-header {
+    padding-top: 0.5rem;  /* makes room for the hamburger menu button */
+  }
+
+  /* Filter bar: 2-column grid so filters don't wrap awkwardly */
+  .aq-filter-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+    padding: 1rem;
+  }
+
+  /* Search input spans both columns */
+  .aq-filter-bar .aq-filter-group:first-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Filter/Reset buttons and custom date row both span full width */
+  .aq-filter-actions,
+  .aq-date-range-row {
+    grid-column: 1 / -1;
+  }
+
+  .aq-filter-actions { justify-content: flex-end; }
+
+  /* Allow detail page header actions to wrap on narrower tablets */
+  .aq-header-actions { flex-wrap: wrap; }
+}
+
+/* ── 768px — Large phones / tablet portrait ── */
+@media (max-width: 768px) {
+  /* Page header: stack title above action button */
+  .aq-page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.4rem;
+  }
+
+  /* "Ask a Question" button stretches to full width */
+  .aq-page-header > .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .aq-header-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .aq-page-title { font-size: 1.6rem; }
+
+  /* Filter bar: single column */
+  .aq-filter-bar {
+    grid-template-columns: 1fr;
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+  }
+
+  .aq-filter-bar .aq-filter-group:first-child { grid-column: 1; }
+
+  .aq-filter-actions {
+    grid-column: 1;
+    flex-direction: row;
+    justify-content: stretch;
+  }
+
+  /* Both filter buttons share the full row width equally */
+  .aq-filter-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* Question list cards: stack vertically instead of side-by-side */
+  .aq-question-card {
+    flex-direction: column;
+    padding: 1rem 1.1rem;
+    gap: 0.7rem;
+  }
+
+  /* Reply count pill: horizontal pill instead of vertical stack */
+  .aq-reply-count {
+    flex-direction: row;
+    min-width: unset;
+    width: fit-content;
+    padding: 4px 10px;
+    gap: 5px;
+  }
+
+  .aq-reply-count-num   { font-size: 0.9rem; }
+  .aq-reply-count-label { font-size: 0.6rem; }
+
+  /* Title: allow full wrap on small screens (remove one-line truncation) */
+  .aq-question-title {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+  }
+
+  /* Card actions: switch from column to row, left-aligned */
+  .aq-question-card-actions {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  /* Detail / replies / form / delete cards: reduce padding */
+  .aq-detail-card      { padding: 1.2rem; }
+  .aq-detail-meta      { flex-wrap: wrap; gap: 0.4rem; font-size: 0.7rem; }
+  .aq-reply-card       { padding: 0.9rem 1rem; gap: 0.7rem; }
+  .aq-answer-form-card { padding: 1.1rem; }
+
+  .aq-reply-avatar,
+  .aq-reply-photo { width: 28px; height: 28px; font-size: 0.58rem; }
+
+  .aq-reply-header { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .aq-reply-actions { flex-wrap: wrap; gap: 0.35rem; }
+
+  /* Form pages: full width on phones */
+  .aq-form-wrapper  { max-width: 100%; padding: 0 0.25rem; }
+  .aq-form-card     { padding: 1.5rem 1.2rem; border-radius: 14px; }
+  .aq-form-title    { font-size: 1.3rem; }
+  .aq-form-subtitle { font-size: 0.8rem; }
+
+  /* Form actions: stack button and cancel link vertically */
+  .aq-form-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+    padding-top: 1.1rem;
+  }
+
+  .aq-form-actions .btn { width: 100%; justify-content: center; }
+  .aq-cancel-link       { text-align: center; }
+
+  /* Delete page: reduce padding and stack buttons */
+  .aq-delete-card { padding: 1.8rem 1.2rem; border-radius: 14px; }
+
+  .aq-delete-actions {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .aq-delete-actions .btn { width: 100%; justify-content: center; }
+
+  /* Pagination: slightly smaller links */
+  .aq-page-link { min-width: 30px; height: 30px; font-size: 0.75rem; }
+}
+
+/* ── 480px — Small phones ── */
+@media (max-width: 480px) {
+  .aq-page-title { font-size: 1.25rem; }
+  .aq-eyebrow    { font-size: 0.6rem; }
+
+  .aq-filter-bar {
+    padding: 0.75rem;
+    gap: 0.5rem;
+    border-radius: 12px;
+  }
+
+  /* Question list: tighter padding and smaller text */
+  .aq-question-card    { padding: 0.85rem 0.9rem; }
+  .aq-question-title   { font-size: 0.9rem; }
+  .aq-question-preview { font-size: 0.78rem; }
+  .aq-question-meta    { font-size: 0.68rem; }
+
+  /* Reply cards: tighter padding and slightly smaller body text */
+  .aq-reply-card    { padding: 0.8rem 0.85rem; }
+  .aq-reply-content { font-size: 0.82rem; }
+
+  /* Detail card: reduce padding and body font */
+  .aq-detail-card    { padding: 1rem; }
+  .aq-detail-content { font-size: 0.85rem; }
+
+  .aq-answer-form-card { padding: 0.9rem; }
+
+  /* Form card: reduced padding and title size */
+  .aq-form-card  { padding: 1.2rem 0.9rem; }
+  .aq-form-title { font-size: 1.15rem; }
+
+  /* Delete page: tighter layout for small screens */
+  .aq-delete-wrapper { padding: 1rem 0.75rem; }
+  .aq-delete-card    { padding: 1.3rem 1rem; }
+  .aq-delete-title   { font-size: 1.15rem; }
+  .aq-delete-icon    { width: 48px; height: 48px; font-size: 1.1rem; }
+  .aq-delete-target  { font-size: 0.85rem; padding: 0.6rem 0.75rem; }
+
+  .aq-pagination { gap: 0.2rem; margin-top: 1.2rem; }
+  .aq-page-link  { min-width: 28px; height: 28px; font-size: 0.7rem; padding: 0 5px; }
+}
+
+/* ── 360px — Very small phones ── */
+@media (max-width: 360px) {
+  /* Card action buttons: stack fully and stretch to full width */
+  .aq-question-card-actions { flex-direction: column; }
+  .aq-question-card-actions .btn { width: 100%; justify-content: center; }
+
+  .aq-delete-title { font-size: 1rem; }
+}

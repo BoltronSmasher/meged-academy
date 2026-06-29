@@ -1,0 +1,91 @@
+<!-- ===================== confirm_delete.html =====================
+     WHAT: Confirmation page shown before a question is permanently
+           deleted.
+     HOW:  A GET request to the delete URL renders this page.
+           A POST request (from the "Yes, Delete" button) triggers
+           the actual deletion in views.py and redirects to the list.
+     WHY:  The two-step GET→POST pattern prevents accidental deletion
+           from a misclick — the admin must explicitly read the warning
+           and confirm before anything is removed.
+     NOTE: Deleting a question also cascades to all its replies because
+           the Answer model's FK uses on_delete=CASCADE. The warning
+           text makes this clear so the admin is not surprised.
+     ============================================================ -->
+{% extends 'layout_admin.html' %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminquestions/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="aq-page">
+
+  <!--
+    Delete card
+    WHAT: Centred confirmation card with a red accent, a warning icon,
+          the question title/preview, and the Confirm/Cancel buttons.
+    WHY:  The red border and icon immediately signal that this action
+          is destructive, reducing the chance that an admin confirms
+          by habit without reading the warning.
+  -->
+  <div class="aq-delete-wrapper">
+    <div class="aq-delete-card">
+
+      <div class="aq-delete-icon">🗑️</div>
+      <h2 class="aq-delete-title">Delete Question</h2>
+
+      <!--
+        Warning text
+        WHY:  Explicitly calling out that all replies will also be
+              removed ensures the admin understands the full scope of
+              the deletion before confirming.
+      -->
+      <p class="aq-delete-desc">
+        This will permanently remove the question and <strong>all its replies</strong>.
+        This cannot be undone.
+      </p>
+
+      <!--
+        Delete target box
+        WHAT: Shows the question title and a truncated preview of its
+              content so the admin can verify they have the right question.
+        WHY:  Without this, an admin could accidentally delete the wrong
+              question if they had multiple browser tabs open or navigated
+              here from a link in a notification.
+      -->
+      <div class="aq-delete-target">
+        {{ question.title }}
+        <small>{{ question.content|truncatechars:100 }}</small>
+      </div>
+
+      <!--
+        Confirmation form
+        WHAT: The only way to trigger the actual deletion — a POST to
+              the same URL this page was loaded from.
+        NOTE: {% csrf_token %} is required. Django rejects the POST
+              and returns a 403 if the token is missing or invalid.
+      -->
+      <form method="post">
+        {% csrf_token %}
+        <div class="aq-delete-actions">
+          <button type="submit" class="btn btn-danger">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            </svg>
+            Yes, Delete
+          </button>
+          <!--
+            Cancel returns to the question list without deleting.
+            An <a> tag is used so it navigates away without submitting the form.
+          -->
+          <a href="{% url 'adminquestions:question_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

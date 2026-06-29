@@ -1,0 +1,156 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Dashboard — Meged Academy {% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'dashboard/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!--
+  Greeting
+  WHAT: Shows a plain "Hello, <name> 🎓" by default, on first render.
+  HOW:  scripts.js replaces this text with a time-of-day-aware
+        greeting (e.g. "Good morning, <name> ☀️") right after the
+        page loads, using the student's own device clock.
+-->
+<div class="db-greeting fade-in">
+  <div class="db-greeting-eyebrow">// Student Dashboard</div>
+  <div class="db-greeting-title" id="dashGreeting">
+    Hello, {{ user.get_full_name|default:user.username }} 🎓
+  </div>
+</div>
+
+<!-- Stats strip — all five values are calculated in views.py -->
+<div class="db-stats">
+  <div class="db-stat">
+    <div class="db-stat-value">{{ total_attendance }}</div>
+    <div class="db-stat-label">Days Attended</div>
+  </div>
+  <div class="db-stat">
+    <div class="db-stat-value">{{ total_attempts }}</div>
+    <div class="db-stat-label">Quizzes Taken</div>
+  </div>
+  <div class="db-stat">
+    <div class="db-stat-value">{{ average_score }}%</div>
+    <div class="db-stat-label">Avg Score</div>
+  </div>
+  <div class="db-stat">
+    <div class="db-stat-value">{{ watched_videos }}/{{ total_videos }}</div>
+    <div class="db-stat-label">Videos Watched</div>
+  </div>
+  <div class="db-stat">
+    <div class="db-stat-value">{{ accessed_materials }}/{{ total_materials }}</div>
+    <div class="db-stat-label">Materials</div>
+  </div>
+</div>
+
+<!--
+  Main panels grid
+  WHAT: Four panels — Announcements, Latest Videos, Latest
+        Materials, and Quick Access — each independent of the others.
+-->
+<div class="db-grid">
+
+  <!-- Announcements: most recent 2, each linking to its full detail page -->
+  <div class="db-panel">
+    <div class="db-panel-header">
+      <span class="db-panel-title">📢 Announcements</span>
+      <a href="{% url 'announcements:announcement_list' %}" class="db-panel-link">View all →</a>
+    </div>
+    <div class="db-list">
+      {% for ann in latest_announcements %}
+      <div class="db-list-item">
+        <div>
+          <div class="db-list-title">{{ ann.title }}</div>
+          <div class="db-list-meta">{{ ann.created_at|date:"M j, Y" }}</div>
+        </div>
+        <a href="{% url 'announcements:announcement_detail' ann.id %}" class="btn btn-sm btn-secondary">Read</a>
+      </div>
+      {% empty %}
+      <div class="db-empty">No announcements yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Latest Videos: most recent 2, "Watch" opens the video directly -->
+  <div class="db-panel">
+    <div class="db-panel-header">
+      <span class="db-panel-title">🎥 Latest Videos</span>
+      <a href="{% url 'video_list' %}" class="db-panel-link">Browse →</a>
+    </div>
+    <div class="db-list">
+      {% for v in latest_videos %}
+      <div class="db-list-item">
+        <div>
+          <div class="db-list-title">{{ v.title }}</div>
+          <div class="db-list-meta">{{ v.uploaded_at|date:"M j, Y" }}</div>
+        </div>
+        <a href="{% url 'video_detail' v.id %}" class="btn btn-sm primary">Watch</a>
+      </div>
+      {% empty %}
+      <div class="db-empty">No videos yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!--
+    Latest Materials: most recent 2.
+    NOTE: "Open" links to the general material_list page rather
+    than a specific material's own detail page — there doesn't
+    appear to be a per-material detail URL in use here, unlike
+    videos and announcements above which each have one.
+  -->
+  <div class="db-panel">
+    <div class="db-panel-header">
+      <span class="db-panel-title">📚 Latest Materials</span>
+      <a href="{% url 'material_list' %}" class="db-panel-link">Browse →</a>
+    </div>
+    <div class="db-list">
+      {% for m in latest_materials %}
+      <div class="db-list-item">
+        <div>
+          <div class="db-list-title">{{ m.title }}</div>
+          <div class="db-list-meta">{{ m.uploaded_at|date:"M j, Y" }}</div>
+        </div>
+        <a href="{% url 'material_list' %}" class="btn btn-sm btn-secondary">Open</a>
+      </div>
+      {% empty %}
+      <div class="db-empty">No materials yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Quick Access: fixed shortcut tiles to every other major app -->
+  <div class="db-panel">
+    <div class="db-panel-header">
+      <span class="db-panel-title">⚡ Quick Access</span>
+    </div>
+    <div class="db-quick-grid">
+      <a href="{% url 'video_list' %}" class="db-quick-tile"><div class="db-quick-icon">🎥</div><div class="db-quick-label">Videos</div></a>
+      <a href="{% url 'material_list' %}" class="db-quick-tile"><div class="db-quick-icon">📚</div><div class="db-quick-label">Materials</div></a>
+      <a href="{% url 'quiz:quiz_list' %}" class="db-quick-tile"><div class="db-quick-icon">🧠</div><div class="db-quick-label">Quizzes</div></a>
+      <a href="{% url 'attendance_list' %}" class="db-quick-tile"><div class="db-quick-icon">📅</div><div class="db-quick-label">Attendance</div></a>
+      <a href="{% url 'assignments:assignment_list' %}" class="db-quick-tile"><div class="db-quick-icon">📝</div><div class="db-quick-label">Assignments</div></a>
+      <a href="{% url 'question_list' %}" class="db-quick-tile"><div class="db-quick-icon">💬</div><div class="db-quick-label">Questions</div></a>
+    </div>
+  </div>
+
+</div>
+
+<!--
+  Data bridge to JavaScript
+  WHAT: Passes the student's display name to scripts.js for the
+        time-of-day greeting, via a hidden element's data attribute
+        — the same pattern used for passing data to JS elsewhere in
+        this project (e.g. attendance's #attendedDates element).
+-->
+<span id="dashUsername" data-name="{{ user.first_name|default:user.username }}" style="display:none;"></span>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'dashboard/scripts.js' %}"></script>
+{% endblock %}

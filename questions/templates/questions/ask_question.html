@@ -1,0 +1,28 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'questions/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+<!--
+  WHAT: The "Ask a New Question" form — submits to ask_question
+        in views.py, which sets the author automatically before saving.
+  HOW:  {{ form.as_p }} renders both fields (title, content — see
+        forms.py) wrapped in <p> tags automatically, including their
+        labels and any validation errors, without writing each
+        field out by hand here.
+-->
+<div class="form-card">
+  <h2>Ask a New Question</h2>
+  <form method="post" class="std-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-actions">
+      <button type="submit" class="btn primary">Submit Question</button>
+      <a href="{% url 'question_list' %}" class="btn outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

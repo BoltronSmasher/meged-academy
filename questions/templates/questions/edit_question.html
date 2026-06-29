@@ -1,0 +1,28 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'questions/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+<!--
+  WHAT: The "Edit Question" form — submits to edit_question in
+        views.py, which only allows access if the logged-in user
+        is the question's original author.
+  HOW:  The form is pre-filled because views.py passes
+        instance=question when building this form, so {{ form.as_p }}
+        already shows the question's current title and content,
+        ready to be changed.
+-->
+<div class="form-card">
+  <h2>Edit Question</h2>
+  <form method="post" class="std-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-actions">
+      <button type="submit" class="btn primary">Save Changes</button>
+      <a href="{% url 'question_list' %}" class="btn outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

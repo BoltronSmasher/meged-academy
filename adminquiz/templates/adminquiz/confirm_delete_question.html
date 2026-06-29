@@ -1,0 +1,68 @@
+{% extends "layout_admin.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminquiz/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="qz-page">
+
+  <!--
+    DELETE QUESTION — Confirmation page
+    WHAT: A centred confirmation card that shows the question text and
+          asks the admin to confirm the deletion before anything is removed.
+    HOW:  This page is reached via GET (the Delete button on the quiz
+          detail page). The actual deletion only happens when the admin
+          submits the POST form below.
+    WHY:  Two-step delete prevents accidental loss of question data — a
+          single-click delete with no confirmation would be too easy to
+          trigger by mistake, especially on a page with many question
+          delete buttons close together.
+    NOTE: Deleting a question also removes all its answer choices via
+          CASCADE. The warning text makes this explicit so the admin
+          isn't surprised.
+  -->
+  <div class="qz-delete-wrapper">
+    <div class="qz-delete-card">
+
+      <div class="qz-delete-icon">🗑️</div>
+
+      <h2 class="qz-delete-title">Delete Question</h2>
+
+      <!--
+        Warning text — explicitly names the cascade consequence so the
+        admin knows all choices will also be removed, not just the question.
+      -->
+      <p class="qz-delete-desc">
+        This will permanently remove the question and all its answer choices. This action cannot be undone.
+      </p>
+
+      <!-- Question text shown in a highlighted block so it's easy to confirm -->
+      <div class="qz-delete-target">{{ question.text }}</div>
+
+      <!--
+        Confirmation form
+        WHAT: A POST-only form — submitting it triggers delete_question_admin
+              in views.py, which deletes the question and redirects back
+              to the parent quiz detail page.
+        NOTE: {% csrf_token %} is mandatory; without it Django rejects the
+              POST with a 403 Forbidden error.
+      -->
+      <form method="POST">
+        {% csrf_token %}
+        <div class="qz-delete-actions">
+          <button type="submit" class="btn btn-danger">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            Yes, Delete
+          </button>
+          <!-- Cancel returns to the quiz detail page with no changes made -->
+          <a href="{% url 'adminquiz:quiz_detail_admin' question.quiz.id %}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

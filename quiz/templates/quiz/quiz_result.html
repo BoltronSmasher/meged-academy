@@ -1,0 +1,175 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}Results — {{ quiz.title }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'quiz/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="results-wrap">
+
+  <!--
+    Score hero
+    WHAT: The big animated score ring, verdict badge, summary
+          stats, and next-step actions.
+    HOW:  data-score on #scoreRing feeds scripts.js, which
+          calculates how much of the ring to fill in and animates it.
+  -->
+  <div class="results-score-hero">
+
+    <!-- Animated ring -->
+    <div class="results-score-ring">
+      <svg width="110" height="110" viewBox="0 0 110 110" class="results-score-ring svg">
+        <circle class="results-score-ring-bg"  cx="55" cy="55" r="45"/>
+        <circle class="results-score-ring-fill" cx="55" cy="55" r="45"
+                id="scoreRing"
+                data-score="{{ attempt.score }}"/>
+      </svg>
+      <div class="results-score-center">
+        <div class="results-score-pct">{{ attempt.score }}%</div>
+        <div class="results-score-label">Score</div>
+      </div>
+    </div>
+
+    <div class="results-quiz-title">{{ quiz.title }}</div>
+
+    <!-- Verdict badge — wording and colour scale with the score -->
+    {% if attempt.score >= 80 %}
+      <span class="results-verdict excellent">🏆 Excellent!</span>
+    {% elif attempt.score >= 60 %}
+      <span class="results-verdict good">👍 Good Job!</span>
+    {% elif attempt.score >= 40 %}
+      <span class="results-verdict average">📚 Keep Studying</span>
+    {% else %}
+      <span class="results-verdict poor">💪 Try Again</span>
+    {% endif %}
+
+    <!--
+      Summary stats
+      NOTE: Best Score and Attempts are only shown when relevant —
+            best_attempt is None if this student has never reached
+            BEST_SCORE_THRESHOLD on this quiz, and the Attempts
+            stat only makes sense when max_attempts is set
+            (otherwise there's no limit to show progress against).
+    -->
+    <div class="results-summary">
+      <div class="results-stat">
+        <div class="results-stat-value">{{ attempt.correct }}/{{ attempt.total }}</div>
+        <div class="results-stat-label">Correct</div>
+      </div>
+      {% if best_attempt %}
+      <div class="results-stat">
+        <div class="results-stat-value">{{ best_attempt.score }}%</div>
+        <div class="results-stat-label">Best Score</div>
+      </div>
+      {% endif %}
+      {% if quiz.max_attempts %}
+      <div class="results-stat">
+        <div class="results-stat-value">{{ attempt_count }}/{{ quiz.max_attempts }}</div>
+        <div class="results-stat-label">Attempts</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Actions — Retake only shown if attempts remain -->
+    <div class="results-actions">
+      {% if not quiz.max_attempts or attempt_count < quiz.max_attempts %}
+        <a href="{% url 'quiz:take_quiz' quiz.id %}" class="btn primary">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>
+          Retake Quiz
+        </a>
+      {% endif %}
+      <a href="{% url 'myattempts:my_attempts' %}" class="btn btn-secondary">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        My Attempts
+      </a>
+      <a href="{% url 'quiz:quiz_list' %}" class="btn btn-secondary">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        All Quizzes
+      </a>
+    </div>
+
+  </div>
+
+  <!--
+    Question breakdown
+    WHAT: One card per question, showing every answer choice and
+          how the student's selection compares to the correct one.
+    HOW:  answers comes from attempt.answers.select_related(...) in
+          views.py — each AttemptAnswer already knows which Choice
+          (if any) the student picked for that question.
+  -->
+  <div class="results-breakdown-heading">
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    Question Breakdown
+  </div>
+
+  {% for answer in answers %}
+  <div class="result-question-card">
+
+    <div class="result-q-text">
+      <span style="color:var(--fe-primary);font-family:var(--fe-font-display);font-size:0.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-right:6px;">Q{{ forloop.counter }}</span>
+      {{ answer.question.text }}
+    </div>
+
+    <div class="result-choices">
+      {% for choice in answer.question.choices.all %}
+        <!--
+          WHAT: Each choice is styled based on two independent facts:
+                whether it's the one the student picked, and whether
+                it's the actually-correct answer.
+          HOW:  The CSS class logic covers three cases —
+                1. The student's pick was correct → "correct" (green)
+                2. The student's pick was wrong → "incorrect" (red)
+                3. Any OTHER choice that happens to be the correct
+                   one (even if the student didn't pick it) →
+                   "correct" — so the right answer is always
+                   visibly marked, whether or not the student found
+                   it themselves.
+        -->
+        <div class="result-choice
+          {% if choice == answer.selected_choice %}
+            {% if choice.is_correct %}correct{% else %}incorrect{% endif %}
+          {% elif choice.is_correct %}correct
+          {% endif %}
+        ">
+          <!-- Icon: ✓ for correct answers, ✗ for the student's
+               wrong pick, a faint dot for every other unselected,
+               incorrect choice -->
+          {% if choice == answer.selected_choice and choice.is_correct %}
+            <span class="result-choice-icon">✓</span>
+          {% elif choice == answer.selected_choice and not choice.is_correct %}
+            <span class="result-choice-icon">✗</span>
+          {% elif choice.is_correct %}
+            <span class="result-choice-icon">✓</span>
+          {% else %}
+            <span class="result-choice-icon" style="opacity:0.3;">·</span>
+          {% endif %}
+
+          {{ choice.text }}
+
+          <!-- Labels: "Your answer" only appears on a wrong pick
+               (a correct pick already shows the green colour and
+               check, so the label would be redundant there) -->
+          {% if choice == answer.selected_choice and not choice.is_correct %}
+            <span class="result-choice-label">Your answer</span>
+          {% elif choice.is_correct %}
+            <span class="result-choice-label">Correct</span>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+  </div>
+  {% endfor %}
+
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'quiz/scripts.js' %}"></script>
+{% endblock %}

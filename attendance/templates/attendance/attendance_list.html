@@ -1,0 +1,131 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Attendance — Meged Academy{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'attendance/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="att-page-header">
+  <div>
+    <div class="att-eyebrow">// Presence Tracker</div>
+    <h1 class="att-page-title">My Attendance</h1>
+  </div>
+</div>
+
+<div class="att-stats">
+  <div class="att-stat"><div class="att-stat-value">{{ total_days }}</div><div class="att-stat-label">Total Days</div></div>
+  <div class="att-stat"><div class="att-stat-value">{{ this_month_count }}</div><div class="att-stat-label">This Month</div></div>
+  <div class="att-stat"><div class="att-stat-value">{{ this_week_count }}</div><div class="att-stat-label">This Week</div></div>
+  <div class="att-stat"><div class="att-stat-value">{{ attendance_rate }}%</div><div class="att-stat-label">Rate (30 days)</div></div>
+</div>
+
+<div class="att-mark-hero" id="attMarkHero">
+  {% if marked_today %}
+  <div class="att-mark-done" id="attMarkDone">
+    <div class="att-mark-done-ring">
+      <svg class="att-check-svg" viewBox="0 0 52 52">
+        <circle class="att-check-circle" cx="26" cy="26" r="24" fill="none"/>
+        <path class="att-check-tick" fill="none" d="M14 27l8 8 16-16"/>
+      </svg>
+    </div>
+    <div class="att-mark-done-text">
+      <div class="att-mark-done-title">You're present today! 🎉</div>
+      <div class="att-mark-done-date">{{ today_str }}</div>
+    </div>
+  </div>
+  {% else %}
+  <div class="att-mark-prompt" id="attMarkPrompt">
+    <div class="att-mark-prompt-text">
+      <div class="att-mark-prompt-label">Today</div>
+      <div class="att-mark-prompt-date">{{ today_str }}</div>
+    </div>
+    <form method="POST" action="{% url 'mark_attendance' %}" id="attMarkForm">
+      {% csrf_token %}
+      <button type="submit" class="att-mark-btn" id="attMarkBtn" aria-label="Mark attendance for today">
+        <span class="att-mark-btn-inner">
+          <svg class="att-mark-btn-icon" width="22" height="22" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span class="att-mark-btn-text">Mark Present</span>
+        </span>
+        <span class="att-mark-btn-ripple"></span>
+      </button>
+    </form>
+    <p class="att-mark-hint">
+      Tap to mark your attendance for today.<br>
+      <span>Also marked automatically when you watch a video.</span>
+    </p>
+  </div>
+  {% endif %}
+</div>
+
+{% if current_streak > 0 %}
+<div class="att-streak-card">
+  <div class="att-streak-icon">🔥</div>
+  <div>
+    <div class="att-streak-value">{{ current_streak }}</div>
+    <div class="att-streak-label">Day streak</div>
+  </div>
+  <div class="att-streak-message">
+    {% if current_streak == 1 %}Great start — keep it going!
+    {% elif current_streak < 5 %}You're building momentum!
+    {% elif current_streak < 10 %}Impressive consistency! 💪
+    {% else %}Outstanding dedication! 🏆
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<div class="att-calendar-card">
+  <div class="att-cal-header">
+    <div class="att-cal-title-wrap">
+      <div class="att-cal-title" id="calTitle">Loading…</div>
+      <div class="att-cal-subtitle" id="calSubtitle"></div>
+    </div>
+    <div class="att-cal-nav">
+      <button class="att-cal-nav-btn" id="calPrev" aria-label="Previous month">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="att-cal-nav-today" id="calToday">Today</button>
+      <button class="att-cal-nav-btn" id="calNext" aria-label="Next month">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="att-cal-day-labels">
+    <span>M</span><span>T</span><span>W</span>
+    <span>T</span><span>F</span><span>S</span><span>S</span>
+  </div>
+  <div class="att-cal-grid" id="calGrid"></div>
+  <div class="att-cal-legend">
+    <span class="att-leg-item"><span class="att-leg-dot present"></span> Present</span>
+    <span class="att-leg-item"><span class="att-leg-dot today"></span> Today</span>
+    <span class="att-leg-item"><span class="att-leg-dot absent"></span> Absent</span>
+  </div>
+</div>
+
+<!--
+  FIX: The data bridge was rendering {% csrf_token %} inside a data-* attribute,
+  which expanded to a full <input> tag and appeared as visible text:
+      style="display:none;"
+
+  Solution: store only the dates and marked-today flag here.
+  The CSRF token is already available in the page via the form above — the
+  JS reads it from the form's hidden input instead of this element.
+-->
+<div id="attendedDates"
+     data-dates="{{ attended_dates_json }}"
+     data-marked-today="{{ marked_today|lower }}"
+     aria-hidden="true"></div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'attendance/scripts.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "layout_admin.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminvideos/styles.css' %}">
+{% endblock %}
+
+{% block title %}Delete Video{% endblock %}
+
+{% block content %}
+<div class="vid-page">
+
+  <!--
+    DELETE VIDEO — Confirmation page
+    WHAT: A centred confirmation card that lets the admin preview the
+          video and confirm the deletion before anything is removed.
+    HOW:  This page is reached via GET (the Delete button on a video
+          card). Deletion only happens when the admin submits the POST
+          form below.
+    WHY:  Two-step delete (GET to confirm, POST to execute) prevents
+          accidental deletion from a misclick, a browser prefetch, or
+          an inadvertent direct URL visit.
+  -->
+  <div class="vid-delete-wrapper">
+    <div class="vid-delete-card">
+
+      <div class="vid-delete-icon">🗑️</div>
+
+      <h2 class="vid-delete-title">Delete Video</h2>
+      <p class="vid-delete-desc">
+        This will permanently remove the video file and all associated data. This action <strong>cannot be undone</strong>.
+      </p>
+
+      <!--
+        Video preview
+        WHAT: Shows the actual video so the admin can confirm they are
+              deleting the right one before committing.
+        HOW:  Streamed via stream_video_admin (which supports HTTP Range
+              requests for seeking). preload="metadata" loads only the
+              video's duration and thumbnail, not the full file — keeping
+              this confirmation page fast to load even for large videos.
+        NOTE: Wrapped in {% if video.file %} to avoid a broken player
+              if the file is missing from disk while the DB row still exists.
+      -->
+      {% if video.file %}
+      <div class="vid-delete-preview">
+        <video controls preload="metadata" controlsList="nodownload">
+          <source src="{% url 'adminvideos:stream_video_admin' video.pk %}" type="video/mp4">
+        </video>
+      </div>
+      {% endif %}
+
+      <!--
+        Video identity block
+        WHAT: Displays the video title, uploader, upload date, and file size
+              in a highlighted box so it is impossible to miss.
+        WHY:  Showing these details (not just the title) reduces the chance
+              of an admin deleting the wrong video when multiple videos have
+              similar names.
+      -->
+      <div class="vid-delete-name">
+        {{ video.title }}
+        <small>{{ video.uploaded_by.username }} · {{ video.uploaded_at|date:"M j, Y" }} · {{ video.get_file_size }}</small>
+      </div>
+
+      <!--
+        Confirmation form
+        WHAT: POST-only form — submitting it calls delete_video_admin,
+              which deletes the record and redirects to the list.
+        NOTE: {% csrf_token %} is mandatory; without it Django rejects
+              the POST with a 403 Forbidden error.
+      -->
+      <form method="POST">
+        {% csrf_token %}
+        <div class="vid-delete-actions">
+          <button type="submit" class="btn btn-danger">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            Yes, Delete
+          </button>
+          <!-- Cancel returns to the list without making any changes -->
+          <a href="{% url 'adminvideos:video_list_admin' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'adminvideos/scripts.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,413 @@
+/* =============================================
+   ANNOUNCEMENTS — Meged Academy
+   styles.css
+
+   WHAT: Layout, colour, and spacing for the Announcements
+         list and detail pages.
+   HOW:  Uses CSS variables (e.g. --fe-primary) defined in
+         the project's main stylesheet rather than hardcoded
+         colours/fonts.
+   WHY:  Reusing the project's shared variables keeps this
+         app visually consistent with the rest of the site,
+         and means a single colour change project-wide updates
+         everything at once instead of needing edits in every file.
+   ============================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+/* ── Page header ──
+   WHAT: Title block at the top of the list page, with a small
+         decorative accent line underneath. */
+.ann-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin: 1.5rem 0 1.4rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--fe-border);
+  position: relative;
+}
+
+.ann-page-header::after {
+  content: "";
+  position: absolute;
+  bottom: -1px; left: 0;
+  width: 60px; height: 2px;
+  background: linear-gradient(90deg, var(--fe-primary), transparent);
+}
+
+.ann-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fe-primary);
+  margin-bottom: 4px;
+}
+
+.ann-page-title {
+  font-family: var(--fe-font-display);
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--fe-text);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin: 0;
+}
+
+/* ── Filter bar ──
+   WHAT: The search/filter row above the announcement cards —
+         search box, instructor box, category dropdown, date range
+         dropdown, and the hidden custom date row.
+   NOTE: The custom date row is shown/hidden by toggleAnnDateRange()
+         in scripts.js, not by CSS alone. */
+.ann-filter-bar {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius-lg);
+  padding: 1.1rem 1.3rem;
+  margin-bottom: 1.6rem;
+  box-shadow: var(--fe-shadow);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.7rem;
+  animation: fadeIn 0.4s ease both;
+}
+
+.ann-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 140px;
+}
+
+.ann-filter-label {
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fe-text-muted);
+}
+
+.ann-input {
+  font-family: var(--fe-font-body);
+  font-size: 0.875rem;
+  padding: 0.52rem 0.85rem;
+  border: 1.5px solid var(--fe-border);
+  border-radius: 9px;
+  background: var(--fe-bg);
+  color: var(--fe-text);
+  outline: none;
+  transition: var(--fe-transition);
+  width: 100%;
+}
+
+.ann-input:focus {
+  border-color: var(--fe-primary);
+  background: var(--fe-surface);
+  box-shadow: 0 0 0 3px var(--fe-glow);
+}
+
+.ann-filter-actions { display: flex; gap: 0.5rem; align-items: flex-end; }
+
+.ann-date-range-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--fe-border);
+  animation: fadeIn 0.22s ease;
+}
+
+/* ── Category badge ──
+   WHAT: Small coloured pill shown on cards and the detail page.
+   WHY:  Each category (general, academic, admin, events, alert) has
+         its own colour so the type is recognisable at a glance,
+         without needing to read the text label. */
+.ann-category {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 20px;
+}
+
+.ann-category.general  { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+.ann-category.academic { background: rgba(224,123,42,0.1); color: var(--fe-primary); border: 1px solid rgba(224,123,42,0.25); }
+.ann-category.admin    { background: #f3e8ff; color: #7e22ce; border: 1px solid #e9d5ff; }
+.ann-category.events   { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+.ann-category.alert    { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+/* ── Cards grid ──
+   WHAT: Responsive grid of announcement cards, plus card layout,
+         hover effects, and the staggered fade-in animation on load.
+   HOW:  auto-fill creates as many columns as fit, each at least
+         300px wide — so the grid adjusts on its own between
+         desktop, tablet, and mobile without separate breakpoints
+         for column count. */
+.ann-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.1rem;
+  margin-bottom: 1.6rem;
+}
+
+.ann-card {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius-lg);
+  padding: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  transition: var(--fe-transition);
+  position: relative;
+  overflow: hidden;
+  animation: fadeIn 0.4s ease both;
+  text-decoration: none;
+  color: inherit;
+}
+
+/* WHY: Each card gets a slightly later animation-delay than the one
+   before it, so cards appear one after another instead of all
+   popping in at once. */
+.ann-card:nth-child(1) { animation-delay: 0.04s; }
+.ann-card:nth-child(2) { animation-delay: 0.08s; }
+.ann-card:nth-child(3) { animation-delay: 0.12s; }
+.ann-card:nth-child(4) { animation-delay: 0.16s; }
+.ann-card:nth-child(5) { animation-delay: 0.20s; }
+.ann-card:nth-child(6) { animation-delay: 0.24s; }
+
+.ann-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--fe-primary), var(--fe-accent));
+  opacity: 0;
+  transition: var(--fe-transition);
+}
+
+.ann-card:hover {
+  border-color: var(--fe-border-warm);
+  box-shadow: var(--fe-shadow-lg);
+  transform: translateY(-3px);
+}
+
+.ann-card:hover::before { opacity: 1; }
+
+.ann-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.ann-card-title {
+  font-family: var(--fe-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--fe-text);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  flex: 1;
+}
+
+.ann-card-body {
+  font-size: 0.83rem;
+  color: var(--fe-text-muted);
+  line-height: 1.6;
+  flex: 1;
+}
+
+.ann-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  color: var(--fe-text-light);
+  flex-wrap: wrap;
+}
+
+.ann-meta-avatar {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--fe-primary), var(--fe-accent));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.5rem;
+  color: white;
+  font-weight: 700;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.ann-meta-avatar-img {
+  object-fit: cover;
+  background: none;
+  border: 1px solid var(--fe-border);
+  vertical-align: middle;
+}
+
+.ann-meta-dot {
+  width: 3px; height: 3px;
+  border-radius: 50%;
+  background: var(--fe-border);
+}
+
+.ann-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--fe-border);
+}
+
+.ann-read-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--fe-primary);
+  text-decoration: none;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: rgba(224,123,42,0.08);
+  transition: var(--fe-transition);
+}
+
+.ann-read-link:hover {
+  background: var(--fe-primary);
+  color: white;
+}
+
+/* ── Empty state ──
+   WHAT: Shown inside the grid when no announcements match the
+         active filters. */
+.ann-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 3rem 2rem;
+  background: var(--fe-surface);
+  border: 1px dashed var(--fe-border);
+  border-radius: var(--fe-radius-lg);
+}
+
+.ann-empty-icon { font-size: 2.5rem; opacity: 0.35; margin-bottom: 0.6rem; }
+.ann-empty-text { font-size: 0.875rem; color: var(--fe-text-muted); }
+
+/* ── Detail page ──
+   WHAT: Layout for the single-announcement view — centred card,
+         title, meta row, message body, and a footer with a back
+         link and the last-updated date.
+   HOW:  max-width keeps the card from stretching too wide on large
+         screens.
+   WHY:  Long lines of text are harder to read on wide screens, so
+         limiting the width keeps the message comfortable to read. */
+.ann-detail-wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1.5rem 0 3rem;
+}
+
+.ann-detail-card {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius-xl);
+  overflow: hidden;
+  box-shadow: var(--fe-shadow-lg);
+  animation: fadeIn 0.4s ease both;
+}
+
+.ann-detail-banner {
+  height: 6px;
+  background: linear-gradient(90deg, var(--fe-primary), var(--fe-accent), transparent);
+}
+
+.ann-detail-body { padding: 2.4rem; }
+
+.ann-detail-category { margin-bottom: 0.8rem; }
+
+.ann-detail-title {
+  font-family: var(--fe-font-display);
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: var(--fe-text);
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  margin-bottom: 0.8rem;
+}
+
+.ann-detail-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--fe-text-muted);
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid var(--fe-border);
+  margin-bottom: 1.6rem;
+  flex-wrap: wrap;
+}
+
+.ann-detail-content {
+  font-size: 0.95rem;
+  color: var(--fe-text);
+  line-height: 1.8;
+  margin-bottom: 2rem;
+}
+
+.ann-detail-content p { margin-bottom: 1em; }
+
+.ann-detail-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--fe-border);
+}
+
+.ann-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--fe-text-muted);
+  text-decoration: none;
+  transition: var(--fe-transition);
+}
+
+.ann-back-link:hover { color: var(--fe-text); }
+
+/* ── Shared animation ──
+   WHAT: Fade-and-rise effect used by cards, the filter bar, and
+         the detail card when the page first loads. */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Mobile adjustments ──
+   WHAT: Applies at 768px and below — single-column card grid,
+         stacked filter inputs, and reduced padding/title size on
+         the detail page.
+   WHY:  On a narrow phone screen, a multi-column grid or a row of
+         side-by-side filter inputs would be too cramped to use
+         comfortably. */
+@media (max-width: 768px) {
+  .ann-grid { grid-template-columns: 1fr; }
+  .ann-filter-bar { flex-direction: column; }
+  .ann-detail-body { padding: 1.4rem; }
+  .ann-detail-title { font-size: 1.4rem; }
+}

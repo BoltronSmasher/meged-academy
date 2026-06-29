@@ -1,0 +1,30 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'questions/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+<!--
+  WHAT: The "Edit Answer" form — submits to edit_answer in views.py,
+        which only allows access if the logged-in user is the
+        answer's original author.
+  HOW:  Pre-filled the same way as edit_question.html: views.py
+        passes instance=answer, so {{ form.as_p }} already shows
+        the current answer text, ready to be changed.
+  NOTE: After saving, views.py redirects back to the parent
+        question's detail page (not the question list), since
+        that's the natural place to land after editing an answer.
+-->
+<div class="form-card">
+  <h2>Edit Answer</h2>
+  <form method="post" class="std-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-actions">
+      <button type="submit" class="btn primary">Update Answer</button>
+      <a href="{% url 'question_list' %}" class="btn outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

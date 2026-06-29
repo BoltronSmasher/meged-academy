@@ -1,0 +1,297 @@
+{% extends "layout_admin.html" %}
+{% load static %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminattendance/styles.css' %}">
+{% endblock %}
+{% block content %}
+<div class="at-page">
+
+  <div class="at-page-header">
+    <div class="at-title-block">
+      <span class="at-eyebrow">Student Monitoring</span>
+      <h1 class="at-page-title">Attendance Register</h1>
+      <p class="at-subtitle">Daily student attendance — grouped by date, admins excluded</p>
+    </div>
+  </div>
+
+  <!--
+    Stats strip — calculated in views.py across the full unfiltered
+    attendance table so the numbers don't change as filters narrow
+    the register below.
+  -->
+  <div class="at-stats-strip">
+    <div class="at-stat-card">
+      <div class="at-stat-value">{{ total_records }}</div>
+      <div class="at-stat-label">Total Records</div>
+    </div>
+    <div class="at-stat-card">
+      <div class="at-stat-value">{{ total_students }}</div>
+      <div class="at-stat-label">Students</div>
+    </div>
+    <div class="at-stat-card">
+      <div class="at-stat-value">{{ today_count }}</div>
+      <div class="at-stat-label">Present Today</div>
+    </div>
+    <div class="at-stat-card">
+      <div class="at-stat-value">{{ this_week_count }}</div>
+      <div class="at-stat-label">This Week</div>
+    </div>
+  </div>
+
+  <!--
+    Heatmap
+    WHAT: One square per day for the past 60 days — colour intensity
+          (data-level 0-5) is calculated in _heatmap_data() relative
+          to the busiest single day in that window, not a fixed max.
+  -->
+  {% if heatmap_days %}
+  <div class="at-heatmap-wrap">
+    <div class="at-heatmap-title">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <rect x="3" y="4" width="18" height="18" rx="2"/>
+        <line x1="16" y1="2" x2="16" y2="6"/>
+        <line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+      Activity — Last 60 Days
+    </div>
+    <div class="at-heatmap">
+      <!-- data-tip is used by CSS ::after / title tooltip styling in
+           styles.css to show "Apr 12: 3 records" on hover. -->
+      {% for day in heatmap_days %}
+      <div class="at-heatmap-day" data-level="{{ day.level }}"
+           data-tip="{{ day.date }}: {{ day.count }} record{{ day.count|pluralize }}"></div>
+      {% endfor %}
+    </div>
+    <div class="at-heatmap-legend">
+      Less
+      <div class="at-heatmap-legend-box" style="background: #e2e8f0"></div>
+      <div class="at-heatmap-legend-box" data-level="1" style="background: #bfdbfe"></div>
+      <div class="at-heatmap-legend-box" data-level="3" style="background: #60a5fa"></div>
+      <div class="at-heatmap-legend-box" data-level="5" style="background: var(--admin-primary)"></div>
+      More
+    </div>
+  </div>
+  {% endif %}
+
+  <form method="get" class="at-filter-bar">
+    <div class="at-filter-group" style="flex: 2; min-width: 200px">
+      <span class="at-filter-label">Search Student</span>
+      <input type="text" name="q" placeholder="Name or username…"
+             value="{{ query|default:'' }}" class="at-input">
+    </div>
+    <div class="at-filter-group">
+      <span class="at-filter-label">From</span>
+      <input type="date" name="date_from" value="{{ date_from }}" class="at-input">
+    </div>
+    <div class="at-filter-group">
+      <span class="at-filter-label">To</span>
+      <input type="date" name="date_to" value="{{ date_to }}" class="at-input">
+    </div>
+    <div class="at-filter-actions">
+      <button type="submit" class="btn btn-primary">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        Filter
+      </button>
+      <a href="{% url 'adminattendance:attendance_list_admin' %}" class="btn btn-secondary">Reset</a>
+    </div>
+  </form>
+
+  <!--
+    Bulk form + date groups
+    WHAT: One form wraps the select-all bar and every checkbox so a
+          single submit posts all selected_ids to bulk_delete_attendance.
+    HOW:  Bulk checkboxes only exist for present records (rows with a
+          real Attendance pk) — absent rows are derived in Python and
+          have no database row to delete.
+  -->
+  {% if groups_page %}
+  <form method="post" action="{% url 'adminattendance:bulk_delete_attendance' %}" id="at-bulk-form">
+    {% csrf_token %}
+
+    <div class="at-bulk-bar">
+      <label class="at-bulk-select-all">
+        <input type="checkbox" id="at-select-all">
+        <span>Select all visible</span>
+      </label>
+      <span class="at-bulk-count" id="at-bulk-count">0 selected</span>
+      <button type="submit" class="btn btn-danger at-bulk-delete-btn" id="at-bulk-delete-btn" disabled>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          <path d="M10 11v6M14 11v6"/>
+        </svg>
+        Delete Selected
+      </button>
+    </div>
+
+    <div class="at-register-groups">
+      {% for group in groups_page %}
+      <div class="at-date-group" id="group-{{ forloop.counter }}">
+
+        <!-- toggleAtGroup() is a global function in scripts.js —
+             group id matches "body-{{ forloop.counter }}" below. -->
+        <div class="at-group-header" onclick="toggleAtGroup('{{ forloop.counter }}', this)">
+          <span class="at-group-chevron">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </span>
+          <div class="at-group-date">
+            <span class="at-group-date-main">{{ group.date_display }}</span>
+          </div>
+          <div class="at-group-badges">
+            <span class="at-badge at-badge-present">
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              {{ group.present_count }} Present
+            </span>
+            <span class="at-badge at-badge-absent">
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              {{ group.absent_count }} Absent
+            </span>
+          </div>
+        </div>
+
+        <div class="at-group-body" id="body-{{ forloop.counter }}">
+          <div class="at-table-wrap">
+            <table class="at-table">
+              <thead>
+                <tr>
+                  <th class="at-th-check"></th>
+                  <th class="at-th-num">#</th>
+                  <th class="at-th-student">Student</th>
+                  <th class="at-th-divider at-th-username">Username</th>
+                  <th class="at-th-divider at-th-center">Status</th>
+                  <th class="at-th-divider at-th-center">Time Marked</th>
+                  <th class="at-th-divider at-th-center">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in group.rows %}
+                <tr class="{% if row.is_present %}at-row-present{% else %}at-row-absent{% endif %}">
+                  <td class="at-td-check">
+                    <!-- Absent rows have no DB record — checkbox
+                         only rendered when there's actually a pk
+                         to submit for deletion. -->
+                    {% if row.record %}
+                    <label class="at-row-check-label">
+                      <input type="checkbox" name="selected_ids"
+                             value="{{ row.record.pk }}" class="at-item-checkbox">
+                    </label>
+                    {% endif %}
+                  </td>
+                  <td class="at-row-num">{{ forloop.counter }}</td>
+                  <td class="at-td-student">
+                    <div class="at-student-cell">
+                      {% if row.student.profile_image %}
+                      <img src="{{ row.student.profile_image.url }}"
+                           alt="{{ row.student.username }}" class="at-avatar at-avatar-img">
+                      {% else %}
+                      <span class="at-avatar">
+                        {% with name=row.student.get_full_name|default:row.student.username %}
+                          {{ name|slice:":2"|upper }}
+                        {% endwith %}
+                      </span>
+                      {% endif %}
+                      <div>
+                        <div class="at-student-name">
+                          {{ row.student.get_full_name|default:row.student.username }}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="at-td-divider at-student-handle">@{{ row.student.username }}</td>
+                  <td class="at-td-divider at-td-center">
+                    {% if row.is_present %}
+                    <span class="at-status-badge at-status-present">
+                      <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                      Present
+                    </span>
+                    {% else %}
+                    <span class="at-status-badge at-status-absent">
+                      <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                      Absent
+                    </span>
+                    {% endif %}
+                  </td>
+                  <td class="at-td-divider at-td-center at-time-cell">
+                    {% if row.record and row.record.marked_at %}
+                      {{ row.record.marked_at|time:"H:i" }}
+                    {% else %}
+                      <span class="at-td-dash">—</span>
+                    {% endif %}
+                  </td>
+                  <td class="at-td-divider at-td-center">
+                    {% if row.record %}
+                    <a href="{% url 'adminattendance:confirm_delete_attendance' row.record.pk %}"
+                       class="btn btn-danger btn-sm">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                      </svg>
+                      Delete
+                    </a>
+                    {% else %}
+                    <span class="at-td-dash">—</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </form>
+
+  {% if groups_page.has_other_pages %}
+  <div class="at-pagination">
+    {% if groups_page.has_previous %}
+    <a href="?q={{ query }}&date_from={{ date_from }}&date_to={{ date_to }}&page={{ groups_page.previous_page_number }}" class="at-page-link">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+    </a>
+    {% else %}
+    <span class="at-page-link disabled"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></span>
+    {% endif %}
+
+    {% for num in groups_page.paginator.page_range %}
+      {% if groups_page.number == num %}
+      <span class="at-page-link active">{{ num }}</span>
+      {% elif num >= groups_page.number|add:"-2" and num <= groups_page.number|add:"2" %}
+      <a href="?q={{ query }}&date_from={{ date_from }}&date_to={{ date_to }}&page={{ num }}" class="at-page-link">{{ num }}</a>
+      {% endif %}
+    {% endfor %}
+
+    {% if groups_page.has_next %}
+    <a href="?q={{ query }}&date_from={{ date_from }}&date_to={{ date_to }}&page={{ groups_page.next_page_number }}" class="at-page-link">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+    {% else %}
+    <span class="at-page-link disabled"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></span>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="at-empty">
+    <div class="at-empty-icon">📭</div>
+    <p class="at-empty-text">
+      {% if query or date_from or date_to %}
+        No records match your filters — try resetting.
+      {% else %}
+        No attendance records yet.
+      {% endif %}
+    </p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{% static 'adminattendance/scripts.js' %}"></script>
+{% endblock %}

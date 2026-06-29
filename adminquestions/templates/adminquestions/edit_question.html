@@ -1,0 +1,96 @@
+<!-- ===================== edit_question.html =====================
+     WHAT: Form page where the question's original author updates its
+           title or content.
+     HOW:  QuestionForm is pre-populated with the existing question
+           data (instance=question in views.py). On a valid POST the
+           view saves the changes in place and redirects back to the
+           question's detail page.
+     WHY:  Using instance= means Django updates the existing database
+           row rather than creating a duplicate question.
+     NOTE: The view blocks access to this page if the logged-in admin
+           is not the question's author — so this template can safely
+           assume the user is authorised to edit.
+     ============================================================ -->
+{% extends 'layout_admin.html' %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminquestions/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="aq-page">
+
+  <!--
+    Breadcrumb
+    WHAT: Back link to the question's detail page (not the list) so
+          the admin can review the thread context before or after editing.
+  -->
+  <div style="margin-bottom:1.4rem; position:relative; z-index:1;">
+    <a href="{% url 'adminquestions:question_detail' question.pk %}"
+       style="font-size:0.8rem; color:var(--admin-text-muted); text-decoration:none; display:inline-flex; align-items:center; gap:5px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      Back to Question
+    </a>
+  </div>
+
+  <!--
+    Form card
+    WHAT: Centred card containing the pre-populated edit form.
+    HOW:  Django renders the form with the existing question values
+          already filled in because the view passed instance=question
+          to QuestionForm. The admin edits what they want and submits.
+    NOTE: {% csrf_token %} is required — omitting it would make Django
+          reject every POST with a 403 Forbidden response.
+  -->
+  <div class="aq-form-wrapper">
+    <div class="aq-form-card">
+
+      <h2 class="aq-form-title">Edit Question</h2>
+      <p class="aq-form-subtitle">Update the title or content of this question</p>
+
+      <!--
+        Section label with icon
+        WHAT: Small all-caps label with a horizontal rule and an inline
+              icon, grouping the form fields below it.
+        HOW:  The icon SVG sits inside .aq-form-section-label alongside
+              the text; the ::after pseudo-element in styles.css draws
+              the extending line to the right.
+      -->
+      <div class="aq-form-section-label">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        Question Details
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="aq-form-actions">
+          <button type="submit" class="btn btn-primary btn-glow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+            Save Changes
+          </button>
+          <!--
+            Cancel returns to the detail page without saving.
+            An <a> tag is used (not a button) so it navigates away
+            without triggering the form's POST.
+          -->
+          <a href="{% url 'adminquestions:question_detail' question.pk %}" class="aq-cancel-link">Cancel</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

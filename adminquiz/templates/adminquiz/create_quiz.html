@@ -1,0 +1,59 @@
+{% extends 'layout_admin.html' %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminquiz/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="qz-page">
+
+  <!--
+    Breadcrumb
+    WHAT: Back-link to the quiz list, placed above the form card.
+    WHY:  Gives the admin a clear escape route if they opened this page
+          by mistake, without needing to use the browser's back button.
+  -->
+  <div style="margin-bottom:1.4rem; position:relative; z-index:1;">
+    <a href="{% url 'adminquiz:quiz_list_admin' %}" style="font-size:0.8rem; color:var(--admin-text-muted); text-decoration:none; display:inline-flex; align-items:center; gap:5px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to Quizzes
+    </a>
+  </div>
+
+  <div class="qz-form-wrapper">
+    <div class="qz-form-card">
+
+      <h2 class="qz-form-title">Create Quiz</h2>
+      <p class="qz-form-subtitle">Set up a new assessment for your students</p>
+
+      <div class="qz-form-section-label">Quiz Details</div>
+
+      <!--
+        Quiz creation form
+        WHAT: Submits the QuizForm fields (title, description, subject,
+              category, video settings, attempt limit, time limit).
+        HOW:  method="post" sends data in the request body rather than
+              the URL, which is required for state-changing operations.
+              {% csrf_token %} is mandatory for Django to accept the POST
+              and protects against cross-site request forgery attacks.
+        NOTE: created_by is not a form field — the view sets it to
+              request.user automatically after the form validates.
+      -->
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="qz-form-actions">
+          <button type="submit" class="btn btn-primary btn-glow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Create Quiz
+          </button>
+          <a href="{% url 'adminquiz:quiz_list_admin' %}" class="qz-cancel-link">Cancel</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

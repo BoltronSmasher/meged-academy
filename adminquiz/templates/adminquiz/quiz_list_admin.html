@@ -1,0 +1,293 @@
+{% extends 'layout_admin.html' %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminquiz/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="qz-page">
+
+  <!--
+    PAGE HEADER
+    WHAT: Title block and the top-level "Create Quiz" shortcut.
+    HOW:  The button links directly to the create_quiz view so the admin
+          can start building a quiz without going through the filter bar.
+  -->
+  <div class="qz-page-header">
+    <div class="qz-title-block">
+      <span class="qz-eyebrow">Assessment Centre</span>
+      <h1 class="qz-page-title">Quiz Management</h1>
+      <p class="qz-subtitle">Create, organise and manage all platform quizzes</p>
+    </div>
+    <a href="{% url 'adminquiz:create_quiz' %}" class="btn btn-primary btn-glow">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Create Quiz
+    </a>
+  </div>
+
+  <!--
+    FILTER BAR
+    WHAT: Narrows the quiz list by search term, subject, category,
+          instructor, sort order, and creation date.
+    HOW:  method="get" puts every selection into the URL as ?key=value
+          pairs so filters can be bookmarked and shared.
+    WHY:  GET (rather than POST) is the correct HTTP method for read-only
+          filtering — it avoids the browser's "confirm resubmit" warning
+          on back navigation and keeps the filtered URL shareable.
+    NOTE: The custom date row (#qz-date-range) is hidden by default and
+          shown only when "Custom Range" is selected, via the inline
+          onchange handler (which calls toggleQzDateRange in scripts.js).
+          Non-custom date selections also auto-submit the form so the
+          filter applies immediately without needing the Filter button.
+  -->
+  <form method="get" class="qz-filter-bar" id="quiz-filter-form">
+
+    <div class="qz-filter-group" style="flex:2; min-width:200px;">
+      <span class="qz-filter-label">Search</span>
+      <input type="text" name="search" placeholder="Search quizzes…"
+             value="{{ search_query }}" class="qz-input">
+    </div>
+
+    <div class="qz-filter-group">
+      <span class="qz-filter-label">Subject</span>
+      <select name="subject" class="qz-select">
+        <option value="all">All Subjects</option>
+        {% for code, name in subjects %}
+          <option value="{{ code }}" {% if selected_subject == code %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="qz-filter-group">
+      <span class="qz-filter-label">Category</span>
+      <select name="category" class="qz-select">
+        <option value="">All Categories</option>
+        {% for value, label in category_choices %}
+          <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!--
+      Instructor filter
+      WHAT: Narrows results to quizzes created by a specific instructor.
+      HOW:  Populated from all_instructors (users who have created at
+            least one quiz), passed in from views.py.
+      WHY:  Filtering by ID (not username) makes the comparison stable
+            even if an instructor later changes their username.
+      NOTE: The {{ user.id|stringformat:"s" }} comparison converts the
+            integer ID to a string before comparing it to instructor_filter
+            (which arrives from the URL as a string), preventing a type
+            mismatch that would leave the option unselected on page reload.
+    -->
+    <div class="qz-filter-group">
+      <span class="qz-filter-label">Instructor</span>
+      <select name="instructor" class="qz-select">
+        <option value="">All Instructors</option>
+        {% for user in all_instructors %}
+          <option value="{{ user.id }}"
+                  {% if instructor_filter == user.id|stringformat:"s" %}selected{% endif %}>
+            {{ user.get_full_name|default:user.username }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="qz-filter-group">
+      <span class="qz-filter-label">Sort</span>
+      <select name="sort" class="qz-select">
+        <option value="newest"   {% if sort_order == 'newest'   or not sort_order %}selected{% endif %}>Newest First</option>
+        <option value="oldest"   {% if sort_order == 'oldest'   %}selected{% endif %}>Oldest First</option>
+        <option value="title_az" {% if sort_order == 'title_az' %}selected{% endif %}>Title A → Z</option>
+        <option value="title_za" {% if sort_order == 'title_za' %}selected{% endif %}>Title Z → A</option>
+      </select>
+    </div>
+
+    <!--
+      Date range dropdown
+      WHAT: Filters quizzes by when they were created.
+      HOW:  The inline onchange handler shows/hides the custom date row
+            and auto-submits the form for the non-custom presets.
+      WHY:  Auto-submitting on preset selection removes the need for the
+            admin to click "Filter" separately after picking "Last 7 Days"
+            or "Last 30 Days". The custom option skips auto-submit because
+            the admin still needs to fill in the date fields first.
+    -->
+    <div class="qz-filter-group">
+      <span class="qz-filter-label">Date Range</span>
+      <select name="date_filter" class="qz-select"
+              onchange="(function(s){ var r=document.getElementById('qz-date-range'); if(r){ var c=s.value==='custom'; r.style.display=c?'flex':'none'; if(!c) s.closest('form').submit(); } })(this)">
+        <option value="">All Dates</option>
+        <option value="7_days"  {% if date_filter == '7_days'  %}selected{% endif %}>Last 7 Days</option>
+        <option value="30_days" {% if date_filter == '30_days' %}selected{% endif %}>Last 30 Days</option>
+        <option value="custom"  {% if date_filter == 'custom'  %}selected{% endif %}>Custom Range</option>
+      </select>
+    </div>
+
+    <div class="qz-filter-actions">
+      <button type="submit" class="btn btn-primary">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        Filter
+      </button>
+      <a href="{% url 'adminquiz:quiz_list_admin' %}" class="btn btn-secondary">Reset</a>
+    </div>
+
+    <!--
+      Custom date row
+      WHAT: "From" and "To" date pickers that appear only when "Custom Range"
+            is selected in the Date Range dropdown.
+      HOW:  Shown/hidden by the onchange handler above; the initial display
+            value is set server-side so the row stays visible when the page
+            reloads after a custom date search.
+      WHY:  Inline style (not a CSS class) is used here so the server can
+            write the correct display value into the HTML directly without
+            needing any JS to run first on page load.
+    -->
+    <div id="qz-date-range" class="qz-date-range-row"
+         style="display:{% if date_filter == 'custom' %}flex{% else %}none{% endif %};">
+      <label class="qz-filter-label">From</label>
+      <input type="date" name="start_date" value="{{ start_date }}" class="qz-input" style="width:auto;">
+      <label class="qz-filter-label">To</label>
+      <input type="date" name="end_date" value="{{ end_date }}" class="qz-input" style="width:auto;">
+    </div>
+
+  </form>
+
+  <!--
+    SUBJECT-GROUPED QUIZ LIST
+    WHAT: All filtered quizzes, grouped under a heading per subject and
+          displayed as a responsive card grid within each group.
+    HOW:  grouped_data is a dict built in views.py; iterating it yields
+          (subject_code, data_dict) pairs where data.quizzes is already
+          the filtered list for that subject.
+    NOTE: The { empty } block only fires if grouped_data is completely
+          empty — i.e. no quizzes at all matched the active filters.
+          Individual empty subject groups are excluded in the view so
+          they never appear here.
+  -->
+  <div class="qz-subject-list">
+
+    {% for code, data in grouped_data.items %}
+    <div class="qz-subject-group">
+
+      <!-- Subject section heading with quiz count pill -->
+      <div class="qz-subject-heading">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+        </svg>
+        <span class="qz-subject-heading-name">{{ data.display }}</span>
+        <span class="qz-subject-heading-count">{{ data.count }} quiz{{ data.count|pluralize:"zes" }}</span>
+        <span class="qz-subject-heading-line"></span>
+      </div>
+
+      <!-- Quiz cards for this subject -->
+      <div class="qz-grid">
+        {% for quiz in data.quizzes %}
+        <div class="qz-card">
+
+          <div class="qz-card-title-row">
+            <div class="qz-card-title">{{ quiz.title }}</div>
+            <span class="qz-category-badge qz-cat-{{ quiz.category }}">
+              {{ quiz.get_category_display }}
+            </span>
+          </div>
+
+          <!--
+            Card meta row: creator avatar + name + creation date.
+            WHAT: Shows who created the quiz and when.
+            HOW:  Displays a profile photo if the creator has uploaded one,
+                  otherwise falls back to a two-letter initials avatar.
+                  If no creator is linked at all (e.g. the account was deleted),
+                  the block is skipped entirely.
+          -->
+          <div class="qz-card-meta">
+            {% if quiz.created_by %}
+              {% if quiz.created_by.profile_image %}
+                <img src="{{ quiz.created_by.profile_image.url }}"
+                     class="qz-meta-avatar qz-meta-avatar-img"
+                     alt="{{ quiz.created_by.username }}">
+              {% else %}
+                <span class="qz-meta-avatar">{{ quiz.created_by.username|slice:":2"|upper }}</span>
+              {% endif %}
+              {{ quiz.created_by.get_full_name|default:quiz.created_by.username }}
+              &nbsp;·&nbsp;
+            {% endif %}
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <rect x="3" y="4" width="18" height="18" rx="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8"  y1="2" x2="8"  y2="6"/>
+              <line x1="3"  y1="10" x2="21" y2="10"/>
+            </svg>
+            {{ quiz.created_at|date:"M j, Y" }}
+          </div>
+
+          <div class="qz-card-desc">
+            {{ quiz.description|default:"No description provided." }}
+          </div>
+
+          <!--
+            Video-lock badge
+            WHAT: Visually signals whether the quiz is gated behind a
+                  required video watch or is freely accessible.
+            WHY:  Making this status visible on the card lets admins scan
+                  access requirements at a glance without opening each quiz.
+          -->
+          {% if quiz.required_video %}
+            <span class="qz-badge qz-badge-locked">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              Video-Locked
+            </span>
+          {% else %}
+            <span class="qz-badge qz-badge-open">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+              Open
+            </span>
+          {% endif %}
+
+          <div class="qz-card-actions">
+            <a href="{% url 'adminquiz:quiz_detail_admin' quiz.id %}" class="btn btn-secondary btn-sm">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              View Details
+            </a>
+          </div>
+
+        </div>
+        {% endfor %}
+      </div>
+
+    </div>
+    {% empty %}
+    <!--
+      Empty state — shown when no quizzes match the active filters at all.
+      WHY: A blank page with no visual feedback would leave the admin unsure
+           whether the filters are working or the data simply doesn't exist.
+    -->
+    <div class="qz-empty">
+      <div class="qz-empty-icon">📭</div>
+      <p class="qz-empty-text">No quizzes found. Adjust your filters or create a new one.</p>
+    </div>
+    {% endfor %}
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'adminquiz/scripts.js' %}"></script>
+{% endblock %}
